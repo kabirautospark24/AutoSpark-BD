@@ -53,7 +53,7 @@ const DRACO_DECODER_PATH = import.meta.env.BASE_URL + 'draco/';
 // ── matchMedia-based responsive hooks (no resize event spam) ──
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(query).matches : false,
+    typeof window !== 'undefined' ? window.matchMedia(query).matches : false
   );
   useEffect(() => {
     const mql = window.matchMedia(query);
@@ -140,17 +140,23 @@ function FerrariModel({ color, tier }: { color: string; tier: DeviceTier }) {
       clearcoat: 1.0,
       clearcoatRoughness: 0.03,
       envMapIntensity: 1.2,
-    }),
+    })
   );
 
   const detailsMaterial = useMemo(
     () => new MeshStandardMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.5 }),
-    [],
+    []
   );
 
   const glassMaterial = useMemo(
-    () => new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.25, roughness: 0, transmission: 1.0 }),
-    [],
+    () =>
+      new MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.25,
+        roughness: 0,
+        transmission: 1.0,
+      }),
+    []
   );
 
   // ── Color management ──
@@ -252,7 +258,7 @@ function FerrariModel({ color, tier }: { color: string; tier: DeviceTier }) {
       undefined,
       (error) => {
         if (!cancelled) console.error('Error loading Ferrari model:', error);
-      },
+      }
     );
 
     return () => {
@@ -305,7 +311,7 @@ function AnimatedGrid({ tier }: { tier: DeviceTier }) {
   const gridRef = useRef<GridHelper>(null);
   useFrame((state) => {
     if (gridRef.current && tier !== 'low') {
-      gridRef.current.position.z = -((-state.clock.elapsedTime) % 1);
+      gridRef.current.position.z = -(-state.clock.elapsedTime % 1);
     }
   });
   return (
@@ -387,7 +393,11 @@ function Scene({
 
   return (
     <>
-      <PerformanceMonitor onDecline={() => setDegraded(true)} flipflops={2} onFallback={() => setDegraded(true)} />
+      <PerformanceMonitor
+        onDecline={() => setDegraded(true)}
+        flipflops={2}
+        onFallback={() => setDegraded(true)}
+      />
 
       <ResponsiveCamera />
 
@@ -399,16 +409,30 @@ function Scene({
         penumbra={1}
         intensity={2}
         castShadow={effectiveTier !== 'low'}
-        shadow-mapSize={effectiveTier === 'high' ? [2048, 2048] : isMobile ? [256, 256] : [512, 512]}
+        shadow-mapSize={
+          effectiveTier === 'high' ? [2048, 2048] : isMobile ? [256, 256] : [512, 512]
+        }
       />
       {effectiveTier !== 'low' && (
-        <spotLight position={[-10, 15, -10]} angle={0.3} penumbra={1} intensity={1.5} color="#ff4444" />
+        <spotLight
+          position={[-10, 15, -10]}
+          angle={0.3}
+          penumbra={1}
+          intensity={1.5}
+          color="#ff4444"
+        />
       )}
       <pointLight position={[0, 10, 0]} intensity={0.5} />
-      {effectiveTier === 'high' && <pointLight position={[5, 3, 5]} intensity={0.3} color="#ff6600" />}
+      {effectiveTier === 'high' && (
+        <pointLight position={[5, 3, 5]} intensity={0.3} color="#ff6600" />
+      )}
 
       {/* Environment: inline lighting (no external HDR fetch) */}
-      <directionalLight position={[5, 8, 5]} intensity={effectiveTier === 'high' ? 1.4 : 1.2} color="#ffffff" />
+      <directionalLight
+        position={[5, 8, 5]}
+        intensity={effectiveTier === 'high' ? 1.4 : 1.2}
+        color="#ffffff"
+      />
       <directionalLight position={[-5, 5, -5]} intensity={0.6} color="#8888ff" />
       <hemisphereLight args={['#ffffff', '#444444', effectiveTier === 'low' ? 0.8 : 1.0]} />
       {effectiveTier !== 'low' && (
@@ -429,7 +453,9 @@ function Scene({
       )}
 
       {/* Particles */}
-      {!reducedMotion && <FloatingParticles count={effectiveTier === 'high' ? 100 : 20} tier={effectiveTier} />}
+      {!reducedMotion && (
+        <FloatingParticles count={effectiveTier === 'high' ? 100 : 20} tier={effectiveTier} />
+      )}
 
       {/* Ferrari */}
       <FerrariModel color={selectedColor} tier={effectiveTier} />
@@ -495,14 +521,26 @@ function getCanvasProps(tier: DeviceTier) {
     case 'low':
       return {
         shadows: false,
-        gl: { antialias: false, alpha: false, powerPreference: 'low-power' as const, stencil: false, depth: true },
+        gl: {
+          antialias: false,
+          alpha: false,
+          powerPreference: 'low-power' as const,
+          stencil: false,
+          depth: true,
+        },
         dpr: [1, 1] as [number, number],
         frameloop: 'demand' as const,
       };
     case 'mid':
       return {
         shadows: true,
-        gl: { antialias: false, alpha: false, powerPreference: 'default' as const, stencil: false, depth: true },
+        gl: {
+          antialias: false,
+          alpha: false,
+          powerPreference: 'default' as const,
+          stencil: false,
+          depth: true,
+        },
         dpr: [1, 1] as [number, number],
         frameloop: 'always' as const,
       };
@@ -523,7 +561,11 @@ export interface CarShowcase3DCanvasProps {
   reducedMotion: boolean;
 }
 
-export default function CarShowcase3DCanvas({ selectedColor, tier, reducedMotion }: CarShowcase3DCanvasProps) {
+export default function CarShowcase3DCanvas({
+  selectedColor,
+  tier,
+  reducedMotion,
+}: CarShowcase3DCanvasProps) {
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const canvasProps = useMemo(() => getCanvasProps(tier), [tier]);
@@ -539,7 +581,12 @@ export default function CarShowcase3DCanvas({ selectedColor, tier, reducedMotion
       frameloop={canvasProps.frameloop}
     >
       <Suspense fallback={skipped ? null : <LoadingScreen onSkip={handleSkip} />}>
-        <Scene selectedColor={selectedColor} tier={tier} reducedMotion={reducedMotion} isMobile={isMobile} />
+        <Scene
+          selectedColor={selectedColor}
+          tier={tier}
+          reducedMotion={reducedMotion}
+          isMobile={isMobile}
+        />
         <OrbitControls
           enablePan={false}
           enableZoom={!isMobile && !isTablet}

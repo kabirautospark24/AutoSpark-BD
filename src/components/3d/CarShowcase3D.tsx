@@ -29,12 +29,18 @@ function getDeviceTier(): DeviceTier {
       if (ext) {
         const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).toLowerCase();
         // Only truly ancient GPUs get 'low' tier
-        if (renderer.includes('mali-4') || renderer.includes('adreno 3') || renderer.includes('powervr sgx')) {
+        if (
+          renderer.includes('mali-4') ||
+          renderer.includes('adreno 3') ||
+          renderer.includes('powervr sgx')
+        ) {
           return 'low';
         }
       }
     }
-  } catch { /* WebGL probe failed, still allow mid tier */ }
+  } catch {
+    /* WebGL probe failed, still allow mid tier */
+  }
 
   const cores = navigator.hardwareConcurrency || 4;
   const memory = (navigator as { deviceMemory?: number }).deviceMemory || 4;
@@ -61,7 +67,12 @@ const CAR_COLORS = [
 ];
 
 // ── Typewriter hook (no Three.js dependency) ──
-function useTypewriter(texts: string[], typingSpeed = 60, deletingSpeed = 30, pauseDuration = 3500) {
+function useTypewriter(
+  texts: string[],
+  typingSpeed = 60,
+  deletingSpeed = 30,
+  pauseDuration = 3500
+) {
   const [displayText, setDisplayText] = useState('');
   const [textIndex, setTextIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -71,18 +82,40 @@ function useTypewriter(texts: string[], typingSpeed = 60, deletingSpeed = 30, pa
     const currentText = texts[textIndex];
 
     if (isWaiting) {
-      const t = setTimeout(() => { setIsWaiting(false); setIsDeleting(true); }, pauseDuration);
+      const t = setTimeout(() => {
+        setIsWaiting(false);
+        setIsDeleting(true);
+      }, pauseDuration);
       return () => clearTimeout(t);
     }
     if (isDeleting) {
-      if (displayText === '') { setIsDeleting(false); setTextIndex((p) => (p + 1) % texts.length); return; }
+      if (displayText === '') {
+        setIsDeleting(false);
+        setTextIndex((p) => (p + 1) % texts.length);
+        return;
+      }
       const t = setTimeout(() => setDisplayText((p) => p.slice(0, -1)), deletingSpeed);
       return () => clearTimeout(t);
     }
-    if (displayText === currentText) { setIsWaiting(true); return; }
-    const t = setTimeout(() => setDisplayText(currentText.slice(0, displayText.length + 1)), typingSpeed);
+    if (displayText === currentText) {
+      setIsWaiting(true);
+      return;
+    }
+    const t = setTimeout(
+      () => setDisplayText(currentText.slice(0, displayText.length + 1)),
+      typingSpeed
+    );
     return () => clearTimeout(t);
-  }, [displayText, textIndex, isDeleting, isWaiting, texts, typingSpeed, deletingSpeed, pauseDuration]);
+  }, [
+    displayText,
+    textIndex,
+    isDeleting,
+    isWaiting,
+    texts,
+    typingSpeed,
+    deletingSpeed,
+    pauseDuration,
+  ]);
 
   return displayText;
 }
@@ -100,9 +133,7 @@ const TypewriterMobile = memo(function TypewriterMobile() {
   const text = useTypewriter([...TYPEWRITER_TEXTS]);
   return (
     <div className="flex items-center min-h-[20px] max-w-full">
-      <span className="text-[11px] font-light text-white/80 tracking-wide truncate">
-        {text}
-      </span>
+      <span className="text-[11px] font-light text-white/80 tracking-wide truncate">{text}</span>
       <span className="ml-0.5 inline-block w-[2px] h-3.5 bg-red-600 rounded-full animate-pulse flex-shrink-0" />
     </div>
   );
@@ -112,9 +143,7 @@ const TypewriterDesktop = memo(function TypewriterDesktop() {
   const text = useTypewriter([...TYPEWRITER_TEXTS]);
   return (
     <div className="flex items-center min-h-[32px] mb-4">
-      <span className="text-base lg:text-lg font-light text-white/80 tracking-wide">
-        {text}
-      </span>
+      <span className="text-base lg:text-lg font-light text-white/80 tracking-wide">{text}</span>
       <span className="ml-0.5 inline-block w-[2px] h-5 bg-red-600 rounded-full animate-pulse" />
     </div>
   );
@@ -170,7 +199,6 @@ export default function CarShowcase3D({ ctaButtons }: { ctaButtons?: React.React
 
       {/* ── Overlay UI ── */}
       <div className="absolute inset-0 pointer-events-none">
-
         {/* ─────────────────────────────────────
              MOBILE LAYOUT  (< 768px / md)
              Top: compact brand bar
@@ -195,13 +223,14 @@ export default function CarShowcase3D({ ctaButtons }: { ctaButtons?: React.React
               </div>
             </div>
             <div className="text-right">
-              <p className="text-gray-500 text-[9px] md:text-[10px] tracking-widest uppercase">Featured</p>
+              <p className="text-gray-500 text-[9px] md:text-[10px] tracking-widest uppercase">
+                Featured
+              </p>
               <h2 className="text-white text-sm md:text-lg font-light tracking-wider leading-tight">
                 Ferrari <span className="font-bold">458 Italia</span>
               </h2>
             </div>
           </div>
-
         </div>
 
         {/* ─── MOBILE ONLY: Hero headline + typewriter (independently positioned) ─── */}
@@ -244,7 +273,9 @@ export default function CarShowcase3D({ ctaButtons }: { ctaButtons?: React.React
               key={spec.label}
               className="flex items-center gap-3 px-4 py-2 bg-black/40 backdrop-blur-md rounded-lg border border-white/5"
             >
-              <span className="text-gray-500 text-[10px] uppercase tracking-wider">{spec.label}</span>
+              <span className="text-gray-500 text-[10px] uppercase tracking-wider">
+                {spec.label}
+              </span>
               <span className="text-white text-xs font-semibold">{spec.value}</span>
             </div>
           ))}
@@ -254,46 +285,48 @@ export default function CarShowcase3D({ ctaButtons }: { ctaButtons?: React.React
         <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center gap-2 pb-4 md:pb-6">
           {/* CTA buttons: injected from parent */}
           {ctaButtons && (
-            <div className="pointer-events-auto w-full px-4 md:px-0">
-              {ctaButtons}
-            </div>
+            <div className="pointer-events-auto w-full px-4 md:px-0">{ctaButtons}</div>
           )}
 
           {/* Color Selector: hidden on low-tier (no 3D model to colorize) */}
           {tier !== 'low' && (
-          <div className="pointer-events-auto max-w-[calc(100vw-2rem)]">
-            <div
-              className="flex items-center gap-2 md:gap-6 bg-black/60 backdrop-blur-xl px-3 py-2 md:px-8 md:py-4 rounded-2xl border border-white/10 shadow-2xl overflow-x-auto scrollbar-hide"
-              role="radiogroup"
-              aria-label="Select car color"
-              style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              <span className="text-gray-500 text-[10px] uppercase tracking-widest hidden md:block flex-shrink-0">
-                Color
-              </span>
-              <div className="flex gap-1.5 md:gap-3 flex-shrink-0">
-                {CAR_COLORS.map((colorOption, index) => (
-                  <button
-                    key={colorOption.name}
-                    onClick={() => setSelectedColorIndex(index)}
-                    aria-label={`Select ${colorOption.name} color`}
-                    aria-checked={selectedColorIndex === index}
-                    role="radio"
-                    className={`w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-300 border-2 flex-shrink-0 ${
-                      selectedColorIndex === index
-                        ? 'border-white scale-125 shadow-lg shadow-white/20'
-                        : 'border-transparent hover:scale-110 hover:border-white/30'
-                    }`}
-                    style={{ backgroundColor: colorOption.color }}
-                    title={colorOption.name}
-                  />
-                ))}
+            <div className="pointer-events-auto max-w-[calc(100vw-2rem)]">
+              <div
+                className="flex items-center gap-2 md:gap-6 bg-black/60 backdrop-blur-xl px-3 py-2 md:px-8 md:py-4 rounded-2xl border border-white/10 shadow-2xl overflow-x-auto scrollbar-hide"
+                role="radiogroup"
+                aria-label="Select car color"
+                style={{
+                  WebkitOverflowScrolling: 'touch',
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                }}
+              >
+                <span className="text-gray-500 text-[10px] uppercase tracking-widest hidden md:block flex-shrink-0">
+                  Color
+                </span>
+                <div className="flex gap-1.5 md:gap-3 flex-shrink-0">
+                  {CAR_COLORS.map((colorOption, index) => (
+                    <button
+                      key={colorOption.name}
+                      onClick={() => setSelectedColorIndex(index)}
+                      aria-label={`Select ${colorOption.name} color`}
+                      aria-checked={selectedColorIndex === index}
+                      role="radio"
+                      className={`w-7 h-7 md:w-8 md:h-8 rounded-full transition-all duration-300 border-2 flex-shrink-0 ${
+                        selectedColorIndex === index
+                          ? 'border-white scale-125 shadow-lg shadow-white/20'
+                          : 'border-transparent hover:scale-110 hover:border-white/30'
+                      }`}
+                      style={{ backgroundColor: colorOption.color }}
+                      title={colorOption.name}
+                    />
+                  ))}
+                </div>
+                <span className="text-white text-sm font-medium min-w-[100px] text-right hidden md:block flex-shrink-0">
+                  {selectedColor.name}
+                </span>
               </div>
-              <span className="text-white text-sm font-medium min-w-[100px] text-right hidden md:block flex-shrink-0">
-                {selectedColor.name}
-              </span>
             </div>
-          </div>
           )}
         </div>
 

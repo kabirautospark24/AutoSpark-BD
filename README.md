@@ -5,6 +5,7 @@ A production-ready, bilingual (English + Bengali) luxury car dealership website 
 ## Features
 
 ### Core Functionality
+
 - **Bilingual Support**: Seamless language switching between English and Bengali
 - **Responsive Design**: Mobile-first, fully responsive across all devices
 - **SEO Optimized**: Meta tags, structured data, and semantic HTML
@@ -71,13 +72,13 @@ This technical solution addresses market fragmentation and language friction wit
 
 ## Feature Breakdown
 
-| Area | Key Capabilities |
-|---|---|
+| Area             | Key Capabilities                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Inventory Engine | Dynamic filtering, sort, server-side pagination, inventory sync with Supabase, high-res galleries, price formatting (BDT) |
-| Vehicle Details | Image gallery, EMI calculator, WhatsApp & direct call links, reserve flow, related vehicles, multilingual content |
-| Service Booking | Multi-step booking wizard, calendar availability, SMS/WhatsApp notifications, admin schedule management |
-| E‑commerce | Accessories catalog, cart, stock checks, order flow, payment hooks (placeholder for gateway integrations) |
-| Lead Gen & CRM | Realtime lead capture, contact routing, admin dashboard hooks, reservation tracking |
+| Vehicle Details  | Image gallery, EMI calculator, WhatsApp & direct call links, reserve flow, related vehicles, multilingual content         |
+| Service Booking  | Multi-step booking wizard, calendar availability, SMS/WhatsApp notifications, admin schedule management                   |
+| E‑commerce       | Accessories catalog, cart, stock checks, order flow, payment hooks (placeholder for gateway integrations)                 |
+| Lead Gen & CRM   | Realtime lead capture, contact routing, admin dashboard hooks, reservation tracking                                       |
 
 ### Notable UX features
 

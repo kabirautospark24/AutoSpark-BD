@@ -1,515 +1,776 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../contexts/ThemeContext';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Wrench,
-  SprayCan,
-  Shield,
-  Car,
   Battery,
-  Cog,
-  Timer,
   Calendar,
+  Car,
+  Check,
   CheckCircle,
-  Star,
-  MessageCircle,
   ChevronDown,
   ChevronUp,
-  Search,
-  Check,
-  X,
-  Sparkles,
-  Award,
-  Users,
-  Droplet,
-  Paintbrush,
-  Settings,
-  Wind,
   CircleDot,
-  type LucideIcon
+  Cog,
+  Droplet,
+  MessageCircle,
+  Paintbrush,
+  Search,
+  Settings,
+  Shield,
+  Sparkles,
+  SprayCan,
+  Timer,
+  Wrench,
+  Wind,
+  X,
+  type LucideIcon,
 } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
-// Types
+type Localized = { en: string; bn: string };
+type LanguageCode = keyof Localized;
+
+const tx = (value: Localized, language: LanguageCode) => value[language];
+
 interface Service {
   id: string;
-  name: string;
-  description: string;
+  name: Localized;
+  description: Localized;
   icon: LucideIcon;
   basePrice: number;
-  duration: string;
+  duration: Localized;
   category: 'maintenance' | 'detailing' | 'repair' | 'specialty';
   popular?: boolean;
-  features: string[];
+  features: Localized[];
 }
 
 interface ServicePackage {
   id: string;
-  name: string;
+  name: Localized;
   tier: 'basic' | 'standard' | 'premium';
   price: number;
   services: string[];
-  features: string[];
+  features: Localized[];
   recommended?: boolean;
 }
 
 interface Technician {
   id: string;
   name: string;
-  role: string;
+  role: Localized;
   image: string;
-  certifications: string[];
   experience: number;
-  rating: number;
-  reviews: number;
-  specialties: string[];
-}
-
-interface Review {
-  id: string;
-  name: string;
-  avatar: string;
-  rating: number;
-  date: string;
-  comment: string;
-  service: string;
-  verified: boolean;
-}
-
-interface TimeSlot {
-  time: string;
-  available: boolean;
+  specialties: Localized[];
 }
 
 interface FAQ {
   id: string;
-  question: string;
-  answer: string;
-  category: string;
+  question: Localized;
+  answer: Localized;
 }
 
-// Service Data - Updated Price List
+interface StoredBooking {
+  id?: string;
+  status?: string;
+}
+
+interface ServiceStatus {
+  id: string;
+  status: string;
+  found: boolean;
+}
+
 const services: Service[] = [
-  // ===== MAINTENANCE SERVICES =====
   {
     id: 'brake-oil-change',
-    name: 'Brake Oil Change',
-    description: 'Complete brake fluid replacement for optimal braking performance and safety.',
+    name: { en: 'Brake Oil Change', bn: 'ব্রেক অয়েল চেঞ্জ' },
+    description: {
+      en: 'Complete brake fluid replacement for optimal braking performance and safety.',
+      bn: 'নিরাপদ ও কার্যকর ব্রেকিংয়ের জন্য সম্পূর্ণ ব্রেক ফ্লুইড প্রতিস্থাপন।',
+    },
     icon: Droplet,
     basePrice: 1500,
-    duration: '30-45 min',
+    duration: { en: '30-45 min', bn: '৩০-৪৫ মিনিট' },
     category: 'maintenance',
     popular: true,
-    features: ['DOT 4 brake fluid', 'System bleeding', 'Pressure test', 'Safety inspection']
+    features: [
+      { en: 'DOT 4 brake fluid', bn: 'DOT 4 ব্রেক ফ্লুইড' },
+      { en: 'System bleeding', bn: 'সিস্টেম ব্লিডিং' },
+      { en: 'Pressure test', bn: 'প্রেসার টেস্ট' },
+      { en: 'Safety inspection', bn: 'নিরাপত্তা পরিদর্শন' },
+    ],
   },
   {
     id: 'master-service',
-    name: 'Master Service',
-    description: 'Comprehensive vehicle maintenance including oil change, filter replacement, and full inspection.',
+    name: { en: 'Master Service', bn: 'মাস্টার সার্ভিস' },
+    description: {
+      en: 'Comprehensive vehicle maintenance including oil change, filter replacement, and full inspection.',
+      bn: 'অয়েল চেঞ্জ, ফিল্টার প্রতিস্থাপন এবং পূর্ণ পরিদর্শন সহ সম্পূর্ণ যানবাহন রক্ষণাবেক্ষণ।',
+    },
     icon: Settings,
     basePrice: 4000,
-    duration: '2-3 hours',
+    duration: { en: '2-3 hours', bn: '২-৩ ঘণ্টা' },
     category: 'maintenance',
     popular: true,
-    features: ['Engine oil change', 'All filters replaced', 'Fluid top-up', 'Multi-point inspection']
+    features: [
+      { en: 'Engine oil change', bn: 'ইঞ্জিন অয়েল চেঞ্জ' },
+      { en: 'All filters replaced', bn: 'সব ফিল্টার প্রতিস্থাপন' },
+      { en: 'Fluid top-up', bn: 'ফ্লুইড টপ-আপ' },
+      { en: 'Multi-point inspection', bn: 'বহু-পয়েন্ট পরিদর্শন' },
+    ],
   },
   {
     id: 'super-master-service',
-    name: 'Super Master Service',
-    description: 'Premium complete service package with advanced diagnostics and premium fluids.',
-    icon: Award,
+    name: { en: 'Super Master Service', bn: 'সুপার মাস্টার সার্ভিস' },
+    description: {
+      en: 'Premium complete service package with advanced diagnostics and premium fluids.',
+      bn: 'উন্নত ডায়াগনস্টিকস ও প্রিমিয়াম ফ্লুইড সহ সম্পূর্ণ প্রিমিয়াম সার্ভিস প্যাকেজ।',
+    },
+    icon: Sparkles,
     basePrice: 5500,
-    duration: '3-4 hours',
+    duration: { en: '3-4 hours', bn: '৩-৪ ঘণ্টা' },
     category: 'maintenance',
     popular: true,
-    features: ['All Master features', 'Premium synthetic oil', 'Complete diagnostics', 'Interior cleaning']
+    features: [
+      { en: 'All Master features', bn: 'মাস্টার সার্ভিসের সব সুবিধা' },
+      { en: 'Premium synthetic oil', bn: 'প্রিমিয়াম সিনথেটিক অয়েল' },
+      { en: 'Complete diagnostics', bn: 'সম্পূর্ণ ডায়াগনস্টিকস' },
+      { en: 'Interior cleaning', bn: 'ইন্টেরিয়র ক্লিনিং' },
+    ],
   },
   {
     id: 'battery-service',
-    name: 'Battery Service',
-    description: 'Complete battery testing, terminal cleaning, and electrical system check.',
+    name: { en: 'Battery Service', bn: 'ব্যাটারি সার্ভিস' },
+    description: {
+      en: 'Complete battery testing, terminal cleaning, and electrical system check.',
+      bn: 'সম্পূর্ণ ব্যাটারি টেস্ট, টার্মিনাল ক্লিনিং এবং বৈদ্যুতিক সিস্টেম চেক।',
+    },
     icon: Battery,
     basePrice: 4500,
-    duration: '1-2 hours',
+    duration: { en: '1-2 hours', bn: '১-২ ঘণ্টা' },
     category: 'maintenance',
-    features: ['Battery load test', 'Terminal cleaning', 'Charging system check', 'Replacement if needed']
+    features: [
+      { en: 'Battery load test', bn: 'ব্যাটারি লোড টেস্ট' },
+      { en: 'Terminal cleaning', bn: 'টার্মিনাল ক্লিনিং' },
+      { en: 'Charging system check', bn: 'চার্জিং সিস্টেম চেক' },
+      { en: 'Replacement if needed', bn: 'প্রয়োজনে প্রতিস্থাপন' },
+    ],
   },
   {
     id: 'brake-service',
-    name: 'Brake Service',
-    description: 'Professional brake inspection, pad check, and adjustment for safe stopping.',
+    name: { en: 'Brake Service', bn: 'ব্রেক সার্ভিস' },
+    description: {
+      en: 'Professional brake inspection, pad check, and adjustment for safe stopping.',
+      bn: 'নিরাপদ থামার জন্য পেশাদার ব্রেক পরিদর্শন, প্যাড চেক এবং সমন্বয়।',
+    },
     icon: CircleDot,
     basePrice: 600,
-    duration: '45 min',
+    duration: { en: '45 min', bn: '৪৫ মিনিট' },
     category: 'maintenance',
-    features: ['Brake pad inspection', 'Rotor check', 'Adjustment', 'Performance test']
+    features: [
+      { en: 'Brake pad inspection', bn: 'ব্রেক প্যাড পরিদর্শন' },
+      { en: 'Rotor check', bn: 'রোটর চেক' },
+      { en: 'Adjustment', bn: 'সমন্বয়' },
+      { en: 'Performance test', bn: 'কর্মক্ষমতা টেস্ট' },
+    ],
   },
   {
     id: 'wash',
-    name: 'Car Wash',
-    description: 'Professional exterior wash with quality cleaning products.',
+    name: { en: 'Car Wash', bn: 'কার ওয়াশ' },
+    description: {
+      en: 'Professional exterior wash with quality cleaning products.',
+      bn: 'মানসম্পন্ন ক্লিনিং প্রডাক্ট দিয়ে পেশাদার বাহ্যিক ওয়াশ।',
+    },
     icon: SprayCan,
     basePrice: 500,
-    duration: '30 min',
+    duration: { en: '30 min', bn: '৩০ মিনিট' },
     category: 'detailing',
-    features: ['Exterior wash', 'Wheel cleaning', 'Window cleaning', 'Quick dry']
+    features: [
+      { en: 'Exterior wash', bn: 'বাহ্যিক ওয়াশ' },
+      { en: 'Wheel cleaning', bn: 'চাকা পরিষ্কার' },
+      { en: 'Window cleaning', bn: 'জানালা পরিষ্কার' },
+      { en: 'Quick dry', bn: 'দ্রুত শুকানো' },
+    ],
   },
   {
     id: 'ac-service',
-    name: 'A/C Service',
-    description: 'Complete air conditioning system service and refrigerant recharge.',
+    name: { en: 'A/C Service', bn: 'এসি সার্ভিস' },
+    description: {
+      en: 'Complete air conditioning system service and refrigerant recharge.',
+      bn: 'সম্পূর্ণ এয়ার কন্ডিশনিং সিস্টেম সার্ভিস ও রেফ্রিজারেন্ট রিচার্জ।',
+    },
     icon: Wind,
     basePrice: 2000,
-    duration: '1-2 hours',
+    duration: { en: '1-2 hours', bn: '১-২ ঘণ্টা' },
     category: 'maintenance',
     popular: true,
-    features: ['System diagnostic', 'Gas recharge', 'Leak detection', 'Filter cleaning']
+    features: [
+      { en: 'System diagnostic', bn: 'সিস্টেম ডায়াগনস্টিক' },
+      { en: 'Gas recharge', bn: 'গ্যাস রিচার্জ' },
+      { en: 'Leak detection', bn: 'লিক শনাক্তকরণ' },
+      { en: 'Filter cleaning', bn: 'ফিল্টার ক্লিনিং' },
+    ],
   },
-  // ===== REPAIR SERVICES =====
   {
     id: 'engine-overhauling',
-    name: 'Engine Overhauling',
-    description: 'Complete engine rebuild and restoration for optimal performance.',
+    name: { en: 'Engine Overhauling', bn: 'ইঞ্জিন ওভারহলিং' },
+    description: {
+      en: 'Complete engine rebuild and restoration for optimal performance.',
+      bn: 'কার্যকর কর্মক্ষমতার জন্য সম্পূর্ণ ইঞ্জিন রিবিল্ড ও পুনরুদ্ধার।',
+    },
     icon: Cog,
     basePrice: 8500,
-    duration: '3-5 days',
+    duration: { en: '3-5 days', bn: '৩-৫ দিন' },
     category: 'repair',
     popular: true,
-    features: ['Complete teardown', 'Parts replacement', 'Precision assembly', 'Performance testing']
+    features: [
+      { en: 'Complete teardown', bn: 'সম্পূর্ণ খোলা' },
+      { en: 'Parts replacement', bn: 'পার্টস প্রতিস্থাপন' },
+      { en: 'Precision assembly', bn: 'নিখুঁত সংযোজন' },
+      { en: 'Performance testing', bn: 'কর্মক্ষমতা টেস্ট' },
+    ],
   },
   {
     id: 'gearbox-openfitting',
-    name: 'Gear Box Open/Fitting',
-    description: 'Professional gearbox inspection, repair, and reassembly service.',
+    name: { en: 'Gear Box Open/Fitting', bn: 'গিয়ারবক্স খোলা/ফিটিং' },
+    description: {
+      en: 'Professional gearbox inspection, repair, and reassembly service.',
+      bn: 'পেশাদার গিয়ারবক্স পরিদর্শন, মেরামত ও পুনরায় সংযোজন সেবা।',
+    },
     icon: Settings,
     basePrice: 5500,
-    duration: '1-2 days',
+    duration: { en: '1-2 days', bn: '১-২ দিন' },
     category: 'repair',
-    features: ['Gearbox removal', 'Internal inspection', 'Parts replacement', 'Precision refitting']
+    features: [
+      { en: 'Gearbox removal', bn: 'গিয়ারবক্স অপসারণ' },
+      { en: 'Internal inspection', bn: 'অভ্যন্তরীণ পরিদর্শন' },
+      { en: 'Parts replacement', bn: 'পার্টস প্রতিস্থাপন' },
+      { en: 'Precision refitting', bn: 'নিখুঁত ফিটিং' },
+    ],
   },
   {
     id: 'engine-mounting',
-    name: 'Engine Mounting',
-    description: 'Replace worn engine mounts to reduce vibration and improve comfort.',
+    name: { en: 'Engine Mounting', bn: 'ইঞ্জিন মাউন্টিং' },
+    description: {
+      en: 'Replace worn engine mounts to reduce vibration and improve comfort.',
+      bn: 'কম্পন কমাতে ও আরাম বাড়াতে ক্ষয়প্রাপ্ত ইঞ্জিন মাউন্ট প্রতিস্থাপন।',
+    },
     icon: Wrench,
     basePrice: 2000,
-    duration: '2-3 hours',
+    duration: { en: '2-3 hours', bn: '২-৩ ঘণ্টা' },
     category: 'repair',
-    features: ['Mount inspection', 'Quality parts', 'Vibration test', 'Alignment check']
+    features: [
+      { en: 'Mount inspection', bn: 'মাউন্ট পরিদর্শন' },
+      { en: 'Quality parts', bn: 'মানসম্পন্ন পার্টস' },
+      { en: 'Vibration test', bn: 'কম্পন টেস্ট' },
+      { en: 'Alignment check', bn: 'অ্যালাইনমেন্ট চেক' },
+    ],
   },
   {
     id: 'brake-booster',
-    name: 'Brake Booster Replace',
-    description: 'Complete brake booster replacement for enhanced braking assistance.',
+    name: { en: 'Brake Booster Replace', bn: 'ব্রেক বুস্টার প্রতিস্থাপন' },
+    description: {
+      en: 'Complete brake booster replacement for enhanced braking assistance.',
+      bn: 'ব্রেক সহায়তার জন্য সম্পূর্ণ ব্রেক বুস্টার প্রতিস্থাপন।',
+    },
     icon: Shield,
     basePrice: 8000,
-    duration: '2-3 hours',
+    duration: { en: '2-3 hours', bn: '২-৩ ঘণ্টা' },
     category: 'repair',
-    features: ['Booster replacement', 'Vacuum test', 'System bleeding', 'Performance test']
+    features: [
+      { en: 'Booster replacement', bn: 'বুস্টার প্রতিস্থাপন' },
+      { en: 'Vacuum test', bn: 'ভ্যাকুয়াম টেস্ট' },
+      { en: 'System bleeding', bn: 'সিস্টেম ব্লিডিং' },
+      { en: 'Performance test', bn: 'কর্মক্ষমতা টেস্ট' },
+    ],
   },
   {
     id: 'suspension-front',
-    name: 'Suspension (Front)',
-    description: 'Front suspension repair including shocks, struts, and bushings.',
+    name: { en: 'Suspension (Front)', bn: 'সাসপেনশন (সামনে)' },
+    description: {
+      en: 'Front suspension repair including shocks, struts, and bushings.',
+      bn: 'শক, স্ট্রাট ও বুশিং সহ সামনের সাসপেনশন মেরামত।',
+    },
     icon: Car,
     basePrice: 4500,
-    duration: '3-4 hours',
+    duration: { en: '3-4 hours', bn: '৩-৪ ঘণ্টা' },
     category: 'repair',
-    features: ['Shock replacement', 'Strut service', 'Bushing check', 'Alignment included']
+    features: [
+      { en: 'Shock replacement', bn: 'শক প্রতিস্থাপন' },
+      { en: 'Strut service', bn: 'স্ট্রাট সার্ভিস' },
+      { en: 'Bushing check', bn: 'বুশিং চেক' },
+      { en: 'Wheel alignment', bn: 'হুইল অ্যালাইনমেন্ট' },
+    ],
   },
   {
     id: 'suspension-full',
-    name: 'Suspension (Front & Rear)',
-    description: 'Complete suspension overhaul for all four corners of your vehicle.',
+    name: { en: 'Suspension (Front & Rear)', bn: 'সাসপেনশন (সামনে ও পেছনে)' },
+    description: {
+      en: 'Complete suspension overhaul for all four corners of your vehicle.',
+      bn: 'আপনার গাড়ির চারটি চাকার জন্য সম্পূর্ণ সাসপেনশন ওভারহল।',
+    },
     icon: Car,
     basePrice: 6000,
-    duration: '5-6 hours',
+    duration: { en: '5-6 hours', bn: '৫-৬ ঘণ্টা' },
     category: 'repair',
     popular: true,
-    features: ['Full suspension work', 'All corners serviced', 'Premium parts', 'Wheel alignment']
+    features: [
+      { en: 'Full suspension work', bn: 'সম্পূর্ণ সাসপেনশন কাজ' },
+      { en: 'All corners serviced', bn: 'সব কোণে সার্ভিস' },
+      { en: 'Premium parts', bn: 'প্রিমিয়াম পার্টস' },
+      { en: 'Wheel alignment', bn: 'হুইল অ্যালাইনমেন্ট' },
+    ],
   },
-  // ===== DETAILING & PAINT SERVICES =====
   {
     id: 'full-polish-normal',
-    name: 'Full Car Polish (Normal)',
-    description: 'Complete car polishing to restore shine and remove minor scratches.',
+    name: { en: 'Full Car Polish (Normal)', bn: 'ফুল কার পলিশ (সাধারণ)' },
+    description: {
+      en: 'Complete car polishing to restore shine and remove minor scratches.',
+      bn: 'উজ্জ্বলতা ফিরিয়ে আনতে ও ছোট আঁচড় দূর করতে সম্পূর্ণ কার পলিশ।',
+    },
     icon: Sparkles,
     basePrice: 4000,
-    duration: '4-5 hours',
+    duration: { en: '4-5 hours', bn: '৪-৫ ঘণ্টা' },
     category: 'detailing',
-    features: ['Machine polish', 'Scratch removal', 'Wax coating', 'UV protection']
+    features: [
+      { en: 'Machine polish', bn: 'মেশিন পলিশ' },
+      { en: 'Scratch removal', bn: 'আঁচড় দূরকরণ' },
+      { en: 'Wax coating', bn: 'ওয়াক্স কোটিং' },
+      { en: 'UV protection', bn: 'ইউভি সুরক্ষা' },
+    ],
   },
   {
     id: 'full-polish-premium',
-    name: 'Full Car Polish (High Quality)',
-    description: 'Premium multi-stage polishing with ceramic protection for showroom finish.',
+    name: { en: 'Full Car Polish (High Quality)', bn: 'ফুল কার পলিশ (উচ্চ মানের)' },
+    description: {
+      en: 'Premium multi-stage polishing with ceramic protection for showroom finish.',
+      bn: 'শোরুম ফিনিশের জন্য সিরামিক সুরক্ষা সহ প্রিমিয়াম বহু-ধাপ পলিশ।',
+    },
     icon: Sparkles,
     basePrice: 6000,
-    duration: '6-8 hours',
+    duration: { en: '6-8 hours', bn: '৬-৮ ঘণ্টা' },
     category: 'detailing',
     popular: true,
-    features: ['Multi-stage polish', 'Paint correction', 'Ceramic sealant', 'Long-lasting shine']
+    features: [
+      { en: 'Multi-stage polish', bn: 'বহু-ধাপ পলিশ' },
+      { en: 'Paint correction', bn: 'পেইন্ট কারেকশন' },
+      { en: 'Ceramic sealant', bn: 'সিরামিক সিল্যান্ট' },
+      { en: 'Finish inspection', bn: 'ফিনিশ পরিদর্শন' },
+    ],
   },
   {
     id: 'paint-white-silver',
-    name: '1 Part Color (White & Silver)',
-    description: 'Professional single panel paint for white or silver color.',
+    name: { en: '1 Part Color (White & Silver)', bn: '১ পার্ট কালার (সাদা ও সিলভার)' },
+    description: {
+      en: 'Professional single panel paint for white or silver color.',
+      bn: 'সাদা বা সিলভার রঙে একটি প্যানেলের পেশাদার পেইন্ট।',
+    },
     icon: Paintbrush,
     basePrice: 5000,
-    duration: '1-2 days',
+    duration: { en: '1-2 days', bn: '১-২ দিন' },
     category: 'specialty',
-    features: ['Color matching', 'Premium paint', 'Clear coat', 'Buffing finish']
+    features: [
+      { en: 'Color matching', bn: 'রঙ মেলানো' },
+      { en: 'Premium paint', bn: 'প্রিমিয়াম পেইন্ট' },
+      { en: 'Clear coat', bn: 'ক্লিয়ার কোট' },
+      { en: 'Buffing finish', bn: 'বাফিং ফিনিশ' },
+    ],
   },
   {
     id: 'paint-other-color',
-    name: '1 Part Color (Any Other Color)',
-    description: 'Professional single panel paint for any color including metallic.',
+    name: { en: '1 Part Color (Any Other Color)', bn: '১ পার্ট কালার (অন্য যেকোনো রঙ)' },
+    description: {
+      en: 'Professional single panel paint for any color including metallic.',
+      bn: 'মেটালিক সহ যেকোনো রঙে একটি প্যানেলের পেশাদার পেইন্ট।',
+    },
     icon: Paintbrush,
     basePrice: 7000,
-    duration: '1-2 days',
+    duration: { en: '1-2 days', bn: '১-২ দিন' },
     category: 'specialty',
-    features: ['Perfect color match', 'Metallic options', 'Premium finish', 'Quality guarantee']
+    features: [
+      { en: 'Color matching', bn: 'রঙ মেলানো' },
+      { en: 'Metallic options', bn: 'মেটালিক অপশন' },
+      { en: 'Premium finish', bn: 'প্রিমিয়াম ফিনিশ' },
+      { en: 'Contact us for current terms.', bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।' },
+    ],
   },
   {
     id: 'full-body-white-silver',
-    name: 'Full Body Color (White/Silver)',
-    description: 'Complete full body repaint in white or silver without denting work.',
+    name: { en: 'Full Body Color (White/Silver)', bn: 'ফুল বডি কালার (সাদা/সিলভার)' },
+    description: {
+      en: 'Complete full body repaint in white or silver without denting work.',
+      bn: 'ডেন্টিং কাজ ছাড়াই সাদা বা সিলভার রঙে সম্পূর্ণ বডি রিপেইন্ট।',
+    },
     icon: Paintbrush,
     basePrice: 60000,
-    duration: '5-7 days',
+    duration: { en: '5-7 days', bn: '৫-৭ দিন' },
     category: 'specialty',
     popular: true,
-    features: ['Full body prep', 'Premium paint', 'Multiple clear coats', 'Professional finish']
+    features: [
+      { en: 'Full body prep', bn: 'সম্পূর্ণ বডি প্রস্তুতি' },
+      { en: 'Premium paint', bn: 'প্রিমিয়াম পেইন্ট' },
+      { en: 'Multiple clear coats', bn: 'একাধিক ক্লিয়ার কোট' },
+      { en: 'Professional finish', bn: 'পেশাদার ফিনিশ' },
+    ],
   },
   {
     id: 'full-body-other',
-    name: 'Full Body Color (Any Other Color)',
-    description: 'Complete full body repaint in any color without denting work.',
+    name: { en: 'Full Body Color (Any Other Color)', bn: 'ফুল বডি কালার (অন্য যেকোনো রঙ)' },
+    description: {
+      en: 'Complete full body repaint in any color without denting work.',
+      bn: 'ডেন্টিং কাজ ছাড়াই যেকোনো রঙে সম্পূর্ণ বডি রিপেইন্ট।',
+    },
     icon: Paintbrush,
     basePrice: 80000,
-    duration: '7-10 days',
+    duration: { en: '7-10 days', bn: '৭-১০ দিন' },
     category: 'specialty',
-    features: ['Color customization', 'Metallic & pearl', 'Show quality finish', 'Full warranty']
-  }
+    features: [
+      { en: 'Color customization', bn: 'রঙ কাস্টমাইজেশন' },
+      { en: 'Metallic & pearl', bn: 'মেটালিক ও পার্ল' },
+      { en: 'Finish inspection', bn: 'ফিনিশ পরিদর্শন' },
+      { en: 'Contact us for current terms.', bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।' },
+    ],
+  },
 ];
 
-// Service Packages - Updated with new pricing
 const servicePackages: ServicePackage[] = [
   {
     id: 'basic',
-    name: 'Essential Care',
+    name: { en: 'Essential Care', bn: 'এসেনশিয়াল কেয়ার' },
     tier: 'basic',
     price: 5500,
     services: ['brake-oil-change', 'wash', 'brake-service'],
-    features: ['Brake oil change', 'Car wash', 'Brake inspection', 'Basic inspection', 'Fluid check']
+    features: [
+      { en: 'Brake oil change', bn: 'ব্রেক অয়েল চেঞ্জ' },
+      { en: 'Car wash', bn: 'কার ওয়াশ' },
+      { en: 'Brake inspection', bn: 'ব্রেক পরিদর্শন' },
+      { en: 'Basic inspection', bn: 'প্রাথমিক পরিদর্শন' },
+      { en: 'Fluid check', bn: 'ফ্লুইড চেক' },
+    ],
   },
   {
     id: 'standard',
-    name: 'Complete Care',
+    name: { en: 'Complete Care', bn: 'কমপ্লিট কেয়ার' },
     tier: 'standard',
     price: 12000,
     services: ['master-service', 'ac-service', 'full-polish-normal'],
-    features: ['Master service', 'A/C service', 'Full car polish', 'All fluid changes', 'Priority scheduling'],
-    recommended: true
+    features: [
+      { en: 'Master service', bn: 'মাস্টার সার্ভিস' },
+      { en: 'A/C service', bn: 'এসি সার্ভিস' },
+      { en: 'Full car polish', bn: 'ফুল কার পলিশ' },
+      { en: 'All fluid changes', bn: 'সব ফ্লুইড চেঞ্জ' },
+      { en: 'Contact us for current terms.', bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।' },
+    ],
+    recommended: true,
   },
   {
     id: 'premium',
-    name: 'Premium Care',
+    name: { en: 'Premium Care', bn: 'প্রিমিয়াম কেয়ার' },
     tier: 'premium',
     price: 22000,
-    services: ['super-master-service', 'ac-service', 'full-polish-premium', 'battery-service', 'suspension-front'],
-    features: ['Super Master service', 'Premium polish', 'A/C service', 'Battery service', 'Front suspension', 'Free pickup/drop', 'VIP lounge']
-  }
+    services: [
+      'super-master-service',
+      'ac-service',
+      'full-polish-premium',
+      'battery-service',
+      'suspension-front',
+    ],
+    features: [
+      { en: 'Super Master service', bn: 'সুপার মাস্টার সার্ভিস' },
+      { en: 'Premium polish', bn: 'প্রিমিয়াম পলিশ' },
+      { en: 'A/C service', bn: 'এসি সার্ভিস' },
+      { en: 'Battery service', bn: 'ব্যাটারি সার্ভিস' },
+      { en: 'Front suspension', bn: 'সামনের সাসপেনশন' },
+      { en: 'Contact us for current terms.', bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।' },
+    ],
+  },
 ];
 
-// Technicians Data
 const technicians: Technician[] = [
   {
     id: '1',
     name: 'Sanoar Rahman',
-    role: 'Engine Expert',
+    role: { en: 'Engine Expert', bn: 'ইঞ্জিন বিশেষজ্ঞ' },
     image: '/emp/engine.svg',
-    certifications: ['Engine Diagnostics', 'Performance Tuning', 'ASE Certified'],
     experience: 12,
-    rating: 4.9,
-    reviews: 234,
-    specialties: ['Engine', 'Diagnostics', 'Performance Tuning']
+    specialties: [
+      { en: 'Engine', bn: 'ইঞ্জিন' },
+      { en: 'Diagnostics', bn: 'ডায়াগনস্টিকস' },
+      { en: 'Performance Tuning', bn: 'পারফরম্যান্স টিউনিং' },
+    ],
   },
   {
     id: '2',
     name: 'Sakib Hasan',
-    role: 'Dent Expert',
+    role: { en: 'Dent Expert', bn: 'ডেন্ট বিশেষজ্ঞ' },
     image: '/emp/sakib.svg',
-    certifications: ['Paintless Dent Removal', 'Bodywork Specialist', 'IDA Certified'],
     experience: 10,
-    rating: 4.8,
-    reviews: 189,
-    specialties: ['Dent Removal', 'Bodywork', 'Paint Correction']
+    specialties: [
+      { en: 'Dent Removal', bn: 'ডেন্ট রিমুভাল' },
+      { en: 'Bodywork', bn: 'বডিওয়ার্ক' },
+      { en: 'Paint Correction', bn: 'পেইন্ট কারেকশন' },
+    ],
   },
   {
     id: '3',
     name: 'Forhad Hosen',
-    role: 'AC Electric Specialist',
+    role: { en: 'AC Electric Specialist', bn: 'এসি ও বৈদ্যুতিক বিশেষজ্ঞ' },
     image: '/emp/forhad.svg',
-    certifications: ['AC Systems', 'Electrical Systems', 'Cabin Climate Expert'],
     experience: 11,
-    rating: 4.7,
-    reviews: 156,
-    specialties: ['AC Systems', 'Electrical', 'Climate Control']
+    specialties: [
+      { en: 'AC Systems', bn: 'এসি সিস্টেম' },
+      { en: 'Electrical', bn: 'বৈদ্যুতিক' },
+      { en: 'Climate Control', bn: 'ক্লাইমেট কন্ট্রোল' },
+    ],
   },
   {
     id: '4',
     name: 'Amir Rahman',
-    role: 'Senior Technician',
+    role: { en: 'Senior Technician', bn: 'সিনিয়র টেকনিশিয়ান' },
     image: '/emp/amir.svg',
-    certifications: ['ASE Master', 'Quality Control', 'Safety Standards'],
     experience: 15,
-    rating: 4.9,
-    reviews: 267,
-    specialties: ['Quality Assurance', 'Diagnostics', 'Safety Standards']
-  }
+    specialties: [
+      { en: 'Quality Assurance', bn: 'গুণমান নিশ্চিতকরণ' },
+      { en: 'Diagnostics', bn: 'ডায়াগনস্টিকস' },
+      { en: 'Safety Standards', bn: 'নিরাপত্তা মানদণ্ড' },
+    ],
+  },
 ];
 
-// Reviews Data
-const reviews: Review[] = [
-  {
-    id: '1',
-    name: 'Khalid A.',
-    avatar: 'https://randomuser.me/api/portraits/men/1.jpg',
-    rating: 5,
-    date: '2 days ago',
-    comment: 'Excellent ceramic coating service! My car looks brand new. The team was professional and the finish is flawless.',
-    service: 'Ceramic Coating',
-    verified: true
-  },
-  {
-    id: '2',
-    name: 'Sarah M.',
-    avatar: 'https://randomuser.me/api/portraits/women/2.jpg',
-    rating: 5,
-    date: '1 week ago',
-    comment: 'Best oil change experience ever. Quick, efficient, and they even topped off all my fluids for free!',
-    service: 'Oil Change',
-    verified: true
-  },
-  {
-    id: '3',
-    name: 'Abdullah K.',
-    avatar: 'https://randomuser.me/api/portraits/men/3.jpg',
-    rating: 4,
-    date: '2 weeks ago',
-    comment: 'Great brake service. They explained everything clearly and the pricing was fair. Will definitely return.',
-    service: 'Brake Service',
-    verified: true
-  }
-];
-
-// FAQ Data
 const faqs: FAQ[] = [
   {
     id: '1',
-    question: 'How long does a full car detailing take?',
-    answer: 'A full detailing typically takes 4-6 hours depending on the vehicle size and condition. Premium detailing with paint correction may take 1-2 days.',
-    category: 'detailing'
+    question: {
+      en: 'How long does a full car detailing take?',
+      bn: 'ফুল কার ডিটেইলিং কতক্ষণ সময় নেয়?',
+    },
+    answer: {
+      en: 'Duration depends on the vehicle size and selected service. Contact us for current terms.',
+      bn: 'সময় গাড়ির আকার ও নির্বাচিত সেবার উপর নির্ভর করে। বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।',
+    },
   },
   {
     id: '2',
-    question: 'Do you offer pickup and drop-off service?',
-    answer: 'Yes! We offer complimentary pickup and drop-off within 20km radius for all services over 500 BDT. Premium package customers get unlimited free pickup.',
-    category: 'general'
+    question: {
+      en: 'Do you offer pickup and drop-off service?',
+      bn: 'পিকআপ ও ড্রপ-অফ সেবা আছে কি?',
+    },
+    answer: {
+      en: 'Contact us for current terms.',
+      bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।',
+    },
   },
   {
     id: '3',
-    question: 'What warranty do you provide on repairs?',
-    answer: 'All our repairs come with a minimum 12-month or 20,000 km warranty. Ceramic coatings have a 5-year warranty and PPF has a 10-year warranty.',
-    category: 'warranty'
+    question: {
+      en: 'What warranty do you provide on repairs?',
+      bn: 'মেরামতের ক্ষেত্রে ওয়ারেন্টি কী?',
+    },
+    answer: {
+      en: 'Contact us for current terms.',
+      bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।',
+    },
   },
   {
     id: '4',
-    question: 'Can I wait while my car is being serviced?',
-    answer: 'Absolutely! We have a comfortable waiting lounge with free WiFi, refreshments, and a TV. Premium customers have access to our VIP lounge with workstations.',
-    category: 'general'
+    question: {
+      en: 'Can I wait while my car is being serviced?',
+      bn: 'সার্ভিসের সময় আমি কি অপেক্ষা করতে পারি?',
+    },
+    answer: {
+      en: 'Contact us for current terms.',
+      bn: 'বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।',
+    },
   },
   {
     id: '5',
-    question: 'How often should I change my oil?',
-    answer: 'For synthetic oil, we recommend every 10,000-15,000 km or 12 months, whichever comes first. For conventional oil, every 5,000-7,000 km or 6 months.',
-    category: 'maintenance'
+    question: { en: 'How often should I change my oil?', bn: 'কত ঘন ঘন অয়েল চেঞ্জ করা উচিত?' },
+    answer: {
+      en: "Follow your vehicle manufacturer's recommended schedule. Contact us for current terms.",
+      bn: 'আপনার গাড়ির নির্মাতার সুপারিশকৃত সময়সূচি অনুসরণ করুন। বর্তমান শর্তের জন্য আমাদের সাথে যোগাযোগ করুন।',
+    },
   },
   {
     id: '6',
-    question: 'Do you service all car brands?',
-    answer: 'Yes, we service all makes and models including luxury brands like Mercedes, BMW, Porsche, and exotic cars. Our technicians are certified for multiple brands.',
-    category: 'general'
-  }
+    question: {
+      en: 'Do you service all car brands?',
+      bn: 'সব গাড়ির ব্র্যান্ডের সার্ভিস করেন কি?',
+    },
+    answer: {
+      en: 'Contact us for the makes and models we currently service.',
+      bn: 'বর্তমানে যে ব্র্যান্ড ও মডেলের সার্ভিস করা হয় তা জানতে আমাদের সাথে যোগাযোগ করুন।',
+    },
+  },
 ];
 
-// Helper function to generate time slots
-const generateTimeSlots = (date: Date): TimeSlot[] => {
-  const slots: TimeSlot[] = [];
-  const hours = [8, 9, 10, 11, 12, 14, 15, 16, 17, 18];
-  hours.forEach(hour => {
-    const isWeekend = date.getDay() === 5 || date.getDay() === 6;
-    const isLunchTime = hour === 12;
-    slots.push({
-      time: `${hour}:00`,
-      available: !isLunchTime && !(isWeekend && hour > 16)
-    });
-    slots.push({
-      time: `${hour}:30`,
-      available: !isLunchTime && !(isWeekend && hour > 16) && Math.random() > 0.3
-    });
-  });
-  return slots;
+const timeOptions = [
+  '09:00',
+  '09:30',
+  '10:00',
+  '10:30',
+  '11:00',
+  '11:30',
+  '12:00',
+  '14:00',
+  '14:30',
+  '15:00',
+  '15:30',
+  '16:00',
+  '16:30',
+  '17:00',
+  '17:30',
+  '18:00',
+];
+
+const copy = {
+  en: {
+    heroBadge: 'Services',
+    heroTitleLead: 'Professional Care',
+    heroTitleAccent: 'For Your Car',
+    heroSubtitle: 'Maintenance, repairs and accessories for vehicles in Rajshahi.',
+    bookNow: 'Book Now',
+    whatsapp: 'WhatsApp',
+    trackTitle: 'Track Your Service',
+    trackPlaceholder: 'Enter service ID',
+    trackButton: 'Track',
+    bookingIdLabel: 'Booking ID',
+    currentStatusLabel: 'Current status',
+    statusPending: 'Pending confirmation',
+    statusReceived: 'Received',
+    statusNotFound: 'Not found. Check your booking ID or contact the showroom.',
+    servicesTitle: 'Our Services',
+    servicesSubtitle: 'Comprehensive care for your vehicle',
+    categoryAll: 'All Services',
+    categoryMaintenance: 'Maintenance',
+    categoryDetailing: 'Detailing',
+    categoryRepair: 'Repair',
+    categorySpecialty: 'Specialty',
+    popular: 'Popular',
+    estimatedTotal: 'Estimated Total',
+    packageSelected: '1 package selected',
+    servicesSelected: (count: number) => `${count} services selected`,
+    clearSelection: 'Clear selection',
+    packagesTitle: 'Service Packages',
+    packagesSubtitle: 'Service bundles with clear base prices',
+    mostPopular: 'Most Popular',
+    selectPackage: 'Select Package',
+    selectService: 'Select service',
+    teamTitle: 'Our Team',
+    teamSubtitle: 'The specialists who work on your vehicle',
+    yearsExperience: 'years experience',
+    specialties: 'Specialties',
+    faqTitle: 'Frequently Asked Questions',
+    faqSearchPlaceholder: 'Search questions...',
+    faqNoResults: 'No FAQs match your search. Try a different search.',
+    modalTitle: 'Book Your Appointment',
+    closeModal: 'Close booking modal',
+    stepDate: 'Date & Time',
+    stepInfo: 'Your Info',
+    stepConfirm: 'Confirm',
+    selectDate: 'Select Date',
+    selectTime: 'Select Time',
+    timeNote: 'Choose a preferred time. Our team will confirm availability with you.',
+    requestATime: 'Request a time',
+    fullName: 'Full Name',
+    phoneNumber: 'Phone Number',
+    email: 'Email',
+    carModel: 'Car Model',
+    additionalNotes: 'Additional Notes',
+    enterName: 'Enter your name',
+    phonePlaceholder: '+880 1XXX XXXXXX',
+    emailPlaceholder: 'email@example.com',
+    carModelPlaceholder: 'e.g., Toyota Camry 2023',
+    notesPlaceholder: 'Any special notes...',
+    bookingSummary: 'Booking Summary',
+    dateLabel: 'Date',
+    timeLabel: 'Time',
+    servicesLabel: 'Services',
+    noneSelected: 'None selected',
+    totalLabel: 'Total',
+    customerInfoLabel: 'Customer Info',
+    backButton: 'Back',
+    confirmBooking: 'Confirm Booking',
+    nextButton: 'Next',
+    bookingNotice: (id: string) => `Booking ${id} received. We will call you to confirm.`,
+    dismiss: 'Dismiss',
+  },
+  bn: {
+    heroBadge: 'সেবাসমূহ',
+    heroTitleLead: 'পেশাদার পরিচর্যা',
+    heroTitleAccent: 'আপনার গাড়ির জন্য',
+    heroSubtitle: 'রাজশাহীর যানবাহনের জন্য রক্ষণাবেক্ষণ, মেরামত ও এক্সেসরিজ।',
+    bookNow: 'এখনই বুক করুন',
+    whatsapp: 'হোয়াটসঅ্যাপ',
+    trackTitle: 'আপনার সেবার অবস্থা',
+    trackPlaceholder: 'সেবা আইডি দিন',
+    trackButton: 'খুঁজুন',
+    bookingIdLabel: 'বুকিং আইডি',
+    currentStatusLabel: 'বর্তমান অবস্থা',
+    statusPending: 'নিশ্চিতকরণ অপেক্ষায়',
+    statusReceived: 'প্রাপ্ত',
+    statusNotFound: 'পাওয়া যায়নি। বুকিং আইডি যাচাই করুন বা শোরুমে যোগাযোগ করুন।',
+    servicesTitle: 'আমাদের সেবাসমূহ',
+    servicesSubtitle: 'আপনার গাড়ির জন্য সম্পূর্ণ পরিচর্যা',
+    categoryAll: 'সব সেবা',
+    categoryMaintenance: 'রক্ষণাবেক্ষণ',
+    categoryDetailing: 'ডিটেইলিং',
+    categoryRepair: 'মেরামত',
+    categorySpecialty: 'বিশেষায়িত',
+    popular: 'জনপ্রিয়',
+    estimatedTotal: 'আনুমানিক মোট',
+    packageSelected: '১ টি প্যাকেজ নির্বাচিত',
+    servicesSelected: (count: number) => `${count} টি সেবা নির্বাচিত`,
+    clearSelection: 'নির্বাচন বাতিল',
+    packagesTitle: 'সেবা প্যাকেজ',
+    packagesSubtitle: 'স্পষ্ট মূল্য সহ সেবা প্যাকেজ',
+    mostPopular: 'সবচেয়ে জনপ্রিয়',
+    selectPackage: 'প্যাকেজ নির্বাচন করুন',
+    selectService: 'সেবা নির্বাচন করুন',
+    teamTitle: 'আমাদের দল',
+    teamSubtitle: 'আপনার গাড়িতে কাজ করা বিশেষজ্ঞরা',
+    yearsExperience: 'বছরের অভিজ্ঞতা',
+    specialties: 'বিশেষত্ব',
+    faqTitle: 'সাধারণ জিজ্ঞাসা',
+    faqSearchPlaceholder: 'প্রশ্ন অনুসন্ধান করুন...',
+    faqNoResults: 'আপনার অনুসন্ধানের সাথে মিলে এমন প্রশ্ন নেই। অন্য শব্দ চেষ্টা করুন।',
+    modalTitle: 'অ্যাপয়েন্টমেন্ট বুক করুন',
+    closeModal: 'বুকিং মোডাল বন্ধ করুন',
+    stepDate: 'তারিখ ও সময়',
+    stepInfo: 'আপনার তথ্য',
+    stepConfirm: 'নিশ্চিত করুন',
+    selectDate: 'তারিখ নির্বাচন করুন',
+    selectTime: 'সময় নির্বাচন করুন',
+    timeNote: 'পছন্দের সময় বেছে নিন। আমাদের দল আপনার সাথে সময় নিশ্চিত করবে।',
+    requestATime: 'সময় চান',
+    fullName: 'পূর্ণ নাম',
+    phoneNumber: 'ফোন নম্বর',
+    email: 'ইমেইল',
+    carModel: 'গাড়ির মডেল',
+    additionalNotes: 'অতিরিক্ত তথ্য',
+    enterName: 'আপনার নাম দিন',
+    phonePlaceholder: '+৮৮০ ১XXX XXXXXX',
+    emailPlaceholder: 'email@example.com',
+    carModelPlaceholder: 'যেমন, Toyota Camry 2023',
+    notesPlaceholder: 'কোনো বিশেষ তথ্য...',
+    bookingSummary: 'বুকিং সারসংক্ষেপ',
+    dateLabel: 'তারিখ',
+    timeLabel: 'সময়',
+    servicesLabel: 'সেবাসমূহ',
+    noneSelected: 'কিছু নির্বাচিত নেই',
+    totalLabel: 'মোট',
+    customerInfoLabel: 'গ্রাহকের তথ্য',
+    backButton: 'পেছনে',
+    confirmBooking: 'বুকিং নিশ্চিত করুন',
+    nextButton: 'পরবর্তী',
+    bookingNotice: (id: string) => `বুকিং ${id} পেয়েছি। নিশ্চিত করতে আমরা আপনাকে কল করব।`,
+    dismiss: 'বাতিল',
+  },
 };
 
-// Animated Counter Component
-const AnimatedCounter: React.FC<{ end: number; suffix?: string }> = ({ end, suffix = '' }) => {
-  const [count, setCount] = useState(0);
+const ServicesPage = () => {
+  const { language, t } = useLanguage();
+  const c = copy[language];
 
-  React.useEffect(() => {
-    let startTime: number;
-    let animationFrame: number;
-    const duration = 2000;
-
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.floor(progress * end));
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(animate);
-      }
-    };
-
-    animationFrame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrame);
-  }, [end]);
-
-  return <span>{count.toLocaleString()}{suffix}</span>;
-};
-
-// Star Rating Component
-const StarRating: React.FC<{ rating: number; size?: number }> = ({ rating, size = 16 }) => {
-  return (
-    <div className="flex gap-0.5" role="img" aria-label={`Rated ${rating} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          size={size}
-          aria-hidden
-          className={star <= rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}
-        />
-      ))}
-    </div>
-  );
-};
-
-// Main ServicesPage Component
-const ServicesPage: React.FC = () => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
-  // State
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -519,958 +780,350 @@ const ServicesPage: React.FC = () => {
   const [faqSearch, setFaqSearch] = useState('');
   const [bookingStep, setBookingStep] = useState(1);
   const [bookingNotice, setBookingNotice] = useState<string | null>(null);
-  const [customerInfo, setCustomerInfo] = useState({ name: '', phone: '', email: '', carModel: '', notes: '' });
+  const [customerInfo, setCustomerInfo] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    carModel: '',
+    notes: '',
+  });
   const [serviceStatusId, setServiceStatusId] = useState('');
-  const [serviceStatus, setServiceStatus] = useState<{ step: number; status: string } | null>(null);
+  const [serviceStatus, setServiceStatus] = useState<ServiceStatus | null>(null);
 
-  // Booking modal: Escape-to-close
   useEffect(() => {
     if (!showBookingModal) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowBookingModal(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowBookingModal(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [showBookingModal]);
 
-  // Categories
   const categories = [
-    { id: 'all', name: 'All Services' },
-    { id: 'maintenance', name: 'Maintenance' },
-    { id: 'detailing', name: 'Detailing' },
-    { id: 'repair', name: 'Repair' },
-    { id: 'specialty', name: 'Specialty' }
+    { id: 'all', name: c.categoryAll },
+    { id: 'maintenance', name: c.categoryMaintenance },
+    { id: 'detailing', name: c.categoryDetailing },
+    { id: 'repair', name: c.categoryRepair },
+    { id: 'specialty', name: c.categorySpecialty },
   ];
 
-  // Filter services
   const filteredServices = useMemo(() => {
     if (selectedCategory === 'all') return services;
-    return services.filter(s => s.category === selectedCategory);
+    return services.filter((service) => service.category === selectedCategory);
   }, [selectedCategory]);
 
-  // Filter FAQs
   const filteredFaqs = useMemo(() => {
-    if (!faqSearch) return faqs;
-    const search = faqSearch.toLowerCase();
-    return faqs.filter(f => 
-      f.question.toLowerCase().includes(search) || 
-      f.answer.toLowerCase().includes(search)
+    const search = faqSearch.trim().toLowerCase();
+    if (!search) return faqs;
+    return faqs.filter(
+      (faq) =>
+        tx(faq.question, language).toLowerCase().includes(search) ||
+        tx(faq.answer, language).toLowerCase().includes(search)
     );
-  }, [faqSearch]);
+  }, [faqSearch, language]);
 
-  // Calculate total
   const totalPrice = useMemo(() => {
     if (selectedPackage) {
-      const pkg = servicePackages.find(p => p.id === selectedPackage);
-      return pkg?.price || 0;
+      return servicePackages.find((item) => item.id === selectedPackage)?.price ?? 0;
     }
     return selectedServices.reduce((total, serviceId) => {
-      const service = services.find(s => s.id === serviceId);
-      return total + (service?.basePrice || 0);
+      return total + (services.find((service) => service.id === serviceId)?.basePrice ?? 0);
     }, 0);
   }, [selectedServices, selectedPackage]);
 
-  // Time slots
-  const timeSlots = useMemo(() => generateTimeSlots(selectedDate), [selectedDate]);
-
-  // Generate dates for calendar
   const calendarDates = useMemo(() => {
-    const dates: Date[] = [];
-    for (let i = 0; i < 14; i++) {
+    return Array.from({ length: 14 }, (_, index) => {
       const date = new Date();
-      date.setDate(date.getDate() + i);
-      dates.push(date);
-    }
-    return dates;
+      date.setDate(date.getDate() + index);
+      return date;
+    });
   }, []);
 
-  // Toggle service selection
   const toggleService = (serviceId: string) => {
     setSelectedPackage(null);
-    setSelectedServices(prev => 
-      prev.includes(serviceId) 
-        ? prev.filter(id => id !== serviceId)
-        : [...prev, serviceId]
+    setSelectedServices((previous) =>
+      previous.includes(serviceId)
+        ? previous.filter((id) => id !== serviceId)
+        : [...previous, serviceId]
     );
   };
 
-  // Select package
   const selectPackage = (packageId: string) => {
     setSelectedServices([]);
-    setSelectedPackage(prev => prev === packageId ? null : packageId);
+    setSelectedPackage((previous) => (previous === packageId ? null : packageId));
   };
 
-  // Check service status: looks up locally-created bookings only; never fabricates.
   const checkServiceStatus = () => {
-    if (serviceStatusId) {
-      try {
-        const raw = localStorage.getItem('autospark-service-bookings');
-        const bookings = raw ? (JSON.parse(raw) as Array<{ id?: string; step?: number; status?: string }>) : [];
-        const found = bookings.find((b) => b.id === serviceStatusId.trim());
-        if (found) {
-          setServiceStatus({ step: found.step ?? 1, status: found.status ?? 'Received' });
-        } else {
-          setServiceStatus({ step: 0, status: 'Not found. Check your booking ID or contact the showroom.' });
-        }
-      } catch {
-        setServiceStatus({ step: 0, status: 'Not found. Check your booking ID or contact the showroom.' });
-      }
+    const id = serviceStatusId.trim();
+    if (!id) {
+      setServiceStatus({ id: '', status: c.statusNotFound, found: false });
+      return;
+    }
+    try {
+      const raw = localStorage.getItem('autospark-service-bookings');
+      const bookings = raw ? (JSON.parse(raw) as StoredBooking[]) : [];
+      const found = bookings.find((booking) => booking.id === id);
+      const statusLabels: Record<string, string> = {
+        pending: c.statusPending,
+        received: c.statusReceived,
+      };
+      setServiceStatus({
+        id,
+        status: found
+          ? (statusLabels[found.status ?? ''] ?? found.status ?? c.statusReceived)
+          : c.statusNotFound,
+        found: Boolean(found),
+      });
+    } catch {
+      setServiceStatus({ id, status: c.statusNotFound, found: false });
     }
   };
 
-  // Format date
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+  const formatDate = (date: Date) =>
+    date.toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+
+  const confirmBooking = () => {
+    const bookingId = `AS-${Date.now().toString(36).toUpperCase()}`;
+    try {
+      const raw = localStorage.getItem('autospark-service-bookings');
+      const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+      list.push({
+        id: bookingId,
+        status: 'pending',
+        date: selectedDate.toISOString(),
+        time: selectedTime,
+        package: selectedPackage,
+        services: selectedServices,
+        customer: customerInfo,
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem('autospark-service-bookings', JSON.stringify(list));
+    } catch {
+      setBookingNotice(c.bookingNotice(bookingId));
+    }
+    setBookingNotice(c.bookingNotice(bookingId));
+    setShowBookingModal(false);
+    setBookingStep(1);
   };
 
-  // Service workshop components for premium hero
-  const workshopElements = [
-    { id: 'lift', label: 'Hydraulic Lift', x: 8, y: 25 },
-    { id: 'diagnostic', label: 'OBD Scanner', x: 85, y: 20 },
-    { id: 'tools', label: 'Pro Tools', x: 12, y: 65 },
-    { id: 'engine', label: 'Engine Bay', x: 78, y: 60 },
-    { id: 'tires', label: 'Tire Service', x: 50, y: 75 },
-  ];
+  const selectedSummary = selectedPackage
+    ? servicePackages.find((item) => item.id === selectedPackage)?.name
+      ? tx(servicePackages.find((item) => item.id === selectedPackage)!.name, language)
+      : c.noneSelected
+    : selectedServices
+        .map((id) => tx(services.find((service) => service.id === id)!.name, language))
+        .join(', ') || c.noneSelected;
 
   return (
-    <div className={`min-h-screen pt-16 sm:pt-20 ${isDark ? 'bg-transparent' : 'bg-gray-50'}`}>
-      {/* Hero Section - Ultra Premium Workshop Scene */}
-      <section className={`relative min-h-[60vh] sm:min-h-[70vh] lg:min-h-[85vh] flex items-center justify-center overflow-hidden ${
-        isDark 
-          ? 'bg-gradient-to-br from-slate-950 via-blue-950/30 to-slate-950' 
-          : 'bg-gradient-to-br from-slate-100 via-blue-50 to-white'
-      }`}>
-        
-        {/* Workshop Grid Floor Effect */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div 
-            className="absolute inset-0 opacity-20"
-            style={{
-              backgroundImage: isDark 
-                ? 'linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)'
-                : 'linear-gradient(rgba(59, 130, 246, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.2) 1px, transparent 1px)',
-              backgroundSize: '60px 60px',
-              transform: 'perspective(500px) rotateX(60deg) translateY(-50%)',
-              transformOrigin: 'center center',
-            }}
-          />
+    <div
+      className={`min-h-screen bg-background pt-16 text-foreground sm:pt-20 ${language === 'bn' ? 'font-bengali' : ''}`}
+    >
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-background via-primary/5 to-background">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute left-[12%] top-[8%] h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
+          <div className="absolute bottom-[10%] right-[12%] h-72 w-72 rounded-full bg-muted blur-3xl" />
         </div>
-
-        {/* Ambient Light Effects */}
-        <div className="absolute inset-0 pointer-events-none">
+        <div className="relative container mx-auto px-4 py-20 text-center md:py-28">
           <motion.div
-            className={`absolute w-96 h-96 rounded-full blur-3xl ${isDark ? 'bg-primary/20' : 'bg-blue-400/15'}`}
-            style={{ top: '10%', left: '20%' }}
-            animate={{ 
-              scale: [1, 1.3, 1],
-              opacity: [0.3, 0.5, 0.3],
-            }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className={`absolute w-80 h-80 rounded-full blur-3xl ${isDark ? 'bg-[#D6001C]/15' : 'bg-amber-600/10'}`}
-            style={{ bottom: '20%', right: '15%' }}
-            animate={{ 
-              scale: [1, 1.2, 1],
-              opacity: [0.2, 0.4, 0.2],
-            }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          />
-          <motion.div
-            className={`absolute w-64 h-64 rounded-full blur-3xl ${isDark ? 'bg-cyan-500/15' : 'bg-cyan-400/10'}`}
-            style={{ top: '40%', right: '30%' }}
-            animate={{ 
-              scale: [1, 1.4, 1],
-              opacity: [0.25, 0.45, 0.25],
-            }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          />
-        </div>
-
-        {/* 3D Car on Hydraulic Lift - LEFT SIDE */}
-        <motion.div
-          className="absolute hidden lg:block"
-          style={{ left: '5%', top: '15%', width: '280px', height: '350px' }}
-          initial={{ opacity: 0, x: -100 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.3, type: "spring" }}
-        >
-          {/* Lift Base */}
-          <motion.div
-            className="absolute bottom-0 left-1/2 -translate-x-1/2"
-            style={{ width: '200px', height: '25px' }}
-          >
-            <div className={`w-full h-full rounded-lg ${
-              isDark 
-                ? 'bg-gradient-to-t from-gray-700 to-gray-600' 
-                : 'bg-gradient-to-t from-gray-400 to-gray-300'
-            }`} style={{ boxShadow: isDark ? '0 10px 30px rgba(0,0,0,0.5)' : '0 10px 30px rgba(0,0,0,0.2)' }} />
-          </motion.div>
-          
-          {/* Lift Arms - Animated */}
-          <motion.div
-            className="absolute bottom-6 left-1/2 -translate-x-1/2"
-            style={{ width: '180px' }}
-            animate={{ height: ['80px', '120px', '80px'] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {/* Left Arm */}
-            <div className={`absolute left-0 w-5 h-full rounded ${
-              isDark ? 'bg-gradient-to-t from-yellow-600 to-yellow-500' : 'bg-gradient-to-t from-yellow-500 to-yellow-400'
-            }`} />
-            {/* Right Arm */}
-            <div className={`absolute right-0 w-5 h-full rounded ${
-              isDark ? 'bg-gradient-to-t from-yellow-600 to-yellow-500' : 'bg-gradient-to-t from-yellow-500 to-yellow-400'
-            }`} />
-            {/* Cross Bars */}
-            <motion.div 
-              className={`absolute left-0 right-0 h-3 rounded ${
-                isDark ? 'bg-yellow-700' : 'bg-yellow-600'
-              }`}
-              style={{ top: '30%' }}
-            />
-            <motion.div 
-              className={`absolute left-0 right-0 h-3 rounded ${
-                isDark ? 'bg-yellow-700' : 'bg-yellow-600'
-              }`}
-              style={{ top: '70%' }}
-            />
-          </motion.div>
-
-          {/* Car Platform */}
-          <motion.div
-            className="absolute left-1/2 -translate-x-1/2"
-            style={{ width: '220px', bottom: '100px' }}
-            animate={{ y: [0, -40, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {/* Platform */}
-            <div className={`h-4 rounded-lg ${
-              isDark 
-                ? 'bg-gradient-to-r from-gray-600 via-gray-500 to-gray-600' 
-                : 'bg-gradient-to-r from-gray-300 via-gray-200 to-gray-300'
-            }`} style={{ boxShadow: '0 4px 15px rgba(0,0,0,0.3)' }} />
-            
-            {/* Car Body on Platform */}
-            <div className="relative -mt-1">
-              {/* Car Shadow */}
-              <div className={`absolute -bottom-4 left-1/2 -translate-x-1/2 w-40 h-3 rounded-full blur-md ${
-                isDark ? 'bg-black/40' : 'bg-black/20'
-              }`} />
-              
-              {/* Car Underbody - Showing mechanical parts */}
-              <div className={`relative mx-auto rounded-b-lg ${
-                isDark ? 'bg-gradient-to-b from-gray-800 to-gray-700' : 'bg-gradient-to-b from-gray-200 to-gray-300'
-              }`} style={{ width: '180px', height: '50px' }}>
-                {/* Exhaust System */}
-                <div className={`absolute bottom-2 left-8 w-20 h-3 rounded-full ${
-                  isDark ? 'bg-gradient-to-r from-gray-600 to-gray-500' : 'bg-gradient-to-r from-gray-400 to-gray-300'
-                }`} />
-                {/* Axle */}
-                <motion.div 
-                  className={`absolute bottom-4 left-1/2 -translate-x-1/2 w-36 h-2 rounded-full ${
-                    isDark ? 'bg-gray-500' : 'bg-gray-400'
-                  }`}
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                />
-                {/* Wheels (side view) */}
-                <motion.div
-                  className={`absolute -bottom-3 left-4 w-8 h-8 rounded-full border-4 ${
-                    isDark ? 'bg-gray-900 border-gray-600' : 'bg-gray-800 border-gray-500'
-                  }`}
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                >
-                  <div className={`absolute inset-2 rounded-full ${isDark ? 'bg-gray-700' : 'bg-gray-600'}`} />
-                </motion.div>
-                <motion.div
-                  className={`absolute -bottom-3 right-4 w-8 h-8 rounded-full border-4 ${
-                    isDark ? 'bg-gray-900 border-gray-600' : 'bg-gray-800 border-gray-500'
-                  }`}
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                >
-                  <div className={`absolute inset-2 rounded-full ${isDark ? 'bg-gray-700' : 'bg-gray-600'}`} />
-                </motion.div>
-              </div>
-              
-              {/* Car Body Top */}
-              <div className={`mx-auto rounded-t-2xl ${
-                isDark ? 'bg-gradient-to-b from-[#D6001C] to-blue-700' : 'bg-gradient-to-b from-[#D6001C] to-[#9F0013]'
-              }`} style={{ width: '160px', height: '35px', marginTop: '-2px' }}>
-                {/* Windows */}
-                <div className={`mx-auto mt-1 rounded-t-lg ${
-                  isDark ? 'bg-gray-900/70' : 'bg-gray-800/60'
-                }`} style={{ width: '120px', height: '20px' }} />
-              </div>
-            </div>
-          </motion.div>
-          
-          {/* Label */}
-          <motion.div
-            className={`absolute -bottom-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
-              isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-primary'
-            }`}
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            HYDRAULIC LIFT
-          </motion.div>
-        </motion.div>
-
-        {/* Diagnostic Scanner Station - RIGHT SIDE */}
-        <motion.div
-          className="absolute hidden lg:block"
-          style={{ right: '8%', top: '12%', width: '180px', height: '280px' }}
-          initial={{ opacity: 0, x: 100 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.5, type: "spring" }}
-        >
-          {/* Monitor Stand */}
-          <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-20 rounded-b-lg ${
-            isDark ? 'bg-gradient-to-b from-gray-700 to-gray-800' : 'bg-gradient-to-b from-gray-400 to-gray-500'
-          }`} />
-          <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-3 rounded-lg ${
-            isDark ? 'bg-gray-700' : 'bg-gray-400'
-          }`} />
-          
-          {/* Monitor Frame */}
-          <motion.div
-            className={`absolute bottom-24 left-1/2 -translate-x-1/2 rounded-xl overflow-hidden ${
-              isDark ? 'bg-gray-800' : 'bg-gray-300'
-            }`}
-            style={{ width: '160px', height: '120px', boxShadow: isDark ? '0 0 30px rgba(59, 130, 246, 0.3)' : '0 10px 30px rgba(0,0,0,0.2)' }}
-          >
-            {/* Screen */}
-            <div className={`m-2 rounded-lg h-[calc(100%-16px)] ${
-              isDark ? 'bg-gray-950' : 'bg-gray-900'
-            }`}>
-              {/* Diagnostic Interface */}
-              <div className="p-2 h-full flex flex-col">
-                {/* Header */}
-                <div className="flex items-center gap-1 mb-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-[8px] text-green-400 font-mono">SYSTEM OK</span>
-                </div>
-                
-                {/* Scan Lines */}
-                {[...Array(5)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    className="flex items-center gap-2 mb-1"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 1 + i * 0.2, duration: 0.3 }}
-                  >
-                    <div className={`h-1.5 rounded-full ${
-                      i === 0 ? 'bg-green-500' : i === 1 ? 'bg-blue-500' : i === 2 ? 'bg-yellow-500' : i === 3 ? 'bg-cyan-500' : 'bg-amber-700'
-                    }`} style={{ width: `${30 + Math.random() * 50}%` }} />
-                  </motion.div>
-                ))}
-                
-                {/* Scrolling Data */}
-                <motion.div 
-                  className="mt-auto text-[6px] text-cyan-400 font-mono overflow-hidden"
-                  animate={{ y: [0, -20, 0] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                >
-                  <div>ENGINE: 98.7% ✓</div>
-                  <div>TRANS: 99.1% ✓</div>
-                  <div>BRAKE: 97.3% ✓</div>
-                  <div>ELEC: 99.9% ✓</div>
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-          
-          {/* Scanning Beam Effect */}
-          <motion.div
-            className="absolute left-1/2 -translate-x-1/2 w-1 bg-gradient-to-b from-cyan-500 to-transparent"
-            style={{ bottom: '144px', height: '80px' }}
-            animate={{ 
-              opacity: [0.3, 0.8, 0.3],
-              scaleY: [0.8, 1.2, 0.8],
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
-          />
-          
-          {/* Label */}
-          <motion.div
-            className={`absolute -bottom-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
-              isDark ? 'bg-cyan-500/20 text-cyan-400' : 'bg-cyan-100 text-cyan-600'
-            }`}
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
-          >
-            OBD DIAGNOSTIC
-          </motion.div>
-        </motion.div>
-
-        {/* Spinning Mechanical Gears - BOTTOM LEFT */}
-        <motion.div
-          className="absolute hidden lg:block"
-          style={{ left: '3%', bottom: '15%', width: '200px', height: '200px' }}
-          initial={{ opacity: 0, scale: 0 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.7, type: "spring" }}
-        >
-          {/* Large Gear */}
-          <motion.div
-            className="absolute"
-            style={{ width: '120px', height: '120px', top: '20px', left: '20px' }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-          >
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              <defs>
-                <linearGradient id="gearGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={isDark ? '#4B5563' : '#9CA3AF'} />
-                  <stop offset="100%" stopColor={isDark ? '#374151' : '#6B7280'} />
-                </linearGradient>
-              </defs>
-              <path
-                d="M50 10 L54 10 L56 5 L58 10 L62 10 L60 15 L65 18 L70 15 L73 18 L70 22 L75 28 L80 25 L82 30 L77 33 L80 40 L85 40 L85 45 L80 48 L82 55 L88 55 L86 62 L80 62 L78 68 L83 73 L78 78 L73 73 L68 78 L70 85 L62 86 L60 80 L53 82 L53 90 L47 90 L47 82 L40 80 L38 86 L30 85 L32 78 L27 73 L22 78 L17 73 L22 68 L20 62 L14 62 L12 55 L18 55 L20 48 L15 45 L15 40 L20 40 L23 33 L18 30 L20 25 L25 28 L30 22 L27 18 L30 15 L35 18 L40 15 L38 10 L42 10 L44 5 L46 10 L50 10 Z"
-                fill="url(#gearGrad1)"
-                stroke={isDark ? '#1F2937' : '#4B5563'}
-                strokeWidth="1"
-              />
-              <circle cx="50" cy="50" r="20" fill={isDark ? '#1F2937' : '#4B5563'} />
-              <circle cx="50" cy="50" r="10" fill={isDark ? '#374151' : '#6B7280'} />
-            </svg>
-          </motion.div>
-          
-          {/* Small Gear */}
-          <motion.div
-            className="absolute"
-            style={{ width: '70px', height: '70px', top: '80px', left: '100px' }}
-            animate={{ rotate: -360 }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-          >
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              <defs>
-                <linearGradient id="gearGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={isDark ? '#0061EB' : '#3B82F6'} />
-                  <stop offset="100%" stopColor={isDark ? '#0052C2' : '#0061EB'} />
-                </linearGradient>
-              </defs>
-              <path
-                d="M50 15 L55 15 L58 8 L62 15 L68 15 L72 22 L80 22 L82 30 L88 35 L85 42 L90 50 L85 58 L88 65 L82 70 L80 78 L72 78 L68 85 L62 85 L58 92 L55 85 L50 85 L45 85 L42 92 L38 85 L32 85 L28 78 L20 78 L18 70 L12 65 L15 58 L10 50 L15 42 L12 35 L18 30 L20 22 L28 22 L32 15 L38 15 L42 8 L45 15 L50 15 Z"
-                fill="url(#gearGrad2)"
-                stroke={isDark ? '#062B63' : '#0A3D8F'}
-                strokeWidth="1"
-              />
-              <circle cx="50" cy="50" r="18" fill={isDark ? '#062B63' : '#0A3D8F'} />
-              <circle cx="50" cy="50" r="8" fill={isDark ? '#0052C2' : '#0061EB'} />
-            </svg>
-          </motion.div>
-          
-          {/* Label */}
-          <motion.div
-            className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
-              isDark ? 'bg-sky-500/20 text-sky-400' : 'bg-sky-100 text-[#0061EB]'
-            }`}
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 1 }}
-          >
-            PRECISION ENGINEERING
-          </motion.div>
-        </motion.div>
-
-        {/* Professional Tool Rack - BOTTOM RIGHT */}
-        <motion.div
-          className="absolute hidden lg:block"
-          style={{ right: '5%', bottom: '12%', width: '220px', height: '180px' }}
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.9, type: "spring" }}
-        >
-          {/* Pegboard Background */}
-          <div className={`absolute inset-0 rounded-xl ${
-            isDark ? 'bg-gradient-to-br from-gray-800 to-gray-900' : 'bg-gradient-to-br from-gray-200 to-gray-300'
-          }`} style={{ 
-            boxShadow: isDark ? 'inset 0 2px 10px rgba(0,0,0,0.5)' : 'inset 0 2px 10px rgba(0,0,0,0.1)',
-            backgroundImage: `radial-gradient(circle at 10px 10px, ${isDark ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.1)'} 2px, transparent 2px)`,
-            backgroundSize: '20px 20px'
-          }}>
-            {/* Tool Row 1 - Wrenches */}
-            <div className="absolute top-4 left-4 right-4 flex justify-between">
-              {[...Array(5)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className={`rounded ${isDark ? 'bg-gradient-to-b from-gray-400 to-gray-500' : 'bg-gradient-to-b from-gray-500 to-gray-600'}`}
-                  style={{ 
-                    width: `${12 + i * 3}px`, 
-                    height: `${35 + i * 8}px`,
-                    transformOrigin: 'top center'
-                  }}
-                  animate={{ 
-                    rotateZ: i === 2 ? [0, -5, 0] : 0,
-                  }}
-                  transition={{ duration: 3, repeat: Infinity, delay: i * 0.2 }}
-                  whileHover={{ scale: 1.1, y: -5 }}
-                >
-                  <div className={`w-full h-2 rounded-t ${isDark ? 'bg-gray-600' : 'bg-gray-700'}`} />
-                </motion.div>
-              ))}
-            </div>
-            
-            {/* Tool Row 2 - Screwdrivers */}
-            <div className="absolute top-20 left-6 flex gap-4">
-              {['bg-red-500', 'bg-yellow-500', 'bg-blue-500'].map((color, i) => (
-                <motion.div
-                  key={i}
-                  className="flex flex-col items-center"
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
-                >
-                  {/* Handle */}
-                  <div className={`w-4 h-8 rounded-t-lg ${color}`} />
-                  {/* Shaft */}
-                  <div className={`w-2 h-12 ${isDark ? 'bg-gray-400' : 'bg-gray-500'}`} />
-                  {/* Tip */}
-                  <div className={`w-1 h-2 ${isDark ? 'bg-gray-500' : 'bg-gray-600'}`} />
-                </motion.div>
-              ))}
-            </div>
-            
-            {/* Socket Set */}
-            <motion.div
-              className={`absolute bottom-4 left-4 w-20 h-10 rounded-lg ${
-                isDark ? 'bg-gradient-to-r from-red-800 to-red-700' : 'bg-gradient-to-r from-red-600 to-red-500'
-              }`}
-              animate={{ scale: [1, 1.02, 1] }}
-              transition={{ duration: 3, repeat: Infinity }}
-            >
-              <div className="flex justify-center gap-1 pt-2">
-                {[...Array(6)].map((_, i) => (
-                  <div 
-                    key={i} 
-                    className={`rounded-full ${isDark ? 'bg-gray-400' : 'bg-gray-300'}`}
-                    style={{ width: `${6 + i}px`, height: `${6 + i}px` }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-            
-            {/* Impact Wrench */}
-            <motion.div
-              className="absolute bottom-4 right-4"
-              animate={{ rotate: [0, -10, 0, 10, 0] }}
-              transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 3 }}
-            >
-              <div className={`relative w-16 h-12 rounded-lg ${
-                isDark ? 'bg-gradient-to-r from-gray-700 to-gray-600' : 'bg-gradient-to-r from-gray-400 to-gray-300'
-              }`}>
-                {/* Handle */}
-                <div className={`absolute -bottom-4 left-1/2 -translate-x-1/2 w-4 h-6 rounded-b-lg ${
-                  isDark ? 'bg-red-700' : 'bg-red-600'
-                }`} />
-                {/* Socket */}
-                <div className={`absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 w-6 h-4 rounded ${
-                  isDark ? 'bg-gray-500' : 'bg-gray-400'
-                }`} />
-              </div>
-            </motion.div>
-          </div>
-          
-          {/* Label */}
-          <motion.div
-            className={`absolute -bottom-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
-              isDark ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-600'
-            }`}
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity, delay: 1.5 }}
-          >
-            PRO TOOL STATION
-          </motion.div>
-        </motion.div>
-
-        {/* Floating Service Icons with Holographic Effect */}
-        <div className="absolute inset-0 pointer-events-none">
-          {workshopElements.map((element, i) => (
-            <motion.div
-              key={element.id}
-              className="absolute hidden md:flex flex-col items-center"
-              style={{ left: `${element.x}%`, top: `${element.y}%` }}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 1.2 + i * 0.15, type: "spring", stiffness: 200 }}
-            >
-              <motion.div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center backdrop-blur-sm ${
-                  isDark 
-                    ? 'bg-gradient-to-br from-[#D6001C]/30 to-amber-700/20 border border-blue-400/30' 
-                    : 'bg-gradient-to-br from-blue-100 to-red-100 border border-blue-200'
-                }`}
-                style={{ 
-                  boxShadow: isDark 
-                    ? '0 0 30px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255,255,255,0.1)' 
-                    : '0 10px 30px rgba(59, 130, 246, 0.2)'
-                }}
-                animate={{ 
-                  y: [0, -8, 0],
-                  rotateY: [0, 10, 0, -10, 0],
-                }}
-                transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut" }}
-              >
-                {element.id === 'lift' && <Car className={isDark ? 'text-blue-400' : 'text-primary'} size={24} />}
-                {element.id === 'diagnostic' && <Settings className={`${isDark ? 'text-cyan-400' : 'text-cyan-600'} animate-spin`} style={{ animationDuration: '8s' }} size={24} />}
-                {element.id === 'tools' && <Wrench className={isDark ? 'text-yellow-400' : 'text-yellow-600'} size={24} />}
-                {element.id === 'engine' && <Cog className={`${isDark ? 'text-amber-600' : 'text-[#D6001C]'} animate-spin`} style={{ animationDuration: '4s' }} size={24} />}
-                {element.id === 'tires' && <CircleDot className={isDark ? 'text-green-400' : 'text-green-600'} size={24} />}
-              </motion.div>
-              <motion.span
-                className={`mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                  isDark ? 'bg-white/10 text-white/80' : 'bg-black/5 text-gray-600'
-                }`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0.6, 1, 0.6] }}
-                transition={{ duration: 3, repeat: Infinity, delay: i * 0.2 }}
-              >
-                {element.label}
-              </motion.span>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Animated Spark/Welding Effect - Occasional */}
-        <motion.div
-          className="absolute"
-          style={{ left: '15%', top: '45%' }}
-          initial={{ opacity: 0 }}
-          animate={{ 
-            opacity: [0, 0, 1, 1, 0, 0, 0, 0, 1, 0],
-            scale: [0.5, 1.5, 0.8, 1.2, 0.5],
-          }}
-          transition={{ duration: 5, repeat: Infinity, repeatDelay: 3 }}
-        >
-          {[...Array(8)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-1 h-1 rounded-full bg-yellow-400"
-              animate={{
-                x: Math.cos(i * 45 * Math.PI / 180) * 30,
-                y: Math.sin(i * 45 * Math.PI / 180) * 30,
-                opacity: [1, 0],
-                scale: [1, 0.2],
-              }}
-              transition={{ duration: 0.5, delay: i * 0.05 }}
-            />
-          ))}
-          <div className="w-3 h-3 rounded-full bg-white blur-sm" />
-        </motion.div>
-
-        {/* Energy Pulse Lines */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ opacity: 0.3 }}>
-          <defs>
-            <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="transparent" />
-              <stop offset="50%" stopColor={isDark ? '#3B82F6' : '#60A5FA'} />
-              <stop offset="100%" stopColor="transparent" />
-            </linearGradient>
-          </defs>
-          <motion.line
-            x1="0%" y1="30%"
-            x2="100%" y2="30%"
-            stroke="url(#pulseGrad)"
-            strokeWidth="1"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ 
-              pathLength: [0, 1],
-              opacity: [0, 0.5, 0],
-            }}
-            transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-          />
-          <motion.line
-            x1="0%" y1="70%"
-            x2="100%" y2="70%"
-            stroke="url(#pulseGrad)"
-            strokeWidth="1"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ 
-              pathLength: [0, 1],
-              opacity: [0, 0.5, 0],
-            }}
-            transition={{ duration: 3, repeat: Infinity, repeatDelay: 2, delay: 1.5 }}
-          />
-        </svg>
-
-        {/* Content */}
-        <div className="relative z-10 container mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.6 }}
           >
-            <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 ${
-              isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-primary'
-            }`}>
-              <Sparkles size={16} /> Services </span>
-
-            <h1 className={`text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Professional Care
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D6001C] to-[#D6001C]">
-                For Your Car
-              </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-primary">
+              <Sparkles size={16} />
+              {c.heroBadge}
+            </span>
+            <h1 className="mt-6 text-4xl font-bold tracking-tight md:text-6xl">
+              {c.heroTitleLead}
+              <span className="mt-2 block text-primary">{c.heroTitleAccent}</span>
             </h1>
-
-            <p className={`text-xl md:text-2xl mb-10 max-w-3xl mx-auto ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-              Maintenance, repairs and accessories for vehicles in Rajshahi.
+            <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground md:text-xl">
+              {c.heroSubtitle}
             </p>
-
-            <div className="flex flex-wrap justify-center gap-4 mb-16">
+            <div className="mt-10 flex flex-wrap justify-center gap-4">
               <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                type="button"
                 onClick={() => setShowBookingModal(true)}
-                className="px-8 py-4 bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-shadow flex items-center gap-2"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-4 font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
               >
                 <Calendar size={20} />
-                Book Now
+                {c.bookNow}
               </motion.button>
-              
               <motion.a
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
                 href="https://wa.me/8801760401605"
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 font-semibold rounded-xl flex items-center gap-2 bg-green-500 text-white"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-8 py-4 font-semibold text-foreground transition-colors hover:border-primary/50"
               >
                 <MessageCircle size={20} />
-                WhatsApp
+                {c.whatsapp}
               </motion.a>
             </div>
-          </motion.div>
-
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
-          >
-            {[
-              { icon: Users, value: 15000, suffix: '+', label: 'Happy Customers' },
-              { icon: Award, value: 25, suffix: '+', label: 'Years Experience' },
-              { icon: Wrench, value: 50000, suffix: '+', label: 'Cars Serviced' },
-              { icon: Star, value: 4.9, suffix: '', label: 'Customer Rating' },
-            ].map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5 + i * 0.1 }}
-                className={`p-6 rounded-2xl ${isDark ? 'bg-white/5 backdrop-blur-sm' : 'bg-white/80 backdrop-blur-sm shadow-lg'}`}
-              >
-                <stat.icon className={`mx-auto mb-3 ${isDark ? 'text-blue-400' : 'text-primary'}`} size={32} />
-                <div className={`text-3xl font-bold mb-1 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  {stat.suffix === '' ? stat.value : <AnimatedCounter end={stat.value} suffix={stat.suffix} />}
-                </div>
-                <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{stat.label}</div>
-              </motion.div>
-            ))}
+            <div aria-hidden className="mt-12 flex justify-center gap-6 text-primary/60">
+              <Wrench size={28} />
+              <Car size={28} />
+              <Droplet size={28} />
+              <Cog size={28} />
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Service Status Tracker */}
-      <section className={`py-12 ${isDark ? 'bg-gray-800/50' : 'bg-white'}`}>
+      <section className="border-b border-border bg-card/40 py-12">
         <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
-            <h2 className={`text-2xl font-bold mb-6 text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Track Your Service
-            </h2>
-            
-            <div className="flex gap-4 mb-6">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="mb-6 text-center text-2xl font-bold">{c.trackTitle}</h2>
+            <div className="flex gap-4">
               <input
                 type="text"
-                placeholder="Enter service ID"
                 value={serviceStatusId}
-                onChange={(e) => setServiceStatusId(e.target.value)}
-                className={`flex-1 px-4 py-3 rounded-xl border ${
-                  isDark 
-                    ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
-                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500'
-                }`}
+                onChange={(event) => setServiceStatusId(event.target.value)}
+                placeholder={c.trackPlaceholder}
+                aria-label={c.trackPlaceholder}
+                className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
               />
               <button
+                type="button"
                 onClick={checkServiceStatus}
-                className="px-6 py-3 bg-primary text-white rounded-xl hover:bg-red-700 transition-colors"
+                className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                Track
+                {c.trackButton}
               </button>
             </div>
-
             {serviceStatus && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`p-6 rounded-2xl ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}
+                className="mt-6 rounded-2xl border border-border bg-card p-6"
               >
-                <div className="flex justify-between items-center mb-6">
-                  {['Received', 'In Progress', 'Quality Check', 'Ready'].map((step, i) => (
-                    <div key={i} className="flex flex-col items-center">
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: i * 0.2 }}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${
-                          i < serviceStatus.step 
-                            ? 'bg-green-500 text-white' 
-                            : i === serviceStatus.step 
-                              ? 'bg-blue-500 text-white animate-pulse' 
-                              : isDark ? 'bg-gray-600 text-gray-400' : 'bg-gray-200 text-gray-500'
-                        }`}
-                      >
-                        {i < serviceStatus.step ? <Check size={20} /> : i + 1}
-                      </motion.div>
-                      <span className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{step}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className={isDark ? 'text-gray-300' : 'text-gray-700'}>
-                    Current Status: <strong>{serviceStatus.status}</strong>
-                  </span>
-                  <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                    Updated: 1 minute ago
-                  </span>
-                </div>
+                <p className="text-sm text-muted-foreground">
+                  {c.bookingIdLabel}:{' '}
+                  <strong className="text-foreground">{serviceStatus.id || '—'}</strong>
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {c.currentStatusLabel}:{' '}
+                  <strong
+                    className={
+                      serviceStatus.found
+                        ? 'text-[color:var(--color-success-500)]'
+                        : 'text-[color:var(--color-error-500)]'
+                    }
+                  >
+                    {serviceStatus.status}
+                  </strong>
+                </p>
               </motion.div>
             )}
           </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className={`py-20 ${isDark ? 'bg-transparent' : 'bg-gray-50'}`}>
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-6"
+            className="mb-10 text-center"
           >
-            <h2 className={`text-4xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Our Services
-            </h2>
-            <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              Comprehensive care for your vehicle
-            </p>
+            <h2 className="text-4xl font-bold">{c.servicesTitle}</h2>
+            <p className="mt-3 text-xl text-muted-foreground">{c.servicesSubtitle}</p>
           </motion.div>
 
-          {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {categories.map((cat) => (
+          <div className="mb-12 flex flex-wrap justify-center gap-3">
+            {categories.map((category) => (
               <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-6 py-3 rounded-full font-medium transition-all ${
-                  selectedCategory === cat.id
-                    ? 'bg-primary text-white shadow-lg'
-                    : isDark
-                      ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
-                      : 'bg-white text-gray-600 hover:bg-gray-100 shadow'
+                key={category.id}
+                type="button"
+                onClick={() => setSelectedCategory(category.id)}
+                className={`rounded-full px-6 py-3 font-medium transition-colors ${
+                  selectedCategory === category.id
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
                 }`}
               >
-                {cat.name}
+                {category.name}
               </button>
             ))}
           </div>
 
-          {/* Services Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <AnimatePresence mode="popLayout">
               {filteredServices.map((service, index) => {
                 const IconComponent = service.icon;
+                const selected = selectedServices.includes(service.id);
                 return (
                   <motion.div
                     key={service.id}
                     layout
-                    initial={{ opacity: 0, scale: 0.8 }}
+                    initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
-                    whileHover={{ y: -10 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.25, delay: index * 0.03 }}
+                    whileHover={{ y: -6 }}
                     role="button"
                     tabIndex={0}
-                    aria-pressed={selectedServices.includes(service.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-                        e.preventDefault();
+                    aria-pressed={selected}
+                    aria-label={`${c.selectService}: ${tx(service.name, language)}`}
+                    onClick={() => toggleService(service.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
                         toggleService(service.id);
                       }
                     }}
-                    className={`relative group cursor-pointer rounded-2xl overflow-hidden ${
-                      isDark ? 'bg-gray-800' : 'bg-white shadow-lg'
-                    } ${selectedServices.includes(service.id) ? 'ring-2 ring-blue-500' : ''}`}
-                    onClick={() => toggleService(service.id)}
+                    className={`relative cursor-pointer rounded-2xl border bg-card p-6 transition-colors ${
+                      selected
+                        ? 'border-primary ring-2 ring-primary/40'
+                        : 'border-border hover:border-primary/40'
+                    }`}
                   >
-                    {/* Popular Badge */}
                     {service.popular && (
-                      <div className="absolute top-4 right-4 z-10 px-3 py-1 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-bold rounded-full">
-                        Popular
-                      </div>
+                      <span className="absolute right-4 top-4 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+                        {c.popular}
+                      </span>
                     )}
-
-                    {/* Selection Indicator */}
-                    {selectedServices.includes(service.id) && (
-                      <div className="absolute top-4 left-4 z-10 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                        <Check size={16} className="text-white" />
-                      </div>
+                    {selected && (
+                      <span className="absolute left-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                        <Check size={16} />
+                      </span>
                     )}
-
-                    {/* Glow Effect on Hover */}
-                    <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
-                      isDark ? 'bg-gradient-to-br from-[#D6001C]/20 to-amber-700/20' : 'bg-gradient-to-br from-blue-100/50 to-red-100/50'
-                    }`} />
-
-                    <div className="relative p-6">
-                      {/* Icon */}
-                      <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
-                        isDark ? 'bg-blue-500/20' : 'bg-blue-50'
-                      } group-hover:scale-110 transition-transform`}>
-                        <IconComponent className={isDark ? 'text-blue-400' : 'text-primary'} size={32} />
-                      </div>
-
-                      {/* Content */}
-                      <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                        {service.name}
-                      </h3>
-                      <p className={`text-sm mb-4 line-clamp-2 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                        {service.description}
-                      </p>
-
-                      {/* Features */}
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {service.features.slice(0, 2).map((feature, i) => (
-                          <span 
-                            key={i} 
-                            className={`text-xs px-2 py-1 rounded-full ${
-                              isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
-                            }`}
-                          >
-                            {feature}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Price & Duration */}
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                            {service.basePrice}
-                          </span>
-                          <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}> BDT</span>
-                        </div>
-                        <div className={`flex items-center gap-1 text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                          <Timer size={14} />
-                          {service.duration}
-                        </div>
-                      </div>
+                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-primary">
+                      <IconComponent size={32} />
+                    </div>
+                    <h3 className="text-xl font-bold">{tx(service.name, language)}</h3>
+                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                      {tx(service.description, language)}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {service.features.slice(0, 2).map((feature, featureIndex) => (
+                        <span
+                          key={featureIndex}
+                          className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground"
+                        >
+                          {tx(feature, language)}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-5 flex items-center justify-between">
+                      <span className="text-2xl font-bold">
+                        {service.basePrice}{' '}
+                        <span className="text-sm font-normal text-muted-foreground">
+                          {t('common.bdt')}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Timer size={14} />
+                        {tx(service.duration, language)}
+                      </span>
                     </div>
                   </motion.div>
                 );
@@ -1480,147 +1133,134 @@ const ServicesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Service Packages */}
-      <section className={`py-20 ${isDark ? 'bg-gray-800/50' : 'bg-gradient-to-br from-blue-50 to-sky-50'}`}>
+      <section className="border-y border-border bg-muted/30 py-20">
         <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-6"
+            className="mb-10 text-center"
           >
-            <h2 className={`text-4xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Service Packages
-            </h2>
-            <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              Save more with our comprehensive packages
-            </p>
+            <h2 className="text-4xl font-bold">{c.packagesTitle}</h2>
+            <p className="mt-3 text-xl text-muted-foreground">{c.packagesSubtitle}</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {servicePackages.map((pkg, index) => (
-              <motion.div
-                key={pkg.id}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -10 }}
-                onClick={() => selectPackage(pkg.id)}
-                role="button"
-                tabIndex={0}
-                aria-pressed={selectedPackage === pkg.id}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-                    e.preventDefault();
-                    selectPackage(pkg.id);
-                  }
-                }}
-                className={`relative cursor-pointer rounded-3xl overflow-hidden ${
-                  pkg.recommended 
-                    ? 'ring-2 ring-blue-500 shadow-2xl scale-105' 
-                    : ''
-                } ${
-                  isDark ? 'bg-gray-800' : 'bg-white shadow-xl'
-                } ${
-                  selectedPackage === pkg.id ? 'ring-2 ring-green-500' : ''
-                }`}
-              >
-                {/* Recommended Badge */}
-                {pkg.recommended && (
-                  <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white text-center py-2 text-sm font-bold">
-                    Most Popular
-                  </div>
-                )}
-
-                {/* Selected Indicator */}
-                {selectedPackage === pkg.id && (
-                  <div className="absolute top-4 right-4 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                    <Check size={16} className="text-white" />
-                  </div>
-                )}
-
-                <div className={`p-8 ${pkg.recommended ? 'pt-12' : ''}`}>
-                  <h3 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                    {pkg.name}
-                  </h3>
-                  
-                  <div className="mb-6">
-                    <span className={`text-3xl sm:text-4xl md:text-5xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                      {pkg.price}
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-3">
+            {servicePackages.map((pkg, index) => {
+              const selected = selectedPackage === pkg.id;
+              return (
+                <motion.div
+                  key={pkg.id}
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  whileHover={{ y: -6 }}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selected}
+                  onClick={() => selectPackage(pkg.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      selectPackage(pkg.id);
+                    }
+                  }}
+                  className={`relative cursor-pointer overflow-hidden rounded-3xl border bg-card p-8 transition-colors ${
+                    selected
+                      ? 'border-primary ring-2 ring-primary/40'
+                      : 'border-border hover:border-primary/40'
+                  } ${pkg.recommended ? 'border-primary' : ''}`}
+                >
+                  {pkg.recommended && (
+                    <span className="absolute inset-x-0 top-0 bg-primary py-2 text-center text-sm font-bold text-primary-foreground">
+                      {c.mostPopular}
                     </span>
-                    <span className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'}`}> BDT</span>
-                  </div>
-
-                  <ul className="space-y-3 mb-8">
-                    {pkg.features.map((feature, i) => (
-                      <li key={i} className={`flex items-center gap-3 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                        <CheckCircle className="text-green-500 flex-shrink-0" size={18} />
-                        {feature}
+                  )}
+                  {selected && (
+                    <span className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-success-500)] text-primary-foreground">
+                      <Check size={16} />
+                    </span>
+                  )}
+                  <h3 className={`text-2xl font-bold ${pkg.recommended ? 'mt-6' : ''}`}>
+                    {tx(pkg.name, language)}
+                  </h3>
+                  <p className="mt-4 text-4xl font-bold">
+                    {pkg.price}{' '}
+                    <span className="text-lg font-normal text-muted-foreground">
+                      {t('common.bdt')}
+                    </span>
+                  </p>
+                  <ul className="mt-6 space-y-3">
+                    {pkg.features.map((feature, featureIndex) => (
+                      <li
+                        key={featureIndex}
+                        className="flex items-start gap-3 text-sm text-muted-foreground"
+                      >
+                        <CheckCircle
+                          className="mt-0.5 shrink-0 text-[color:var(--color-success-500)]"
+                          size={18}
+                        />
+                        {tx(feature, language)}
                       </li>
                     ))}
                   </ul>
-
                   <button
-                    className={`w-full py-4 rounded-xl font-semibold transition-all ${
-                      pkg.recommended
-                        ? 'bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white hover:shadow-lg'
-                        : isDark
-                          ? 'bg-gray-700 text-white hover:bg-gray-600'
-                          : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                    }`}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      selectPackage(pkg.id);
+                    }}
+                    className="mt-8 w-full rounded-xl bg-primary py-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
-                    Select Package
+                    {c.selectPackage}
                   </button>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Instant Cost Estimator */}
       {(selectedServices.length > 0 || selectedPackage) && (
         <motion.div
-          initial={{ y: 100, opacity: 0 }}
+          initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className={`fixed bottom-0 left-0 right-0 z-40 ${
-            isDark ? 'bg-gray-800 border-t border-gray-700' : 'bg-white shadow-2xl'
-          }`}
+          className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 backdrop-blur"
         >
-          <div className="container mx-auto px-4 pt-4 pb-[max(env(safe-area-inset-bottom,0px),1rem)]">
+          <div className="container mx-auto px-4 pb-[max(env(safe-area-inset-bottom,0px),1rem)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                  Estimated Total
-                </span>
-                <div className={`text-xl sm:text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  {totalPrice} <span className="text-lg">BDT</span>
+                <span className="text-sm text-muted-foreground">{c.estimatedTotal}</span>
+                <div className="text-2xl font-bold">
+                  {totalPrice} <span className="text-lg font-normal">{t('common.bdt')}</span>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                <div className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                  {selectedPackage 
-                    ? '1 package selected'
-                    : `${selectedServices.length} services selected`}
-                </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm text-muted-foreground">
+                  {selectedPackage
+                    ? c.packageSelected
+                    : c.servicesSelected(selectedServices.length)}
+                </span>
                 <button
+                  type="button"
                   onClick={() => {
                     setSelectedServices([]);
                     setSelectedPackage(null);
                   }}
-                  aria-label="Clear selection"
-                  className={`p-2 rounded-full min-h-[44px] min-w-[44px] inline-flex items-center justify-center ${isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
+                  aria-label={c.clearSelection}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-muted"
                 >
-                  <X size={20} className={isDark ? 'text-gray-400' : 'text-gray-500'} />
+                  <X size={20} />
                 </button>
                 <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="button"
                   onClick={() => setShowBookingModal(true)}
-                  className="px-6 sm:px-8 py-3 min-h-[44px] bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white font-semibold rounded-xl"
+                  className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground sm:px-8"
                 >
-                  Book Now
+                  {c.bookNow}
                 </motion.button>
               </div>
             </div>
@@ -1628,86 +1268,62 @@ const ServicesPage: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Technicians Section */}
-      <section className={`py-20 ${isDark ? 'bg-transparent' : 'bg-white'}`}>
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-6"
+            className="mb-10 text-center"
           >
-            <h2 className={`text-4xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Our Expert Team
-            </h2>
-            <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              Certified technicians with extensive experience
-            </p>
+            <h2 className="text-4xl font-bold">{c.teamTitle}</h2>
+            <p className="mt-3 text-xl text-muted-foreground">{c.teamSubtitle}</p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {technicians.map((tech, index) => (
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {technicians.map((technician, index) => (
               <motion.div
-                key={tech.id}
-                initial={{ opacity: 0, y: 50 }}
+                key={technician.id}
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -10 }}
-                className={`rounded-2xl overflow-hidden ${isDark ? 'bg-gray-800' : 'bg-white shadow-xl'}`}
+                whileHover={{ y: -6 }}
+                className="overflow-hidden rounded-2xl border border-border bg-card"
               >
-                <div className="relative h-64">
+                <div className="relative h-64 bg-muted">
                   <img
-                    src={tech.image}
-                    alt={tech.name}
-                    className="w-full h-full object-cover"
+                    src={technician.image}
+                    alt={technician.name}
                     loading="lazy"
                     width={400}
                     height={256}
                     decoding="async"
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-t from-foreground/70 to-transparent"
+                  />
                   <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="text-white text-xl font-bold">{tech.name}</h3>
-                    <p className="text-gray-300">{tech.role}</p>
+                    <h3 className="text-xl font-bold text-primary-foreground">{technician.name}</h3>
+                    <p className="text-sm text-primary-foreground/80">
+                      {tx(technician.role, language)}
+                    </p>
                   </div>
                 </div>
                 <div className="p-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="flex items-center gap-1">
-                      <Star className="fill-yellow-400 text-yellow-400" size={18} />
-                      <span className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{tech.rating}</span>
-                    </div>
-                    <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      ({tech.reviews} reviews)
-                    </span>
-                    <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                      {tech.experience} years exp.
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {tech.certifications.map((cert, i) => (
+                  <p className="text-sm text-muted-foreground">
+                    {technician.experience} {c.yearsExperience}
+                  </p>
+                  <p className="mt-4 text-sm font-semibold">{c.specialties}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {technician.specialties.map((specialty, specialtyIndex) => (
                       <span
-                        key={i}
-                        className={`text-xs px-2 py-1 rounded-full ${
-                          isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-primary'
-                        }`}
+                        key={specialtyIndex}
+                        className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground"
                       >
-                        {cert}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {tech.specialties.map((spec, i) => (
-                      <span
-                        key={i}
-                        className={`text-xs px-2 py-1 rounded-full ${
-                          isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {spec}
+                        {tx(specialty, language)}
                       </span>
                     ))}
                   </div>
@@ -1718,124 +1334,48 @@ const ServicesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Reviews Section */}
-      <section className={`py-20 ${isDark ? 'bg-gray-800/50' : 'bg-gray-50'}`}>
+      <section className="border-t border-border bg-muted/20 py-20">
         <div className="container mx-auto px-4">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-6"
+            className="mb-10 text-center"
           >
-            <h2 className={`text-4xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Customer Reviews
-            </h2>
-            <div className="flex items-center justify-center gap-2">
-              <StarRating rating={5} size={24} />
-              <span className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>4.9</span>
-              <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>
-                (500+ reviews)
-              </span>
-            </div>
+            <h2 className="text-4xl font-bold">{c.faqTitle}</h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {reviews.map((review, index) => (
-              <motion.div
-                key={review.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className={`p-6 rounded-2xl ${isDark ? 'bg-gray-800' : 'bg-white shadow-lg'}`}
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <img
-                    src={review.avatar}
-                    alt={review.name}
-                    className="w-12 h-12 rounded-full object-cover"
-                    loading="lazy"
-                    width={48}
-                    height={48}
-                    decoding="async"
-                  />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{review.name}</h4>
-                      {review.verified && (
-                        <CheckCircle className="text-green-500" size={16} />
-                      )}
-                    </div>
-                    <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{review.date}</p>
-                  </div>
-                </div>
-                <StarRating rating={review.rating} />
-                <p className={`mt-4 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                  {review.comment}
-                </p>
-                <span className={`inline-block mt-4 text-sm px-3 py-1 rounded-full ${
-                  isDark ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-600'
-                }`}>
-                  {review.service}
-                </span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className={`py-20 ${isDark ? 'bg-transparent' : 'bg-white'}`}>
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-6"
-          >
-            <h2 className={`text-4xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              Frequently Asked Questions
-            </h2>
-          </motion.div>
-
-          <div className="max-w-3xl mx-auto">
-            {/* Search */}
+          <div className="mx-auto max-w-3xl">
             <div className="relative mb-8">
-              <Search className={`absolute left-4 top-1/2 -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} size={20} />
+              <Search
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                size={20}
+              />
               <input
                 type="text"
-                placeholder="Search questions..."
                 value={faqSearch}
-                onChange={(e) => setFaqSearch(e.target.value)}
-                className={`w-full pl-12 pr-4 py-4 rounded-xl border ${
-                  isDark 
-                    ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-400' 
-                    : 'bg-white border-gray-200 text-gray-900 placeholder-gray-500'
-                }`}
+                onChange={(event) => setFaqSearch(event.target.value)}
+                placeholder={c.faqSearchPlaceholder}
+                aria-label={c.faqSearchPlaceholder}
+                className="w-full rounded-xl border border-border bg-background py-4 pl-12 pr-4 text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
-            {/* FAQ Items */}
             <div className="space-y-4">
               {filteredFaqs.length === 0 && (
-                <p className={`text-center py-8 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                  No FAQs match “{faqSearch}”. Try a different search.
-                </p>
+                <p className="py-8 text-center text-muted-foreground">{c.faqNoResults}</p>
               )}
               {filteredFaqs.map((faq) => (
-                <motion.div
+                <div
                   key={faq.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className={`rounded-xl overflow-hidden ${isDark ? 'bg-gray-800' : 'bg-gray-50'}`}
+                  className="overflow-hidden rounded-xl border border-border bg-card"
                 >
                   <button
+                    type="button"
                     onClick={() => setExpandedFaq(expandedFaq === faq.id ? null : faq.id)}
-                    className={`w-full flex items-center justify-between p-6 text-left ${
-                      isDark ? 'text-white' : 'text-gray-900'
-                    }`}
+                    className="flex w-full items-center justify-between p-6 text-left font-semibold"
                   >
-                    <span className="font-semibold">{faq.question}</span>
+                    <span>{tx(faq.question, language)}</span>
                     {expandedFaq === faq.id ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                   </button>
                   <AnimatePresence>
@@ -1847,333 +1387,301 @@ const ServicesPage: React.FC = () => {
                         transition={{ duration: 0.3 }}
                         className="overflow-hidden"
                       >
-                        <p className={`px-6 pb-6 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                          {faq.answer}
+                        <p className="px-6 pb-6 text-muted-foreground">
+                          {tx(faq.answer, language)}
                         </p>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Booking Modal */}
       <AnimatePresence>
         {showBookingModal && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
             onClick={() => setShowBookingModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4 backdrop-blur-sm"
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(event) => event.stopPropagation()}
               role="dialog"
               aria-modal="true"
               aria-labelledby="booking-modal-title"
-              className={`relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl ${
-                isDark ? 'bg-gray-800' : 'bg-white'
-              }`}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card text-card-foreground"
             >
-              {/* Header */}
-              <div className={`sticky top-0 z-10 flex items-center justify-between p-6 border-b ${
-                isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
-              }`}>
-                <h2 id="booking-modal-title" className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  Book Your Appointment
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card p-6">
+                <h2 id="booking-modal-title" className="text-2xl font-bold">
+                  {c.modalTitle}
                 </h2>
                 <button
+                  type="button"
                   onClick={() => setShowBookingModal(false)}
-                  aria-label="Close booking modal"
-                  className={`p-2 rounded-full min-h-[44px] min-w-[44px] inline-flex items-center justify-center ${isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}
+                  aria-label={c.closeModal}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 text-muted-foreground hover:bg-muted"
                 >
-                  <X size={24} className={isDark ? 'text-gray-400' : 'text-gray-500'} />
+                  <X size={24} />
                 </button>
               </div>
 
-              {/* Progress Steps */}
-              <div className={`px-6 py-4 border-b ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
+              <div className="border-b border-border px-6 py-4">
                 <div className="flex items-center justify-between">
                   {[1, 2, 3].map((step) => (
                     <div key={step} className="flex items-center">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        bookingStep >= step 
-                          ? 'bg-primary text-white' 
-                          : isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-200 text-gray-500'
-                      }`}>
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-full ${
+                          bookingStep >= step
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
                         {bookingStep > step ? <Check size={20} /> : step}
                       </div>
                       {step < 3 && (
-                        <div className={`w-20 md:w-32 h-1 mx-2 ${
-                          bookingStep > step ? 'bg-primary' : isDark ? 'bg-gray-700' : 'bg-gray-200'
-                        }`} />
+                        <div
+                          className={`mx-2 h-1 w-16 md:w-32 ${bookingStep > step ? 'bg-primary' : 'bg-muted'}`}
+                        />
                       )}
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between mt-2 text-sm">
-                  <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Date & Time</span>
-                  <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Your Info</span>
-                  <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Confirm</span>
+                <div className="mt-2 flex justify-between text-sm text-muted-foreground">
+                  <span>{c.stepDate}</span>
+                  <span>{c.stepInfo}</span>
+                  <span>{c.stepConfirm}</span>
                 </div>
               </div>
 
-              {/* Content */}
               <div className="p-6">
-                {/* Step 1: Date & Time Selection */}
                 {bookingStep === 1 && (
                   <div>
-                    <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                      Select Date
-                    </h3>
-                    
-                    {/* Calendar */}
-                    <div className="flex gap-3 overflow-x-auto pb-4 mb-6">
-                      {calendarDates.map((date, i) => (
+                    <h3 className="mb-4 text-lg font-semibold">{c.selectDate}</h3>
+                    <div className="mb-6 flex gap-3 overflow-x-auto pb-4">
+                      {calendarDates.map((date, index) => (
                         <button
-                          key={i}
+                          key={index}
+                          type="button"
                           onClick={() => setSelectedDate(date)}
-                          className={`flex-shrink-0 w-20 p-3 rounded-xl text-center transition-all ${
+                          className={`w-20 shrink-0 rounded-xl p-3 text-center transition-colors ${
                             selectedDate.toDateString() === date.toDateString()
-                              ? 'bg-primary text-white'
-                              : isDark 
-                                ? 'bg-gray-700 text-white hover:bg-gray-600' 
-                                : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-foreground hover:bg-muted/70'
                           }`}
                         >
-                          <div className="text-xs opacity-75">
-                            {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                          </div>
-                          <div className="text-xl font-bold">{date.getDate()}</div>
-                          <div className="text-xs opacity-75">
-                            {date.toLocaleDateString('en-US', { month: 'short' })}
-                          </div>
+                          <span className="block text-xs opacity-75">
+                            {date.toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
+                              weekday: 'short',
+                            })}
+                          </span>
+                          <span className="block text-xl font-bold">{date.getDate()}</span>
+                          <span className="block text-xs opacity-75">
+                            {date.toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
+                              month: 'short',
+                            })}
+                          </span>
                         </button>
                       ))}
                     </div>
 
-                    <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                      Select Time
-                    </h3>
-
-                    {/* Time Slots */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                      {timeSlots.map((slot, i) => (
+                    <h3 className="mb-2 text-lg font-semibold">{c.selectTime}</h3>
+                    <p className="mb-4 text-sm text-muted-foreground">{c.timeNote}</p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                      {timeOptions.map((time) => (
                         <button
-                          key={i}
-                          onClick={() => slot.available && setSelectedTime(slot.time)}
-                          disabled={!slot.available}
-                          className={`py-3 rounded-xl text-center transition-all ${
-                            selectedTime === slot.time
-                              ? 'bg-primary text-white'
-                              : !slot.available
-                                ? isDark 
-                                  ? 'bg-gray-800 text-gray-600 cursor-not-allowed' 
-                                  : 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                                : isDark 
-                                  ? 'bg-gray-700 text-white hover:bg-gray-600' 
-                                  : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
+                          key={time}
+                          type="button"
+                          onClick={() => setSelectedTime(time)}
+                          className={`rounded-xl border px-2 py-3 text-center transition-colors ${
+                            selectedTime === time
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border bg-background text-foreground hover:border-primary/40'
                           }`}
                         >
-                          {slot.time}
+                          <span className="block font-semibold">{time}</span>
+                          <span
+                            className={`block text-xs ${selectedTime === time ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}
+                          >
+                            {c.requestATime}
+                          </span>
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {/* Step 2: Customer Info */}
                 {bookingStep === 2 && (
                   <div className="space-y-4">
                     <div>
-                        <label htmlFor="booking-name" className="mb-2 block text-sm font-medium text-foreground">Full Name</label>
+                      <label
+                        htmlFor="booking-name"
+                        className="mb-2 block text-sm font-medium text-foreground"
+                      >
+                        {c.fullName}
+                      </label>
                       <input
-                           id="booking-name"
+                        id="booking-name"
                         type="text"
                         value={customerInfo.name}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                        className={`w-full px-4 py-3 rounded-xl border ${
-                          isDark 
-                            ? 'bg-gray-700 border-gray-600 text-white' 
-                            : 'bg-white border-gray-200 text-gray-900'
-                        }`}
-                        placeholder="Enter your name"
+                        onChange={(event) =>
+                          setCustomerInfo({ ...customerInfo, name: event.target.value })
+                        }
+                        placeholder={c.enterName}
+                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
-                        <label htmlFor="booking-phone" className="mb-2 block text-sm font-medium text-foreground">Phone Number</label>
+                      <label
+                        htmlFor="booking-phone"
+                        className="mb-2 block text-sm font-medium text-foreground"
+                      >
+                        {c.phoneNumber}
+                      </label>
                       <input
-                           id="booking-phone"
+                        id="booking-phone"
                         type="tel"
                         value={customerInfo.phone}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                        className={`w-full px-4 py-3 rounded-xl border ${
-                          isDark 
-                            ? 'bg-gray-700 border-gray-600 text-white' 
-                            : 'bg-white border-gray-200 text-gray-900'
-                        }`}
-                        placeholder="+880 1XXX XXXXXX"
+                        onChange={(event) =>
+                          setCustomerInfo({ ...customerInfo, phone: event.target.value })
+                        }
+                        placeholder={c.phonePlaceholder}
+                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
-                        <label htmlFor="booking-email" className="mb-2 block text-sm font-medium text-foreground">Email</label>
+                      <label
+                        htmlFor="booking-email"
+                        className="mb-2 block text-sm font-medium text-foreground"
+                      >
+                        {c.email}
+                      </label>
                       <input
-                           id="booking-email"
+                        id="booking-email"
                         type="email"
                         value={customerInfo.email}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, email: e.target.value })}
-                        className={`w-full px-4 py-3 rounded-xl border ${
-                          isDark 
-                            ? 'bg-gray-700 border-gray-600 text-white' 
-                            : 'bg-white border-gray-200 text-gray-900'
-                        }`}
-                        placeholder="email@example.com"
+                        onChange={(event) =>
+                          setCustomerInfo({ ...customerInfo, email: event.target.value })
+                        }
+                        placeholder={c.emailPlaceholder}
+                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
-                        <label htmlFor="booking-model" className="mb-2 block text-sm font-medium text-foreground">Car Model</label>
+                      <label
+                        htmlFor="booking-model"
+                        className="mb-2 block text-sm font-medium text-foreground"
+                      >
+                        {c.carModel}
+                      </label>
                       <input
-                           id="booking-model"
+                        id="booking-model"
                         type="text"
                         value={customerInfo.carModel}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, carModel: e.target.value })}
-                        className={`w-full px-4 py-3 rounded-xl border ${
-                          isDark 
-                            ? 'bg-gray-700 border-gray-600 text-white' 
-                            : 'bg-white border-gray-200 text-gray-900'
-                        }`}
-                        placeholder="e.g., Toyota Camry 2023"
+                        onChange={(event) =>
+                          setCustomerInfo({ ...customerInfo, carModel: event.target.value })
+                        }
+                        placeholder={c.carModelPlaceholder}
+                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
-                        <label htmlFor="booking-notes" className="mb-2 block text-sm font-medium text-foreground">Additional Notes</label>
+                      <label
+                        htmlFor="booking-notes"
+                        className="mb-2 block text-sm font-medium text-foreground"
+                      >
+                        {c.additionalNotes}
+                      </label>
                       <textarea
-                           id="booking-notes"
-                        value={customerInfo.notes}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
+                        id="booking-notes"
                         rows={3}
-                        className={`w-full px-4 py-3 rounded-xl border ${
-                          isDark 
-                            ? 'bg-gray-700 border-gray-600 text-white' 
-                            : 'bg-white border-gray-200 text-gray-900'
-                        }`}
-                        placeholder="Any special notes..."
+                        value={customerInfo.notes}
+                        onChange={(event) =>
+                          setCustomerInfo({ ...customerInfo, notes: event.target.value })
+                        }
+                        placeholder={c.notesPlaceholder}
+                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                   </div>
                 )}
 
-                {/* Step 3: Confirmation */}
                 {bookingStep === 3 && (
                   <div className="space-y-6">
-                    <div className={`p-6 rounded-xl ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
-                      <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                        Booking Summary
-                      </h3>
-                      
-                      <div className="space-y-3">
-                        <div className="flex justify-between">
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Date</span>
-                          <span className={isDark ? 'text-white' : 'text-gray-900'}>{formatDate(selectedDate)}</span>
+                    <div className="rounded-xl border border-border bg-muted/40 p-6">
+                      <h3 className="mb-4 text-lg font-semibold">{c.bookingSummary}</h3>
+                      <div className="space-y-3 text-sm">
+                        <div className="flex justify-between gap-4">
+                          <span className="text-muted-foreground">{c.dateLabel}</span>
+                          <span>{formatDate(selectedDate)}</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Time</span>
-                          <span className={isDark ? 'text-white' : 'text-gray-900'}>{selectedTime}</span>
+                        <div className="flex justify-between gap-4">
+                          <span className="text-muted-foreground">{c.timeLabel}</span>
+                          <span>{selectedTime}</span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Services</span>
-                          <span className={isDark ? 'text-white' : 'text-gray-900'}>
-                            {selectedPackage 
-                              ? servicePackages.find(p => p.id === selectedPackage)?.name
-                              : selectedServices.map(id => services.find(s => s.id === id)?.name).join(', ') || 'None selected'}
-                          </span>
+                        <div className="flex justify-between gap-4">
+                          <span className="text-muted-foreground">{c.servicesLabel}</span>
+                          <span className="text-right">{selectedSummary}</span>
                         </div>
-                        <div className={`flex justify-between pt-3 border-t ${isDark ? 'border-gray-600' : 'border-gray-200'}`}>
-                          <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Total</span>
-                          <span className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                            {totalPrice} BDT
+                        <div className="flex justify-between gap-4 border-t border-border pt-3">
+                          <span className="font-semibold">{c.totalLabel}</span>
+                          <span className="text-lg font-bold">
+                            {totalPrice} {t('common.bdt')}
                           </span>
                         </div>
                       </div>
                     </div>
-
-                    <div className={`p-6 rounded-xl ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
-                      <h3 className={`text-lg font-semibold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                        Customer Info
-                      </h3>
-                      <div className="space-y-2">
-                        <p className={isDark ? 'text-gray-300' : 'text-gray-600'}>{customerInfo.name}</p>
-                        <p className={isDark ? 'text-gray-300' : 'text-gray-600'}>{customerInfo.phone}</p>
-                        <p className={isDark ? 'text-gray-300' : 'text-gray-600'}>{customerInfo.email}</p>
-                        <p className={isDark ? 'text-gray-300' : 'text-gray-600'}>{customerInfo.carModel}</p>
+                    <div className="rounded-xl border border-border bg-muted/40 p-6">
+                      <h3 className="mb-4 text-lg font-semibold">{c.customerInfoLabel}</h3>
+                      <div className="space-y-2 text-sm text-muted-foreground">
+                        <p>{customerInfo.name}</p>
+                        <p>{customerInfo.phone}</p>
+                        <p>{customerInfo.email}</p>
+                        <p>{customerInfo.carModel}</p>
                       </div>
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Footer */}
-              <div className={`sticky bottom-0 flex gap-4 p-6 border-t ${
-                isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
-              }`}>
+              <div className="sticky bottom-0 flex gap-4 border-t border-border bg-card p-6">
                 {bookingStep > 1 && (
                   <button
+                    type="button"
                     onClick={() => setBookingStep(bookingStep - 1)}
-                    className={`flex-1 py-4 rounded-xl font-semibold ${
-                      isDark ? 'bg-gray-700 text-white hover:bg-gray-600' : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                    }`}
+                    className="flex-1 rounded-xl bg-muted py-4 font-semibold text-foreground transition-colors hover:bg-muted/70"
                   >
-                    Back
+                    {c.backButton}
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={() => {
                     if (bookingStep < 3) {
                       setBookingStep(bookingStep + 1);
                     } else {
-                      const bookingId = `AS-${Date.now().toString(36).toUpperCase()}`;
-                      try {
-                        const raw = localStorage.getItem('autospark-service-bookings');
-                        const list = raw ? (JSON.parse(raw) as unknown[]) : [];
-                        list.push({
-                          id: bookingId,
-                          step: 3,
-                          status: 'pending',
-                          date: selectedDate.toISOString(),
-                          time: selectedTime,
-                          package: selectedPackage,
-                          services: selectedServices,
-                          customer: customerInfo,
-                          createdAt: new Date().toISOString(),
-                        });
-                        localStorage.setItem('autospark-service-bookings', JSON.stringify(list));
-                      } catch {
-                        // Storage may be unavailable; the booking notice still shows.
-                      }
-                      setBookingNotice(`Booking ${bookingId} received. We will call you to confirm.`);
-                      setShowBookingModal(false);
-                      setBookingStep(1);
+                      confirmBooking();
                     }
                   }}
                   disabled={
                     (bookingStep === 1 && !selectedTime) ||
                     (bookingStep === 2 && (!customerInfo.name.trim() || !customerInfo.phone.trim()))
                   }
-                  className={`flex-1 py-4 rounded-xl font-semibold transition-all ${
+                  className={`flex-1 rounded-xl py-4 font-semibold transition-colors ${
                     (bookingStep === 1 && !selectedTime) ||
                     (bookingStep === 2 && (!customerInfo.name.trim() || !customerInfo.phone.trim()))
-                      ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                      : 'bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white hover:shadow-lg'
+                      ? 'cursor-not-allowed bg-muted text-muted-foreground'
+                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
                   }`}
                 >
-                  {bookingStep === 3 ? 'Confirm Booking' : 'Next'}
+                  {bookingStep === 3 ? c.confirmBooking : c.nextButton}
                 </button>
               </div>
             </motion.div>
@@ -2192,12 +1700,11 @@ const ServicesPage: React.FC = () => {
             onClick={() => setBookingNotice(null)}
             className="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-primary hover:bg-muted"
           >
-            Dismiss
+            {c.dismiss}
           </button>
         </div>
       )}
 
-      {/* Padding for bottom bar */}
       {(selectedServices.length > 0 || selectedPackage) && <div className="h-32 sm:h-36" />}
     </div>
   );

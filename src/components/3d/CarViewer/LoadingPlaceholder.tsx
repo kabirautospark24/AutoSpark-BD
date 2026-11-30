@@ -1,6 +1,6 @@
 /**
  * LoadingPlaceholder Component
- * 
+ *
  * Beautiful loading states for the 3D viewer including:
  * - Animated skeleton loader
  * - Progress indicator
@@ -22,7 +22,7 @@ export const LoadingPlaceholder: React.FC<LoadingPlaceholderProps> = ({
   className = '',
 }) => {
   return (
-    <div 
+    <div
       className={`
         absolute inset-0 flex flex-col items-center justify-center
         bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900
@@ -49,7 +49,7 @@ export const LoadingPlaceholder: React.FC<LoadingPlaceholderProps> = ({
             ease: 'easeInOut',
           }}
         />
-        
+
         {/* Car icon with rotation */}
         <motion.div
           className="relative z-10"
@@ -89,16 +89,10 @@ export const LoadingPlaceholder: React.FC<LoadingPlaceholderProps> = ({
       >
         <div className="flex items-center gap-2 justify-center">
           <Loader2 className="w-5 h-5 animate-spin text-blue-500" />
-          <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">
-            {message}
-          </p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">{message}</p>
         </div>
-        
-        {vehicleName && (
-          <p className="text-gray-500 dark:text-gray-400 text-xs">
-            {vehicleName}
-          </p>
-        )}
+
+        {vehicleName && <p className="text-gray-500 dark:text-gray-400 text-xs">{vehicleName}</p>}
       </motion.div>
 
       {/* Progress bar */}
@@ -185,7 +179,7 @@ export const ViewerSkeleton: React.FC<{ className?: string }> = ({ className = '
         {/* Controls skeleton */}
         <div className="flex justify-center gap-2 mt-4">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div 
+            <div
               key={i}
               className="w-6 h-6 bg-gray-300 dark:bg-gray-600 rounded-full animate-pulse"
               style={{ animationDelay: `${i * 100}ms` }}
@@ -201,11 +195,7 @@ export const ViewerSkeleton: React.FC<{ className?: string }> = ({ className = '
  * Minimal loader for within 3D canvas
  */
 export const CanvasLoader: React.FC = () => {
-  return (
-    <group>
-      {/* This would be a 3D loading indicator, but for DOM we use HTML */}
-    </group>
-  );
+  return <group>{/* This would be a 3D loading indicator, but for DOM we use HTML */}</group>;
 };
 
 export default LoadingPlaceholder;

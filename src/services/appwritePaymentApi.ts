@@ -15,8 +15,9 @@ const resolveApiBaseUrl = (): string => {
 };
 
 const API_BASE_URL = resolveApiBaseUrl();
-const APPWRITE_PROJECT_ID =
-  (import.meta.env.VITE_APPWRITE_PROJECT_ID || '69d09ead0018cd1663a7').trim();
+const APPWRITE_PROJECT_ID = (
+  import.meta.env.VITE_APPWRITE_PROJECT_ID || '69d09ead0018cd1663a7'
+).trim();
 const IS_EXECUTION_ENDPOINT = false;
 
 if (!API_BASE_URL) {
@@ -135,7 +136,9 @@ const executeFunctionRoute = async <T>(
 };
 
 export const appwritePaymentApi = {
-  async initiatePayment(payload: PaymentInitRequest): Promise<{ redirectUrl: string; tranId?: string }> {
+  async initiatePayment(
+    payload: PaymentInitRequest
+  ): Promise<{ redirectUrl: string; tranId?: string }> {
     assertConfigured();
 
     if (IS_EXECUTION_ENDPOINT) {
@@ -196,11 +199,18 @@ export const appwritePaymentApi = {
     }
 
     if (!response || !data) {
-      throw new Error('Payment API route not found. Check Appwrite Function public domain mapping.');
+      throw new Error(
+        'Payment API route not found. Check Appwrite Function public domain mapping.'
+      );
     }
 
     if (!response.ok) {
-      throw new Error(data.error || data.message || data.failedreason || `Payment init failed (${response.status})`);
+      throw new Error(
+        data.error ||
+          data.message ||
+          data.failedreason ||
+          `Payment init failed (${response.status})`
+      );
     }
 
     const redirectUrl = getRedirectUrl(data);
@@ -248,7 +258,9 @@ export const appwritePaymentApi = {
     }
 
     if (!response.ok) {
-      throw new Error(data.error || data.message || `Failed to fetch payment status (${response.status})`);
+      throw new Error(
+        data.error || data.message || `Failed to fetch payment status (${response.status})`
+      );
     }
 
     return data;

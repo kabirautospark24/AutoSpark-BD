@@ -8,7 +8,12 @@ export default defineConfig({
   plugins: [
     react(),
     // bundle visualizer - writes outside dist so the report is never deployed
-    visualizer({ filename: 'stats/bundle-stats.html', gzipSize: true, brotliSize: true, open: false }),
+    visualizer({
+      filename: 'stats/bundle-stats.html',
+      gzipSize: true,
+      brotliSize: true,
+      open: false,
+    }),
     // Gzip pre-compression for all assets > 1KB
     viteCompression({
       algorithm: 'gzip',
@@ -22,44 +27,44 @@ export default defineConfig({
       ext: '.br',
     }),
   ],
-    server: {
-      watch: {
-        ignored: ['**/functions/**'],
-      },
-      // during local development forward /api/* to the proxy server
-      proxy: {
-        '/api/sparkai': {
-          target: 'http://localhost:8787',
-          changeOrigin: true,
-          secure: false,
-          ws: false,
-        },
-        '/api/agent': {
-          target: 'http://localhost:8787',
-          changeOrigin: true,
-          secure: false,
-          ws: false,
-        },
-        '/api/payment': {
-          target: 'http://localhost:8787',
-          changeOrigin: true,
-          secure: false,
-          ws: false,
-        },
-        '/api/lead': {
-          target: 'http://localhost:8787',
-          changeOrigin: true,
-          secure: false,
-          ws: false,
-        },
-        '/api/geo': {
-          target: 'http://localhost:8787',
-          changeOrigin: true,
-          secure: false,
-          ws: false,
-        }
-      }
+  server: {
+    watch: {
+      ignored: ['**/functions/**'],
     },
+    // during local development forward /api/* to the proxy server
+    proxy: {
+      '/api/sparkai': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        secure: false,
+        ws: false,
+      },
+      '/api/agent': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        secure: false,
+        ws: false,
+      },
+      '/api/payment': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        secure: false,
+        ws: false,
+      },
+      '/api/lead': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        secure: false,
+        ws: false,
+      },
+      '/api/geo': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+        secure: false,
+        ws: false,
+      },
+    },
+  },
   // Custom domain deployment - absolute base for https://autosparkbd.com (P0 fix: './' breaks SW scope/preload on deep hash routes)
   base: '/',
   build: {

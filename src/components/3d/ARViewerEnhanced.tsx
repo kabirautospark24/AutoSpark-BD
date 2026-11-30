@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Camera, 
-  Download, 
-  Share2, 
-  Maximize2, 
-  Minimize2, 
+import {
+  Camera,
+  Download,
+  Share2,
+  Maximize2,
+  Minimize2,
   RotateCcw,
   Sun,
   Moon,
@@ -21,7 +21,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-  Move
+  Move,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -74,7 +74,8 @@ const vehicleModels = [
     brand: 'Toyota',
     // Using a free 3D car model from Sketchfab (CC license)
     modelUrl: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb', // Placeholder - replace with actual car GLB
-    poster: 'https://images.pexels.com/photos/116675/pexels-photo-116675.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/116675/pexels-photo-116675.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'White', hex: '#FFFFFF' },
       { name: 'Black', hex: '#1a1a1a' },
@@ -89,7 +90,8 @@ const vehicleModels = [
     name: 'Honda CR-V',
     brand: 'Honda',
     modelUrl: 'https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb', // Placeholder
-    poster: 'https://images.pexels.com/photos/3729464/pexels-photo-3729464.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/3729464/pexels-photo-3729464.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'Red', hex: '#CC0000' },
       { name: 'Blue', hex: '#003399' },
@@ -104,7 +106,8 @@ const vehicleModels = [
     name: 'Toyota Crown',
     brand: 'Toyota',
     modelUrl: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb', // Placeholder
-    poster: 'https://images.pexels.com/photos/3802510/pexels-photo-3802510.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/3802510/pexels-photo-3802510.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'Black', hex: '#1a1a1a' },
       { name: 'Silver', hex: '#C0C0C0' },
@@ -118,7 +121,8 @@ const vehicleModels = [
     name: 'BMW X5',
     brand: 'BMW',
     modelUrl: 'https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb', // Placeholder
-    poster: 'https://images.pexels.com/photos/892522/pexels-photo-892522.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/892522/pexels-photo-892522.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'White', hex: '#FFFFFF' },
       { name: 'Black', hex: '#1a1a1a' },
@@ -132,7 +136,8 @@ const vehicleModels = [
     name: 'Mercedes-Benz GLE',
     brand: 'Mercedes-Benz',
     modelUrl: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb', // Placeholder
-    poster: 'https://images.pexels.com/photos/3764984/pexels-photo-3764984.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/3764984/pexels-photo-3764984.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'Silver', hex: '#C0C0C0' },
       { name: 'Black', hex: '#1a1a1a' },
@@ -146,7 +151,8 @@ const vehicleModels = [
     name: 'Lexus RX 350',
     brand: 'Lexus',
     modelUrl: 'https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb', // Placeholder
-    poster: 'https://images.pexels.com/photos/3786091/pexels-photo-3786091.jpeg?auto=compress&cs=tinysrgb&w=800',
+    poster:
+      'https://images.pexels.com/photos/3786091/pexels-photo-3786091.jpeg?auto=compress&cs=tinysrgb&w=800',
     colors: [
       { name: 'White', hex: '#FFFFFF' },
       { name: 'Silver', hex: '#A8A8A8' },
@@ -172,20 +178,23 @@ interface ARViewerEnhancedProps {
 
 export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
   initialVehicleId,
-  onClose
+  onClose,
 }) => {
   const { theme } = useTheme();
   const { language } = useLanguage();
   const modelViewerRef = useRef<HTMLElement>(null);
 
-  const getModelViewer = () => modelViewerRef.current as (HTMLElement & {
-    toBlob?: (options?: { idealAspect?: boolean }) => Promise<Blob>;
-    activateAR?: () => void;
-  }) | null;
-  
+  const getModelViewer = () =>
+    modelViewerRef.current as
+      | (HTMLElement & {
+          toBlob?: (options?: { idealAspect?: boolean }) => Promise<Blob>;
+          activateAR?: () => void;
+        })
+      | null;
+
   // State
   const [selectedVehicle, setSelectedVehicle] = useState(
-    vehicleModels.find(v => v.id === initialVehicleId) || vehicleModels[0]
+    vehicleModels.find((v) => v.id === initialVehicleId) || vehicleModels[0]
   );
   const [selectedColor, setSelectedColor] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -206,7 +215,11 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
     const checkARSupport = async () => {
       if ('xr' in navigator) {
         try {
-          const xr = (navigator as Navigator & { xr?: { isSessionSupported?: (mode: string) => Promise<boolean> } }).xr;
+          const xr = (
+            navigator as Navigator & {
+              xr?: { isSessionSupported?: (mode: string) => Promise<boolean> };
+            }
+          ).xr;
           const isARSupported = await xr?.isSessionSupported?.('immersive-ar');
           setArSupported(!!isARSupported);
         } catch {
@@ -223,7 +236,7 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
     script.type = 'module';
     script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
     document.head.appendChild(script);
-    
+
     return () => {
       if (document.head.contains(script)) {
         document.head.removeChild(script);
@@ -266,9 +279,10 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
         const file = new File([blob], `${selectedVehicle.name}-ar.png`, { type: 'image/png' });
         await navigator.share({
           title: `${selectedVehicle.name} - AR Preview`,
-          text: language === 'en' 
-            ? `Check out this ${selectedVehicle.name} in AR!` 
-            : `${selectedVehicle.name} এআর তে দেখুন!`,
+          text:
+            language === 'en'
+              ? `Check out this ${selectedVehicle.name} in AR!`
+              : `${selectedVehicle.name} এআর তে দেখুন!`,
           files: [file],
         });
       } catch (_error) {
@@ -313,17 +327,17 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className={`relative rounded-2xl overflow-hidden shadow-2xl ${
-        theme === 'dark' 
-          ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-gray-700/50' 
+        theme === 'dark'
+          ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border border-gray-700/50'
           : 'bg-gradient-to-br from-white via-gray-50 to-white border border-gray-200'
       }`}
     >
       {/* Header Controls */}
-      <div className={`relative z-20 flex items-center justify-between p-4 ${
-        theme === 'dark' ? 'bg-gray-900/80' : 'bg-white/80'
-      } backdrop-blur-md border-b ${
-        theme === 'dark' ? 'border-gray-700/50' : 'border-gray-200'
-      }`}>
+      <div
+        className={`relative z-20 flex items-center justify-between p-4 ${
+          theme === 'dark' ? 'bg-gray-900/80' : 'bg-white/80'
+        } backdrop-blur-md border-b ${theme === 'dark' ? 'border-gray-700/50' : 'border-gray-200'}`}
+      >
         {/* Vehicle Selector */}
         <div className="relative">
           <button
@@ -345,7 +359,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                 {selectedVehicle.brand}
               </p>
             </div>
-            <ChevronDown className={`w-4 h-4 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${showDropdown ? 'rotate-180' : ''}`}
+            />
           </button>
 
           <AnimatePresence>
@@ -355,7 +371,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 className={`absolute top-full left-0 mt-2 w-72 rounded-xl shadow-xl z-50 max-h-80 overflow-y-auto ${
-                  theme === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
+                  theme === 'dark'
+                    ? 'bg-gray-800 border border-gray-700'
+                    : 'bg-white border border-gray-200'
                 }`}
               >
                 {vehicleModels.map((vehicle) => (
@@ -369,8 +387,12 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                     }}
                     className={`w-full flex items-center gap-3 p-3 transition-colors ${
                       selectedVehicle.id === vehicle.id
-                        ? theme === 'dark' ? 'bg-primary/20' : 'bg-blue-50'
-                        : theme === 'dark' ? 'hover:bg-gray-700' : 'hover:bg-gray-50'
+                        ? theme === 'dark'
+                          ? 'bg-primary/20'
+                          : 'bg-blue-50'
+                        : theme === 'dark'
+                          ? 'hover:bg-gray-700'
+                          : 'hover:bg-gray-50'
                     }`}
                   >
                     <img
@@ -379,10 +401,14 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                       className="w-12 h-12 rounded-lg object-cover"
                     />
                     <div className="text-left">
-                      <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <p
+                        className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                      >
                         {vehicle.name}
                       </p>
-                      <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                      <p
+                        className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+                      >
                         {vehicle.brand}
                       </p>
                     </div>
@@ -417,7 +443,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
           <button
             onClick={() => setShowInfo(!showInfo)}
             className={`p-2 rounded-lg transition-colors ${
-              theme === 'dark' ? 'hover:bg-gray-800 text-gray-400' : 'hover:bg-gray-100 text-gray-600'
+              theme === 'dark'
+                ? 'hover:bg-gray-800 text-gray-400'
+                : 'hover:bg-gray-100 text-gray-600'
             }`}
           >
             <Info className="w-5 h-5" />
@@ -427,7 +455,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
           <button
             onClick={toggleFullscreen}
             className={`p-2 rounded-lg transition-colors ${
-              theme === 'dark' ? 'hover:bg-gray-800 text-gray-400' : 'hover:bg-gray-100 text-gray-600'
+              theme === 'dark'
+                ? 'hover:bg-gray-800 text-gray-400'
+                : 'hover:bg-gray-100 text-gray-600'
             }`}
           >
             {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
@@ -438,7 +468,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             <button
               onClick={onClose}
               className={`p-2 rounded-lg transition-colors ${
-                theme === 'dark' ? 'hover:bg-red-900/30 text-red-400' : 'hover:bg-red-50 text-red-600'
+                theme === 'dark'
+                  ? 'hover:bg-red-900/30 text-red-400'
+                  : 'hover:bg-red-50 text-red-600'
               }`}
             >
               <X className="w-5 h-5" />
@@ -457,9 +489,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-10 flex items-center justify-center"
             >
-              <div className={`absolute inset-0 ${
-                theme === 'dark' ? 'bg-gray-900' : 'bg-gray-100'
-              }`}>
+              <div
+                className={`absolute inset-0 ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-100'}`}
+              >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
               </div>
               <div className="flex flex-col items-center gap-4">
@@ -497,12 +529,14 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
           interaction-prompt="auto"
           loading="eager"
           reveal="auto"
-          style={{
-            width: '100%',
-            height: '100%',
-            backgroundColor: theme === 'dark' ? '#111827' : '#f3f4f6',
-            '--poster-color': theme === 'dark' ? '#111827' : '#f3f4f6',
-          } as React.CSSProperties}
+          style={
+            {
+              width: '100%',
+              height: '100%',
+              backgroundColor: theme === 'dark' ? '#111827' : '#f3f4f6',
+              '--poster-color': theme === 'dark' ? '#111827' : '#f3f4f6',
+            } as React.CSSProperties
+          }
           onLoad={() => setIsLoading(false)}
         />
 
@@ -514,8 +548,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={zoomIn}
             className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-              theme === 'dark' 
-                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+              theme === 'dark'
+                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                 : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
             }`}
           >
@@ -528,8 +562,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={zoomOut}
             className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-              theme === 'dark' 
-                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+              theme === 'dark'
+                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                 : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
             }`}
           >
@@ -542,8 +576,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={resetCamera}
             className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-              theme === 'dark' 
-                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+              theme === 'dark'
+                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                 : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
             }`}
           >
@@ -561,8 +595,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
               isAutoRotate
                 ? 'bg-primary text-white'
-                : theme === 'dark' 
-                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+                : theme === 'dark'
+                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                   : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
             }`}
           >
@@ -576,8 +610,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
               whileTap={{ scale: 0.9 }}
               onClick={() => setShowEnvironmentMenu(!showEnvironmentMenu)}
               className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-                theme === 'dark' 
-                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+                theme === 'dark'
+                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                   : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
               }`}
             >
@@ -591,7 +625,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 10 }}
                   className={`absolute right-full mr-2 top-0 p-2 rounded-xl shadow-xl ${
-                    theme === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'
+                    theme === 'dark'
+                      ? 'bg-gray-800 border border-gray-700'
+                      : 'bg-white border border-gray-200'
                   }`}
                 >
                   {environmentPresets.map((preset) => (
@@ -603,8 +639,12 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                       }}
                       className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg transition-colors ${
                         environment.id === preset.id
-                          ? theme === 'dark' ? 'bg-primary/20 text-blue-400' : 'bg-blue-50 text-primary'
-                          : theme === 'dark' ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-50 text-gray-700'
+                          ? theme === 'dark'
+                            ? 'bg-primary/20 text-blue-400'
+                            : 'bg-blue-50 text-primary'
+                          : theme === 'dark'
+                            ? 'hover:bg-gray-700 text-gray-300'
+                            : 'hover:bg-gray-50 text-gray-700'
                       }`}
                     >
                       <preset.icon className="w-4 h-4" />
@@ -622,8 +662,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={takeScreenshot}
             className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-              theme === 'dark' 
-                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+              theme === 'dark'
+                ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                 : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
             }`}
           >
@@ -637,8 +677,8 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
               whileTap={{ scale: 0.9 }}
               onClick={shareAR}
               className={`p-3 rounded-xl shadow-lg backdrop-blur-md ${
-                theme === 'dark' 
-                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white' 
+                theme === 'dark'
+                  ? 'bg-gray-800/80 hover:bg-gray-700/80 text-white'
                   : 'bg-white/80 hover:bg-gray-50/80 text-gray-900'
               }`}
             >
@@ -649,10 +689,14 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
 
         {/* Color Picker - Bottom */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
-          <div className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-md shadow-lg ${
-            theme === 'dark' ? 'bg-gray-800/80' : 'bg-white/80'
-          }`}>
-            <Palette className={`w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
+          <div
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl backdrop-blur-md shadow-lg ${
+              theme === 'dark' ? 'bg-gray-800/80' : 'bg-white/80'
+            }`}
+          >
+            <Palette
+              className={`w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+            />
             <div className="flex gap-2">
               {selectedVehicle.colors.map((color, index) => (
                 <motion.button
@@ -663,7 +707,9 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
                   className={`w-7 h-7 rounded-full border-2 transition-all ${
                     selectedColor === index
                       ? 'border-blue-500 ring-2 ring-blue-500/30 scale-110'
-                      : theme === 'dark' ? 'border-gray-600' : 'border-gray-300'
+                      : theme === 'dark'
+                        ? 'border-gray-600'
+                        : 'border-gray-300'
                   }`}
                   style={{ backgroundColor: color.hex }}
                   title={color.name}
@@ -676,15 +722,17 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
         {/* AR Not Supported Message */}
         {!arSupported && (
           <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-            <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm ${
-              theme === 'dark' 
-                ? 'bg-amber-900/30 text-amber-400 border border-amber-700/50' 
-                : 'bg-amber-50 text-amber-700 border border-amber-200'
-            }`}>
+            <div
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm ${
+                theme === 'dark'
+                  ? 'bg-amber-900/30 text-amber-400 border border-amber-700/50'
+                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}
+            >
               <Smartphone className="w-4 h-4" />
               <span>
-                {language === 'en' 
-                  ? 'AR available on compatible mobile devices' 
+                {language === 'en'
+                  ? 'AR available on compatible mobile devices'
                   : 'এআর সামঞ্জস্যপূর্ণ মোবাইল ডিভাইসে উপলব্ধ'}
               </span>
             </div>
@@ -700,52 +748,72 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             className={`border-t ${
-              theme === 'dark' ? 'border-gray-700/50 bg-gray-900/50' : 'border-gray-200 bg-gray-50/50'
+              theme === 'dark'
+                ? 'border-gray-700/50 bg-gray-900/50'
+                : 'border-gray-200 bg-gray-50/50'
             }`}
           >
             <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className={`p-4 rounded-xl ${
-                theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'
-              }`}>
+              <div
+                className={`p-4 rounded-xl ${theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'}`}
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <Move className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-primary'}`} />
-                  <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <Move
+                    className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-primary'}`}
+                  />
+                  <span
+                    className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                  >
                     {language === 'en' ? 'Controls' : 'কন্ট্রোল'}
                   </span>
                 </div>
-                <ul className={`text-sm space-y-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <ul
+                  className={`text-sm space-y-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                >
                   <li>• {language === 'en' ? 'Drag to rotate' : 'ঘোরাতে টানুন'}</li>
                   <li>• {language === 'en' ? 'Pinch/scroll to zoom' : 'জুম করতে পিঞ্চ/স্ক্রোল'}</li>
-                  <li>• {language === 'en' ? 'Two-finger drag to pan' : 'প্যান করতে দুই আঙুলে টানুন'}</li>
+                  <li>
+                    • {language === 'en' ? 'Two-finger drag to pan' : 'প্যান করতে দুই আঙুলে টানুন'}
+                  </li>
                 </ul>
               </div>
 
-              <div className={`p-4 rounded-xl ${
-                theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'
-              }`}>
+              <div
+                className={`p-4 rounded-xl ${theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'}`}
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <Box className={`w-4 h-4 ${theme === 'dark' ? 'text-amber-600' : 'text-[#D6001C]'}`} />
-                  <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <Box
+                    className={`w-4 h-4 ${theme === 'dark' ? 'text-amber-600' : 'text-[#D6001C]'}`}
+                  />
+                  <span
+                    className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                  >
                     {language === 'en' ? 'AR Mode' : 'এআর মোড'}
                   </span>
                 </div>
                 <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  {language === 'en' 
+                  {language === 'en'
                     ? 'On compatible devices, tap "View in AR" to place the vehicle in your real environment using your camera.'
                     : 'সামঞ্জস্যপূর্ণ ডিভাইসে, আপনার ক্যামেরা ব্যবহার করে আপনার পরিবেশে গাড়িটি রাখতে "এআর-এ দেখুন" এ ট্যাপ করুন।'}
                 </p>
               </div>
 
-              <div className={`p-4 rounded-xl ${
-                theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'
-              }`}>
+              <div
+                className={`p-4 rounded-xl ${theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/80'}`}
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <Eye className={`w-4 h-4 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`} />
-                  <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <Eye
+                    className={`w-4 h-4 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}
+                  />
+                  <span
+                    className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                  >
                     {language === 'en' ? 'Features' : 'বৈশিষ্ট্য'}
                   </span>
                 </div>
-                <ul className={`text-sm space-y-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <ul
+                  className={`text-sm space-y-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                >
                   <li>• {language === 'en' ? '360° interactive view' : '360° ইন্টারেক্টিভ ভিউ'}</li>
                   <li>• {language === 'en' ? 'Multiple color options' : 'একাধিক রঙের অপশন'}</li>
                   <li>• {language === 'en' ? 'Screenshot & share' : 'স্ক্রিনশট ও শেয়ার'}</li>
@@ -757,9 +825,11 @@ export const ARViewerEnhanced: React.FC<ARViewerEnhancedProps> = ({
       </AnimatePresence>
 
       {/* Footer with Exposure/Shadow Controls */}
-      <div className={`p-4 border-t ${
-        theme === 'dark' ? 'border-gray-700/50 bg-gray-900/50' : 'border-gray-200 bg-gray-50/50'
-      }`}>
+      <div
+        className={`p-4 border-t ${
+          theme === 'dark' ? 'border-gray-700/50 bg-gray-900/50' : 'border-gray-200 bg-gray-50/50'
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Exposure Slider */}
           <div className="flex items-center gap-3">

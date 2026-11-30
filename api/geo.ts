@@ -8,7 +8,10 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
  * on every page load). The answer is edge cached for a day.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
+  res.setHeader(
+    'Cache-Control',
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
+  );
   res.setHeader('Access-Control-Allow-Origin', '*');
 
   if (req.method === 'OPTIONS') return res.status(204).end();

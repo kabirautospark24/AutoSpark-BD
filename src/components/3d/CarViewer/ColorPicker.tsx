@@ -1,6 +1,6 @@
 ﻿/**
  * ColorPicker Component
- * 
+ *
  * A beautiful, accessible color picker for selecting vehicle paint colors.
  * Features animated selection, tooltips, and responsive design.
  */
@@ -67,9 +67,10 @@ const ColorSwatch: React.FC<ColorSwatchProps> = ({
           rounded-full relative overflow-hidden
           border-2 transition-all duration-200
           focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-          ${isSelected 
-            ? 'border-blue-500 ring-2 ring-blue-400 ring-offset-2' 
-            : 'border-gray-300 dark:border-gray-600 hover:border-gray-400'
+          ${
+            isSelected
+              ? 'border-blue-500 ring-2 ring-blue-400 ring-offset-2'
+              : 'border-gray-300 dark:border-gray-600 hover:border-gray-400'
           }
         `}
         style={{ backgroundColor: color.hex }}
@@ -83,13 +84,13 @@ const ColorSwatch: React.FC<ColorSwatchProps> = ({
         aria-pressed={isSelected}
       >
         {/* Metallic/glossy effect overlay */}
-        <div 
+        <div
           className="absolute inset-0 opacity-30"
           style={{
             background: `linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%, rgba(0,0,0,0.2) 100%)`,
           }}
         />
-        
+
         {/* Selection checkmark */}
         <AnimatePresence>
           {isSelected && (
@@ -99,8 +100,8 @@ const ColorSwatch: React.FC<ColorSwatchProps> = ({
               exit={{ scale: 0, opacity: 0 }}
               className="absolute inset-0 flex items-center justify-center"
             >
-              <Check 
-                className={checkSizeClasses[size]} 
+              <Check
+                className={checkSizeClasses[size]}
                 style={{ color: checkColor }}
                 strokeWidth={3}
               />
@@ -142,9 +143,12 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
   showLabels = false,
   className = '',
 }) => {
-  const handleColorSelect = useCallback((color: CarColor, index: number) => {
-    onSelect(color, index);
-  }, [onSelect]);
+  const handleColorSelect = useCallback(
+    (color: CarColor, index: number) => {
+      onSelect(color, index);
+    },
+    [onSelect]
+  );
 
   if (colors.length === 0) {
     return null;
@@ -166,7 +170,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       </div>
 
       {/* Color swatches container */}
-      <div 
+      <div
         className={`
           flex gap-2 p-2 rounded-xl
           bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm
@@ -225,17 +229,14 @@ export const ColorPickerCompact: React.FC<{
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
       >
-        <div 
+        <div
           className="w-5 h-5 rounded-full border border-gray-300"
           style={{ backgroundColor: colors[selectedIndex]?.hex || '#ffffff' }}
         />
         <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
           {colors[selectedIndex]?.name || 'Select color'}
         </span>
-        <motion.span
-          animate={{ rotate: isExpanded ? 180 : 0 }}
-          className="text-gray-400"
-        >
+        <motion.span animate={{ rotate: isExpanded ? 180 : 0 }} className="text-gray-400">
           ▼
         </motion.span>
       </motion.button>

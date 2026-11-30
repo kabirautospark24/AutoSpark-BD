@@ -24,7 +24,6 @@ interface FilterAnimationsProps {
 export const FilterAnimations = ({
   filters,
   onFilterChange,
-  theme,
   language,
   resultCount = 0,
 }: FilterAnimationsProps) => {
@@ -64,16 +63,9 @@ export const FilterAnimations = ({
     0
   );
 
-  const bgColor = theme === 'dark' ? 'bg-gray-800/50' : 'bg-white/50';
-  const borderColor = theme === 'dark' ? 'border-gray-700' : 'border-gray-200';
-  const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
-  const secondaryText = theme === 'dark' ? 'text-gray-400' : 'text-gray-600';
-  const pillBg = theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100';
-  const pillBgActive = theme === 'dark' ? 'bg-primary/80' : 'bg-blue-500/80';
-
   return (
     <motion.div
-      className={`rounded-2xl border ${borderColor} ${bgColor} backdrop-blur-sm p-6 mb-8`}
+      className="rounded-2xl border border-border bg-card/80 backdrop-blur-sm p-6 mb-8"
       initial={{ opacity: 0, y: -20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
@@ -82,23 +74,19 @@ export const FilterAnimations = ({
       <div className="space-y-6">
         {/* Header with result counter */}
         <div className="flex items-center justify-between">
-          <h3 className={`text-lg font-bold ${textColor}`}>
+          <h3 className="text-lg font-bold text-foreground">
             {language === 'en' ? 'Quick Filters' : 'দ্রুত ফিল্টার'}
           </h3>
 
           {/* Animated result counter */}
           <motion.div
-            className={`flex items-center gap-2 px-4 py-2 rounded-full ${
-              theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-100'
-            }`}
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10"
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             key={resultCount}
           >
-            <span className={`text-sm font-bold ${textColor}`}>
-              {resultCount}
-            </span>
-            <span className={`text-xs ${secondaryText}`}>
+            <span className="text-sm font-bold text-primary">{resultCount}</span>
+            <span className="text-xs text-muted-foreground">
               {language === 'en' ? 'Results' : 'ফলাফল'}
             </span>
           </motion.div>
@@ -110,7 +98,7 @@ export const FilterAnimations = ({
             <div key={category.key} className="space-y-3">
               {/* Category label */}
               <motion.h4
-                className={`text-sm font-semibold ${secondaryText}`}
+                className="text-sm font-semibold text-muted-foreground"
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 transition={{ duration: 0.4 }}
@@ -128,8 +116,7 @@ export const FilterAnimations = ({
                 viewport={{ once: true }}
               >
                 {category.options.map((option, idx) => {
-                  const isSelected =
-                    selectedFilters[category.key]?.includes(option.id) || false;
+                  const isSelected = selectedFilters[category.key]?.includes(option.id) || false;
 
                   return (
                     <motion.button
@@ -137,8 +124,8 @@ export const FilterAnimations = ({
                       onClick={() => handleFilterToggle(category.key, option.id)}
                       className={`relative px-4 py-2 rounded-full font-medium text-sm transition-all ${
                         isSelected
-                          ? `${pillBgActive} text-white shadow-lg shadow-blue-500/30`
-                          : `${pillBg} ${textColor} hover:${theme === 'dark' ? 'bg-gray-600' : 'bg-gray-200'}`
+                          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                          : 'bg-muted text-foreground hover:bg-muted/70'
                       }`}
                       initial={{ opacity: 0, scale: 0.8 }}
                       whileInView={{ opacity: 1, scale: 1 }}
@@ -153,7 +140,7 @@ export const FilterAnimations = ({
                       {/* Animated background on selection */}
                       {isSelected && (
                         <motion.div
-                          className={`absolute inset-0 rounded-full ${pillBgActive}`}
+                          className="absolute inset-0 rounded-full bg-primary"
                           layoutId={`filter-${category.key}-${option.id}`}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
@@ -193,14 +180,14 @@ export const FilterAnimations = ({
         <AnimatePresence>
           {selectedCount > 0 && (
             <motion.div
-              className={`pt-4 border-t ${borderColor}`}
+              className="pt-4 border-t border-border"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3 }}
             >
               <div className="flex items-center justify-between">
-                <motion.p className={`text-sm ${secondaryText}`}>
+                <motion.p className="text-sm text-muted-foreground">
                   {language === 'en'
                     ? `${selectedCount} filter${selectedCount !== 1 ? 's' : ''} applied`
                     : `${selectedCount} ফিল্টার প্রয়োগ করা হয়েছে`}
@@ -208,9 +195,7 @@ export const FilterAnimations = ({
 
                 <motion.button
                   onClick={handleClearAll}
-                  className={`text-sm font-semibold ${
-                    theme === 'dark' ? 'text-blue-400' : 'text-primary'
-                  } hover:opacity-80 transition-opacity flex items-center gap-1`}
+                  className="text-sm font-semibold text-primary hover:opacity-80 transition-opacity flex items-center gap-1"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -227,14 +212,14 @@ export const FilterAnimations = ({
       <AnimatePresence>
         {showResults && (
           <motion.div
-            className={`mt-6 pt-6 border-t ${borderColor}`}
+            className="mt-6 pt-6 border-t border-border"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
             <motion.p
-              className={`text-sm ${secondaryText}`}
+              className="text-sm text-muted-foreground"
               key={resultCount}
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}

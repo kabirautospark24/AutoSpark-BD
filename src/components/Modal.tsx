@@ -93,9 +93,7 @@ export const Modal = ({
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.1 }}
                 >
-                  {title && (
-                    <h2 className={`text-xl font-bold ${textColor}`}>{title}</h2>
-                  )}
+                  {title && <h2 className={`text-xl font-bold ${textColor}`}>{title}</h2>}
                   {showCloseButton && (
                     <button
                       onClick={onClose}

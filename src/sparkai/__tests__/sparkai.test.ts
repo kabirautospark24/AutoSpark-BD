@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeWhatsApp, buildWhatsAppUrl } from '../../sparkai/config';
 import { filterDemoVehicles, formatBDT } from '../../sparkai/data/demo';
-import { CATALOG_VEHICLES, CATALOG_MAKES, pickVehicles, filterCatalog } from '../../sparkai/data/catalog';
+import {
+  CATALOG_VEHICLES,
+  CATALOG_MAKES,
+  pickVehicles,
+  filterCatalog,
+} from '../../sparkai/data/catalog';
 import { CAR_MODELS } from '../../sparkai/kb/sales';
 import { estimateFinance, mockRespond } from '../../sparkai/services/ai';
 import { LeadSchema } from '../../sparkai/services/lead';
@@ -25,7 +30,13 @@ describe('SparkPilot skeleton', () => {
   });
 
   it('Axio ready hybrid min price is 26 lakh (CSV order)', () => {
-    const axio = CATALOG_VEHICLES.find((v) => v.id.includes('axio') && v.id.includes('hybrid') && !v.id.includes('non-hybrid') && v.stock === 'ready')!;
+    const axio = CATALOG_VEHICLES.find(
+      (v) =>
+        v.id.includes('axio') &&
+        v.id.includes('hybrid') &&
+        !v.id.includes('non-hybrid') &&
+        v.stock === 'ready'
+    )!;
     expect(axio.budgetLakh).toBe(26);
     expect(axio.priceLabel).toBe('৳26–26.5 lakh');
   });
@@ -44,9 +55,25 @@ describe('SparkPilot skeleton', () => {
     expect(normalizeWhatsApp('+8801712345678')).toBe('8801712345678');
     expect(normalizeWhatsApp('abc')).toBeNull();
     expect(buildWhatsAppUrl('hi there')).toContain('text=hi%20there');
-    const bad = LeadSchema.safeParse({ name: 'A', whatsapp: 'xyz', language: 'English', interest: 'Axio', budgetRange: 'x', timeline: 'y', consent: false });
+    const bad = LeadSchema.safeParse({
+      name: 'A',
+      whatsapp: 'xyz',
+      language: 'English',
+      interest: 'Axio',
+      budgetRange: 'x',
+      timeline: 'y',
+      consent: false,
+    });
     expect(bad.success).toBe(false);
-    const good = LeadSchema.safeParse({ name: 'Rahim', whatsapp: '01712345678', language: 'English', interest: 'Axio Hybrid', budgetRange: '৳18–25 lakh', timeline: 'Within 1 month', consent: true });
+    const good = LeadSchema.safeParse({
+      name: 'Rahim',
+      whatsapp: '01712345678',
+      language: 'English',
+      interest: 'Axio Hybrid',
+      budgetRange: '৳18–25 lakh',
+      timeline: 'Within 1 month',
+      consent: true,
+    });
     expect(good.success).toBe(true);
   });
 
@@ -66,7 +93,9 @@ describe('Vehicle catalog derived from the sales KB', () => {
     const models = new Set(CATALOG_VEHICLES.map((v) => v.model));
     expect(models.size).toBe(23);
     for (const m of CAR_MODELS) expect(models.has(m.name)).toBe(true);
-    expect(CATALOG_MAKES).toEqual(expect.arrayContaining(['Toyota', 'Honda', 'Nissan', 'Mazda', 'Lexus']));
+    expect(CATALOG_MAKES).toEqual(
+      expect.arrayContaining(['Toyota', 'Honda', 'Nissan', 'Mazda', 'Lexus'])
+    );
   });
 
   it('carries sheet-accurate labels (price range, stock, grade)', () => {

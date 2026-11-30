@@ -44,9 +44,15 @@ export default async function handler(request: VercelRequest, response: VercelRe
     // Server-generated unique id (ignore client tran_id to prevent fixation)
     const tran_id = newTranId();
     const product_name = Array.isArray(cart)
-      ? cart.map((item: { name?: string }) => String(item.name || 'Item').slice(0, 60)).join(', ').slice(0, 200)
+      ? cart
+          .map((item: { name?: string }) => String(item.name || 'Item').slice(0, 60))
+          .join(', ')
+          .slice(0, 200)
       : 'Order';
-    const safeEmail = typeof email === 'string' && email.includes('@') ? email.slice(0, 100) : 'customer@autosparkbd.com';
+    const safeEmail =
+      typeof email === 'string' && email.includes('@')
+        ? email.slice(0, 100)
+        : 'customer@autosparkbd.com';
 
     await upsertOrder({
       tran_id,

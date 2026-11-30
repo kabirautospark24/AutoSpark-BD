@@ -10,44 +10,67 @@ interface AnimatedBadgeProps {
   className?: string;
 }
 
-const badgeConfig: Record<BadgeType, {
-  icon: React.ReactNode;
-  colors: { bg: string; text: string; darkBg: string; darkText: string };
-  animation: string;
-}> = {
+const badgeConfig: Record<
+  BadgeType,
+  {
+    icon: React.ReactNode;
+    colors: { bg: string; text: string; darkBg: string; darkText: string };
+    animation: string;
+  }
+> = {
   'best-value': {
     icon: <Sparkles className="w-4 h-4" />,
-    colors: { bg: 'bg-emerald-100', text: 'text-emerald-700', darkBg: 'dark:bg-emerald-900/30', darkText: 'dark:text-emerald-400' },
+    colors: {
+      bg: 'bg-emerald-100',
+      text: 'text-emerald-700',
+      darkBg: 'dark:bg-emerald-900/30',
+      darkText: 'dark:text-emerald-400',
+    },
     animation: 'pulse',
   },
-  'popular': {
+  popular: {
     icon: <TrendingUp className="w-4 h-4" />,
-    colors: { bg: 'bg-rose-100', text: 'text-rose-700', darkBg: 'dark:bg-rose-900/30', darkText: 'dark:text-rose-400' },
+    colors: {
+      bg: 'bg-rose-100',
+      text: 'text-rose-700',
+      darkBg: 'dark:bg-rose-900/30',
+      darkText: 'dark:text-rose-400',
+    },
     animation: 'bounce',
   },
   'new-arrival': {
     icon: <Clock className="w-4 h-4" />,
-    colors: { bg: 'bg-blue-100', text: 'text-blue-700', darkBg: 'dark:bg-blue-900/30', darkText: 'dark:text-blue-400' },
+    colors: {
+      bg: 'bg-blue-100',
+      text: 'text-blue-700',
+      darkBg: 'dark:bg-blue-900/30',
+      darkText: 'dark:text-blue-400',
+    },
     animation: 'pulse',
   },
   'limited-stock': {
     icon: <Sparkles className="w-4 h-4" />,
-    colors: { bg: 'bg-amber-100', text: 'text-amber-700', darkBg: 'dark:bg-amber-900/30', darkText: 'dark:text-amber-400' },
+    colors: {
+      bg: 'bg-amber-100',
+      text: 'text-amber-700',
+      darkBg: 'dark:bg-amber-900/30',
+      darkText: 'dark:text-amber-400',
+    },
     animation: 'bounce',
   },
-  'featured': {
+  featured: {
     icon: <Sparkles className="w-4 h-4" />,
-    colors: { bg: 'bg-red-100', text: 'text-red-700', darkBg: 'dark:bg-red-900/30', darkText: 'dark:text-amber-600' },
+    colors: {
+      bg: 'bg-red-100',
+      text: 'text-red-700',
+      darkBg: 'dark:bg-red-900/30',
+      darkText: 'dark:text-amber-600',
+    },
     animation: 'pulse',
   },
 };
 
-export const AnimatedBadge = ({
-  type,
-  text,
-  size = 'md',
-  className = '',
-}: AnimatedBadgeProps) => {
+export const AnimatedBadge = ({ type, text, size = 'md', className = '' }: AnimatedBadgeProps) => {
   const config = badgeConfig[type];
   const sizeClasses = {
     sm: 'text-xs px-2 py-1 gap-1',
@@ -87,7 +110,7 @@ export const AnimatedBadge = ({
       >
         {config.icon}
       </motion.div>
-      
+
       {/* Badge text */}
       <span className="font-semibold">{text}</span>
 

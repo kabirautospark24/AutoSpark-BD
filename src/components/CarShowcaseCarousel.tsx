@@ -11,7 +11,8 @@ const carData = [
     model: 'Prado',
     year: 2024,
     price: '৳ 1,38,00,000 (Pre-Order Price)', // 13,800,000 from ALL_VEHICLES
-    imageUrl: 'https://images.pexels.com/photos/35516384/pexels-photo-35516384.png?auto=compress&cs=tinysrgb&w=600',
+    imageUrl:
+      'https://images.pexels.com/photos/35516384/pexels-photo-35516384.png?auto=compress&cs=tinysrgb&w=600',
     color: 'Black Pearl',
     tagline: 'Conquer Every Terrain',
   },
@@ -31,7 +32,7 @@ const carData = [
     model: 'X-Trail',
     year: 2023,
     price: '৳ 35,50,000 (Pre-Order Price)', // 3,550,000 from ALL_VEHICLES
-    imageUrl: 'https://images.pexels.com/photos/36581986/pexels-photo-36581986.png',
+    imageUrl: '/images/pexels/36581986.webp',
     color: 'Silver Pearl',
     tagline: 'Born to Lead',
   },
@@ -145,14 +146,14 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
     <div className={`relative w-full overflow-hidden py-16 ${className}`}>
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-800 to-black" />
-      
+
       {/* Ambient lighting effect */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-blue-500/10 rounded-full blur-[120px]" />
       </div>
 
       {/* Section Header */}
-      <motion.div 
+      <motion.div
         className="relative z-10 text-center mb-12"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -170,9 +171,9 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
       </motion.div>
 
       {/* 3D Carousel Container */}
-      <div 
+      <div
         className="relative h-[400px] md:h-[500px] mx-auto"
-        style={{ 
+        style={{
           perspective: '1200px',
           perspectiveOrigin: '50% 50%',
         }}
@@ -228,10 +229,10 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
                   whileHover={!isActive ? { scale: styles.scale * 1.05 } : {}}
                 >
                   {/* Car Card */}
-                  <div 
+                  <div
                     className={`relative w-[280px] md:w-[360px] rounded-2xl overflow-hidden transition-all duration-500 ${
-                      isActive 
-                        ? 'bg-gradient-to-b from-gray-800/90 to-gray-900/95 shadow-2xl shadow-blue-500/20 border border-white/10' 
+                      isActive
+                        ? 'bg-gradient-to-b from-gray-800/90 to-gray-900/95 shadow-2xl shadow-blue-500/20 border border-white/10'
                         : 'bg-gray-800/50 border border-white/5'
                     }`}
                   >
@@ -239,7 +240,7 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
                     <div className="relative h-[180px] md:h-[220px] overflow-hidden">
                       {/* Image gradient overlay */}
                       <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-transparent to-transparent z-10" />
-                      
+
                       {/* Car image */}
                       <motion.img
                         src={car.imageUrl}
@@ -272,23 +273,17 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
                         <p className="text-xs font-medium text-blue-400 uppercase tracking-wider mb-1">
                           {car.brand}
                         </p>
-                        <h3 className="text-xl md:text-2xl font-bold text-white">
-                          {car.model}
-                        </h3>
+                        <h3 className="text-xl md:text-2xl font-bold text-white">{car.model}</h3>
                       </div>
 
                       {/* Tagline */}
-                      <p className="text-sm text-gray-400 mb-4 italic">
-                        "{car.tagline}"
-                      </p>
+                      <p className="text-sm text-gray-400 mb-4 italic">"{car.tagline}"</p>
 
                       {/* Details Row */}
                       <div className="flex items-center justify-between border-t border-white/10 pt-4">
                         <div>
                           <p className="text-xs text-gray-500 mb-1">Starting from</p>
-                          <p className="text-lg font-bold text-white">
-                            {car.price}
-                          </p>
+                          <p className="text-lg font-bold text-white">{car.price}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-gray-500 mb-1">{car.year}</p>
@@ -299,8 +294,12 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
                       {/* CTA Button for active car */}
                       {isActive && (
                         <motion.button
-                          onMouseEnter={() => prefetchResource(`/vehicle/${car.id}`, `/api/vehicle/${car.id}`)}
-                          onFocus={() => prefetchResource(`/vehicle/${car.id}`, `/api/vehicle/${car.id}`)}
+                          onMouseEnter={() =>
+                            prefetchResource(`/vehicle/${car.id}`, `/api/vehicle/${car.id}`)
+                          }
+                          onFocus={() =>
+                            prefetchResource(`/vehicle/${car.id}`, `/api/vehicle/${car.id}`)
+                          }
                           className="w-full mt-4 py-3 bg-gradient-to-r from-[#D6001C] to-[#9F0013] hover:from-[#D6001C] hover:to-blue-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40"
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
@@ -322,7 +321,8 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.1 }}
                       style={{
-                        background: 'radial-gradient(ellipse at center, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.1) 40%, transparent 70%)',
+                        background:
+                          'radial-gradient(ellipse at center, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.1) 40%, transparent 70%)',
                         filter: 'blur(8px)',
                       }}
                     />
@@ -365,9 +365,7 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
               setActiveIndex(index);
             }}
             className={`relative h-2 rounded-full transition-all duration-300 ${
-              index === activeIndex 
-                ? 'w-8 bg-blue-500' 
-                : 'w-2 bg-white/30 hover:bg-white/50'
+              index === activeIndex ? 'w-8 bg-blue-500' : 'w-2 bg-white/30 hover:bg-white/50'
             }`}
             whileHover={{ scale: 1.2 }}
             whileTap={{ scale: 0.9 }}
@@ -405,7 +403,7 @@ export const CarShowcaseCarousel = ({ className = '' }: CarShowcaseCarouselProps
 
       {/* Decorative Elements */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
-      
+
       {/* Floating particles effect */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(6)].map((_, i) => (

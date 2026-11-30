@@ -18,7 +18,8 @@ try {
     client = createClient(supabaseUrl, supabaseAnonKey);
   }
 } catch (err) {
-  if (import.meta.env.DEV) console.warn('[supabase] Client init failed, running without backend:', err);
+  if (import.meta.env.DEV)
+    console.warn('[supabase] Client init failed, running without backend:', err);
   client = null;
 }
 

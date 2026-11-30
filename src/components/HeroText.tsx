@@ -38,7 +38,8 @@ export const HeroText = memo<HeroTextProps>(({ title, subtitle, className = '' }
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
         style={{
-          background: 'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.3) 100%)',
+          background:
+            'linear-gradient(135deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.3) 100%)',
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
           border: '1px solid rgba(255,255,255,0.1)',
@@ -81,11 +82,12 @@ export const HeroText = memo<HeroTextProps>(({ title, subtitle, className = '' }
                         type: 'spring',
                         stiffness: 150,
                         damping: 12,
-                        delay: 0.5 + (wordIndex * 0.1) + (charIndex * 0.03),
+                        delay: 0.5 + wordIndex * 0.1 + charIndex * 0.03,
                       }}
                       style={{
                         // Gradient text with animation
-                        background: 'linear-gradient(135deg, #ffffff 0%, #60a5fa 25%, #ffffff 50%, #CA8A04 75%, #ffffff 100%)',
+                        background:
+                          'linear-gradient(135deg, #ffffff 0%, #60a5fa 25%, #ffffff 50%, #CA8A04 75%, #ffffff 100%)',
                         backgroundSize: '200% 200%',
                         WebkitBackgroundClip: 'text',
                         backgroundClip: 'text',
@@ -105,7 +107,8 @@ export const HeroText = memo<HeroTextProps>(({ title, subtitle, className = '' }
               <motion.span
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
                   backgroundSize: '200% 100%',
                 }}
                 animate={{
@@ -132,7 +135,8 @@ export const HeroText = memo<HeroTextProps>(({ title, subtitle, className = '' }
           <motion.div
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(90deg, transparent 0%, #3b82f6 20%, #D6001C 50%, #ec4899 80%, transparent 100%)',
+              background:
+                'linear-gradient(90deg, transparent 0%, #3b82f6 20%, #D6001C 50%, #ec4899 80%, transparent 100%)',
             }}
             animate={{
               opacity: [0.5, 1, 0.5],

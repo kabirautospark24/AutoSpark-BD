@@ -87,20 +87,14 @@ interface MultiProgressBarProps {
   height?: number;
 }
 
-export const MultiProgressBar = ({
-  sections,
-  theme,
-  height = 6,
-}: MultiProgressBarProps) => {
+export const MultiProgressBar = ({ sections, theme, height = 6 }: MultiProgressBarProps) => {
   const total = sections.reduce((sum, s) => sum + s.value, 0);
   const bgColor = theme === 'dark' ? 'bg-gray-800' : 'bg-gray-200';
   const textColor = theme === 'dark' ? 'text-gray-300' : 'text-gray-700';
 
   return (
     <div className="w-full">
-      <div
-        className={`w-full h-${height} ${bgColor} rounded-full overflow-hidden flex`}
-      >
+      <div className={`w-full h-${height} ${bgColor} rounded-full overflow-hidden flex`}>
         {sections.map((section, idx) => (
           <motion.div
             key={idx}
@@ -125,9 +119,7 @@ export const MultiProgressBar = ({
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: idx * 0.1 }}
           >
-            <div
-              className={`w-3 h-3 rounded-full ${colorClasses[section.color]}`}
-            />
+            <div className={`w-3 h-3 rounded-full ${colorClasses[section.color]}`} />
             <span className={`text-sm ${textColor}`}>
               {section.label}: {section.value}%
             </span>
@@ -262,9 +254,7 @@ export const Stepper = ({ steps, theme }: StepperProps) => {
           {idx < steps.length - 1 && (
             <motion.div
               className={`h-1 flex-1 mx-2 ${
-                steps[idx].status === 'completed'
-                  ? 'bg-green-500'
-                  : 'bg-gray-300'
+                steps[idx].status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
               }`}
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -280,9 +270,7 @@ export const Stepper = ({ steps, theme }: StepperProps) => {
             transition={{ delay: idx * 0.1 }}
           >
             <p className={`text-sm font-medium ${textColor}`}>{step.label}</p>
-            {step.status === 'active' && (
-              <p className={`text-xs ${secondaryText}`}>In progress</p>
-            )}
+            {step.status === 'active' && <p className={`text-xs ${secondaryText}`}>In progress</p>}
           </motion.div>
         </div>
       ))}

@@ -29,20 +29,16 @@ export const FloatingParticlesBackground = ({
 
   // Generate particles
   useEffect(() => {
-    const generatedParticles: Particle[] = Array.from(
-      { length: particleCount },
-      (_, i) => ({
-        id: i,
-        type: ['car', 'star', 'circle', 'geometric'][
-          i % 4
-        ] as 'car' | 'star' | 'circle' | 'geometric',
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        size: Math.random() * 40 + 20,
-        duration: Math.random() * 15 + 15,
-        delay: Math.random() * 2,
-      })
-    );
+    const generatedParticles: Particle[] = Array.from({ length: particleCount }, (_, i) => ({
+      id: i,
+      type: ['car', 'star', 'circle', 'geometric'][i % 4] as
+        'car' | 'star' | 'circle' | 'geometric',
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 40 + 20,
+      duration: Math.random() * 15 + 15,
+      delay: Math.random() * 2,
+    }));
     setParticles(generatedParticles);
   }, [particleCount]);
 
@@ -282,58 +278,58 @@ export const FloatingParticlesBackground = ({
         {particles.map((particle) => renderParticle(particle))}
       </motion.div>
 
-        {/* Morphing circles background elements.
+      {/* Morphing circles background elements.
             These animate SVG geometry (r/cx/cy) with CSS keyframes: the motion
             engine writes "undefined" into those attributes on the first frame,
             which produced <circle> attribute errors in the console. */}
-        <svg
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          viewBox="0 0 1000 1000"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <circle
-            className="as-blob-1"
-            cx="200"
-            cy="200"
-            r="150"
-            fill={theme === 'dark' ? '#3b82f6' : '#dbeafe'}
-            opacity="0.03"
-          />
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <circle
+          className="as-blob-1"
+          cx="200"
+          cy="200"
+          r="150"
+          fill={theme === 'dark' ? '#3b82f6' : '#dbeafe'}
+          opacity="0.03"
+        />
 
-          <circle
-            className="as-blob-2"
-            cx="800"
-            cy="300"
-            r="180"
-            fill={theme === 'dark' ? '#D97706' : '#FDE68A'}
-            opacity="0.03"
-          />
+        <circle
+          className="as-blob-2"
+          cx="800"
+          cy="300"
+          r="180"
+          fill={theme === 'dark' ? '#D97706' : '#FDE68A'}
+          opacity="0.03"
+        />
 
-          <circle
-            className="as-blob-3"
-            cx="500"
-            cy="800"
-            r="200"
-            fill={theme === 'dark' ? '#06b6d4' : '#cffafe'}
-            opacity="0.02"
-          />
+        <circle
+          className="as-blob-3"
+          cx="500"
+          cy="800"
+          r="200"
+          fill={theme === 'dark' ? '#06b6d4' : '#cffafe'}
+          opacity="0.02"
+        />
 
-          {/* Pulsing gradient circles */}
-          {[1, 2, 3, 4].map((circle) => (
-            <circle
-              key={`pulse-${circle}`}
-              className="as-pulse"
-              style={{ animationDelay: `${circle * 0.5}s` }}
-              cx={250 * circle}
-              cy={250 * circle}
-              r="50"
-              fill="none"
-              stroke={theme === 'dark' ? '#3b82f6' : '#60a5fa'}
-              strokeWidth="1"
-              opacity="0.1"
-            />
-          ))}
-        </svg>
+        {/* Pulsing gradient circles */}
+        {[1, 2, 3, 4].map((circle) => (
+          <circle
+            key={`pulse-${circle}`}
+            className="as-pulse"
+            style={{ animationDelay: `${circle * 0.5}s` }}
+            cx={250 * circle}
+            cy={250 * circle}
+            r="50"
+            fill="none"
+            stroke={theme === 'dark' ? '#3b82f6' : '#60a5fa'}
+            strokeWidth="1"
+            opacity="0.1"
+          />
+        ))}
+      </svg>
     </div>
   );
 };

@@ -25,7 +25,11 @@ export function WelcomeCard({ compact = false, onAsk, reduceMotion = false }: We
     : 'border-slate-200 bg-slate-50 hover:bg-white hover:border-primary/60 hover:shadow-md';
 
   const domains = (
-    <div className={`grid ${compact ? 'grid-cols-1 gap-1.5' : 'grid-cols-1 sm:grid-cols-2 gap-2'} mt-4`} role="group" aria-label="Knowledge domains">
+    <div
+      className={`grid ${compact ? 'grid-cols-1 gap-1.5' : 'grid-cols-1 sm:grid-cols-2 gap-2'} mt-4`}
+      role="group"
+      aria-label="Knowledge domains"
+    >
       <button
         onClick={() => onAsk(SALES_MSG)}
         className={`group text-left rounded-2xl border px-3.5 py-3 transition ${chip}`}
@@ -40,7 +44,9 @@ export function WelcomeCard({ compact = false, onAsk, reduceMotion = false }: We
               <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition -translate-x-1 group-hover:translate-x-0 text-cyan-500" />
             </span>
             {!compact && (
-              <span className={`block text-[11px] leading-snug ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <span
+                className={`block text-[11px] leading-snug ${dark ? 'text-slate-400' : 'text-slate-500'}`}
+              >
                 Vehicles &amp; prices · Japan pre-order · Financing
               </span>
             )}
@@ -61,7 +67,9 @@ export function WelcomeCard({ compact = false, onAsk, reduceMotion = false }: We
               <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition -translate-x-1 group-hover:translate-x-0 text-cyan-500" />
             </span>
             {!compact && (
-              <span className={`block text-[11px] leading-snug ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <span
+                className={`block text-[11px] leading-snug ${dark ? 'text-slate-400' : 'text-slate-500'}`}
+              >
                 Maintenance · A/C · Repair · Detailing &amp; prices
               </span>
             )}
@@ -92,19 +100,26 @@ export function WelcomeCard({ compact = false, onAsk, reduceMotion = false }: We
       </div>
 
       <div className={compact ? 'mt-2.5' : ''}>
-        <p className={`${compact ? 'text-base' : 'text-2xl sm:text-3xl'} font-extrabold tracking-tight leading-tight`}>
+        <p
+          className={`${compact ? 'text-base' : 'text-2xl sm:text-3xl'} font-extrabold tracking-tight leading-tight`}
+        >
           Hi, I&rsquo;m{' '}
           <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-amber-700 bg-clip-text text-transparent">
             SparkPilot
           </span>
         </p>
-        <p className={`${compact ? 'text-[13px] mt-0.5' : 'text-sm sm:text-base mt-1.5'} font-semibold ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+        <p
+          className={`${compact ? 'text-[13px] mt-0.5' : 'text-sm sm:text-base mt-1.5'} font-semibold ${dark ? 'text-slate-300' : 'text-slate-600'}`}
+        >
           Your personal AutoSpark sales &amp; service expert.
         </p>
-        <p className={`${compact ? 'text-[12.5px] mt-1' : 'text-sm mt-2'} leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <p
+          className={`${compact ? 'text-[12.5px] mt-1' : 'text-sm mt-2'} leading-relaxed ${dark ? 'text-slate-400' : 'text-slate-500'}`}
+        >
           I know everything about AutoSpark{' '}
           <span className="font-semibold text-cyan-500">car sales</span> and{' '}
-          <span className="font-semibold text-amber-700">car services</span>. What would you like to know?
+          <span className="font-semibold text-amber-700">car services</span>. What would you like to
+          know?
         </p>
       </div>
 

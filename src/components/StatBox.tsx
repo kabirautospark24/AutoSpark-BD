@@ -25,9 +25,7 @@ export const StatBox = ({
   const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
   const secondaryText = theme === 'dark' ? 'text-gray-400' : 'text-gray-600';
   const containerBg =
-    theme === 'dark'
-      ? 'bg-gray-900/50 border-gray-800'
-      : 'bg-white/50 border-gray-200';
+    theme === 'dark' ? 'bg-gray-900/50 border-gray-800' : 'bg-white/50 border-gray-200';
 
   return (
     <motion.div
@@ -72,11 +70,7 @@ interface StatsGridProps {
   columns?: number;
 }
 
-export const StatsGrid = ({
-  stats,
-  theme,
-  columns = 4,
-}: StatsGridProps) => {
+export const StatsGrid = ({ stats, theme, columns = 4 }: StatsGridProps) => {
   const gridCols =
     columns === 4
       ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'

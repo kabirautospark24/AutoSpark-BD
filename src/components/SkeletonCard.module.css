@@ -4,7 +4,7 @@
   border-radius: 12px;
   overflow: hidden;
   background: linear-gradient(180deg, #ffffff, #f7f7f7);
-  box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
 }
 
 .image {
@@ -45,6 +45,10 @@
 }
 
 @keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }

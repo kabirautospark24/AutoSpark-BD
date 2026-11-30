@@ -40,13 +40,12 @@ export const VehicleShowcase = ({
     }
   };
 
-  const bgColor = theme === 'dark'
-    ? 'bg-gradient-to-br from-gray-800 to-gray-900'
-    : 'bg-gradient-to-br from-white to-gray-50';
+  const bgColor =
+    theme === 'dark'
+      ? 'bg-gradient-to-br from-gray-800 to-gray-900'
+      : 'bg-gradient-to-br from-white to-gray-50';
 
-  const borderColor = theme === 'dark'
-    ? 'border-gray-700'
-    : 'border-gray-200';
+  const borderColor = theme === 'dark' ? 'border-gray-700' : 'border-gray-200';
 
   return (
     <motion.div
@@ -86,7 +85,9 @@ export const VehicleShowcase = ({
               className="bg-[#D6001C] hover:bg-[#F03A4A] text-white rounded-full p-6 transition-colors"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
-              aria-label={language === 'en' ? `Play ${vehicleName} video` : `${vehicleName} ভিডিও চালান`}
+              aria-label={
+                language === 'en' ? `Play ${vehicleName} video` : `${vehicleName} ভিডিও চালান`
+              }
             >
               <Play className="w-8 h-8 fill-current" />
             </motion.button>
@@ -117,9 +118,7 @@ export const VehicleShowcase = ({
       {/* Info Section */}
       <div className="p-6">
         <motion.h3
-          className={`text-2xl font-bold mb-2 ${
-            theme === 'dark' ? 'text-white' : 'text-gray-900'
-          }`}
+          className={`text-2xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
@@ -152,29 +151,27 @@ export const VehicleShowcase = ({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
           >
-            {Object.entries(specs).slice(0, 4).map(([key, value]) => (
-              <motion.div
-                key={key}
-                className="text-sm"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <span
-                  className={
-                    theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }
+            {Object.entries(specs)
+              .slice(0, 4)
+              .map(([key, value]) => (
+                <motion.div
+                  key={key}
+                  className="text-sm"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
                 >
-                  {key}:
-                </span>
-                <span
-                  className={`ml-2 font-semibold ${
-                    theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}
-                >
-                  {value}
-                </span>
-              </motion.div>
-            ))}
+                  <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                    {key}:
+                  </span>
+                  <span
+                    className={`ml-2 font-semibold ${
+                      theme === 'dark' ? 'text-white' : 'text-gray-900'
+                    }`}
+                  >
+                    {value}
+                  </span>
+                </motion.div>
+              ))}
           </motion.div>
         )}
 
@@ -199,11 +196,7 @@ export const VehicleShowcase = ({
               }`}
               whileTap={{ scale: 0.95 }}
             >
-              {isMusicPlaying ? (
-                <VolumeX className="w-4 h-4" />
-              ) : (
-                <Volume2 className="w-4 h-4" />
-              )}
+              {isMusicPlaying ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               {isMusicPlaying
                 ? language === 'en'
                   ? 'Stop Audio'

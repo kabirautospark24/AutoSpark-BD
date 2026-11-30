@@ -5,9 +5,24 @@ import { useTheme } from '../contexts/ThemeContext';
 import { NOT_FOUND_SEO } from '../lib/seo';
 
 const suggestions = [
-  { to: '/inventory', label: 'Browse inventory', icon: Car, description: 'Quality Japanese import cars ready to drive' },
-  { to: '/services', label: 'Book a service', icon: Wrench, description: 'Servicing, repairs and genuine parts' },
-  { to: '/contact', label: 'Contact the showroom', icon: Phone, description: 'Station Road, Rajshahi' },
+  {
+    to: '/inventory',
+    label: 'Browse inventory',
+    icon: Car,
+    description: 'Quality Japanese import cars ready to drive',
+  },
+  {
+    to: '/services',
+    label: 'Book a service',
+    icon: Wrench,
+    description: 'Servicing, repairs and genuine parts',
+  },
+  {
+    to: '/contact',
+    label: 'Contact the showroom',
+    icon: Phone,
+    description: 'Station Road, Rajshahi',
+  },
 ];
 
 export const NotFoundPage = () => {
@@ -16,9 +31,15 @@ export const NotFoundPage = () => {
   return (
     <>
       <PageHead seo={NOT_FOUND_SEO} noindex />
-      <div className={`min-h-[70vh] flex flex-col items-center justify-center px-6 py-16 text-center ${theme === 'dark' ? '' : 'bg-gray-50'}`}>
-        <p className="text-[clamp(4rem,15vw,8rem)] font-black leading-none tracking-tighter text-[var(--brand-red,#D6001C)] tabular-nums">404</p>
-        <h1 className="mt-3 text-2xl sm:text-3xl font-semibold text-balance">This page drove off</h1>
+      <div
+        className={`min-h-[70vh] flex flex-col items-center justify-center px-6 py-16 text-center ${theme === 'dark' ? '' : 'bg-gray-50'}`}
+      >
+        <p className="text-[clamp(4rem,15vw,8rem)] font-black leading-none tracking-tighter text-[var(--brand-red,#D6001C)] tabular-nums">
+          404
+        </p>
+        <h1 className="mt-3 text-2xl sm:text-3xl font-semibold text-balance">
+          This page drove off
+        </h1>
         <p className="mt-2 max-w-md text-sm sm:text-base text-gray-500 dark:text-gray-400">
           The address may be wrong, or the page has moved. Let us get you back on the road.
         </p>
@@ -31,7 +52,9 @@ export const NotFoundPage = () => {
                 className="flex h-full flex-col items-start gap-2 rounded-xl border border-gray-200 bg-white p-4 text-left transition hover:border-[#D6001C] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D6001C] dark:border-gray-800 dark:bg-gray-900 dark:hover:border-[#F03A4A]"
               >
                 <s.icon className="h-5 w-5 text-[#D6001C]" aria-hidden="true" />
-                <span className="text-sm font-semibold text-gray-900 dark:text-white">{s.label}</span>
+                <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {s.label}
+                </span>
                 <span className="text-xs text-gray-500 dark:text-gray-400">{s.description}</span>
               </Link>
             </li>

@@ -10,7 +10,10 @@ export const SPARKPILOT_CONFIG = {
   currency: 'BDT' as const,
 } as const;
 
-export function buildWhatsAppUrl(message: string, number = SPARKPILOT_CONFIG.whatsappNumber): string {
+export function buildWhatsAppUrl(
+  message: string,
+  number = SPARKPILOT_CONFIG.whatsappNumber
+): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
@@ -18,9 +21,9 @@ export function buildWhatsAppUrl(message: string, number = SPARKPILOT_CONFIG.wha
 export function normalizeWhatsApp(raw: string): string | null {
   const digits = raw.replace(/[^\d]/g, '');
   const d = digits.replace(/^00/, '');
-  if (/^8801[3-9]\d{8}$/.test(d)) return d;          // Bangladesh mobile
+  if (/^8801[3-9]\d{8}$/.test(d)) return d; // Bangladesh mobile
   if (/^01[3-9]\d{8}$/.test(d)) return `880${d.slice(1)}`; // local BD format
-  if (/^\d{7,15}$/.test(d)) return d;                 // other countries
+  if (/^\d{7,15}$/.test(d)) return d; // other countries
   return null;
 }
 

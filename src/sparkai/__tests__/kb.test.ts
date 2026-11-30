@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
-  detectKbTopic, buildKbPayload,
-  CAR_MODELS, entryPriceLakh, hasListedPrice, buildSalesKbText,
-  CAR_SERVICES_KB, buildServicesKbText,
+  detectKbTopic,
+  buildKbPayload,
+  CAR_MODELS,
+  entryPriceLakh,
+  hasListedPrice,
+  buildSalesKbText,
+  CAR_SERVICES_KB,
+  buildServicesKbText,
 } from '../kb';
 import { SALES_SYSTEM_PROMPT } from '../../../api/sparkai/chat';
 
@@ -12,7 +17,9 @@ const SERVICES_CAP = 16000;
 
 describe('Dual KB , topic routing', () => {
   it('routes service questions to the services KB', () => {
-    expect(detectKbTopic('My brake is making noise , how much for a brake service?')).toBe('services');
+    expect(detectKbTopic('My brake is making noise , how much for a brake service?')).toBe(
+      'services'
+    );
     expect(detectKbTopic('A/C gas recharge কত টাকা?')).toBe('services');
     expect(detectKbTopic('সার্ভিস কবে দিতে হবে?')).toBe('services');
   });
@@ -54,14 +61,14 @@ describe('Car Sales KB , official price sheet', () => {
   });
 
   it('carries verified prices for spot-checked models', () => {
-    expect(text).toContain('৳26/26.5 lakh');   // Axio ready stock hybrid
-    expect(text).toContain('৳25/27');          // Aqua ready stock by grade
-    expect(text).toContain('৳53/57');          // Premio ready stock by variant
-    expect(text).toContain('৳38.5/39');        // Noah ready stock X non-hybrid
-    expect(text).toContain('৳34.5/35');        // Civic ready stock DX hybrid
-    expect(text).toContain('৳38 lakh');        // Vezel pre-order hybrid
-    expect(text).toContain('৳138 lakh');       // Prado TX (source 1.38 Crore)
-    expect(text).toContain('৳145 lakh');       // Prado TXL (source 1.45 Crore)
+    expect(text).toContain('৳26/26.5 lakh'); // Axio ready stock hybrid
+    expect(text).toContain('৳25/27'); // Aqua ready stock by grade
+    expect(text).toContain('৳53/57'); // Premio ready stock by variant
+    expect(text).toContain('৳38.5/39'); // Noah ready stock X non-hybrid
+    expect(text).toContain('৳34.5/35'); // Civic ready stock DX hybrid
+    expect(text).toContain('৳38 lakh'); // Vezel pre-order hybrid
+    expect(text).toContain('৳138 lakh'); // Prado TX (source 1.38 Crore)
+    expect(text).toContain('৳145 lakh'); // Prado TXL (source 1.45 Crore)
   });
 
   it('never guesses a price the sheet leaves blank (hands off to WhatsApp)', () => {
@@ -110,13 +117,25 @@ describe('Car Services KB , official price list', () => {
 
   it('contains every service price from the official list', () => {
     const official: [string, number][] = [
-      ['Brake Oil Change', 1500], ['Engine Overhauling', 8500], ['Gear Box Open/Fitting', 5500],
-      ['Engine Mounting', 2000], ['1 Part Color (White & Silver)', 5000], ['1 Part Color (Any Other Color)', 7000],
-      ['Full Body Color (White/Silver)', 60000], ['Full Body Color (Any Other Color)', 80000],
-      ['Super Master Service', 5500], ['Brake Service', 600], ['Car Wash', 500], ['A/C Service', 2000],
-      ['Full Car Polish (Normal)', 4000], ['Full Car Polish (High Quality)', 6000],
-      ['Suspension (Front)', 4500], ['Suspension (Front & Rear)', 6000],
-      ['Brake Booster Replace', 8000], ['Master Service', 4000], ['Battery Service', 4500],
+      ['Brake Oil Change', 1500],
+      ['Engine Overhauling', 8500],
+      ['Gear Box Open/Fitting', 5500],
+      ['Engine Mounting', 2000],
+      ['1 Part Color (White & Silver)', 5000],
+      ['1 Part Color (Any Other Color)', 7000],
+      ['Full Body Color (White/Silver)', 60000],
+      ['Full Body Color (Any Other Color)', 80000],
+      ['Super Master Service', 5500],
+      ['Brake Service', 600],
+      ['Car Wash', 500],
+      ['A/C Service', 2000],
+      ['Full Car Polish (Normal)', 4000],
+      ['Full Car Polish (High Quality)', 6000],
+      ['Suspension (Front)', 4500],
+      ['Suspension (Front & Rear)', 6000],
+      ['Brake Booster Replace', 8000],
+      ['Master Service', 4000],
+      ['Battery Service', 4500],
     ];
     for (const [name, price] of official) {
       const entry = CAR_SERVICES_KB.catalog.find((s) => s.name === name);

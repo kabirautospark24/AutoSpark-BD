@@ -3,7 +3,13 @@ import { normalizeWhatsApp } from '../config';
 
 export const LeadSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(80),
-  whatsapp: z.string().trim().refine((v) => normalizeWhatsApp(v) !== null, 'Enter a valid WhatsApp number (e.g. 01XXXXXXXXX)'),
+  whatsapp: z
+    .string()
+    .trim()
+    .refine(
+      (v) => normalizeWhatsApp(v) !== null,
+      'Enter a valid WhatsApp number (e.g. 01XXXXXXXXX)'
+    ),
   language: z.string().min(1),
   interest: z.string().trim().min(2, 'Tell us the vehicle or service').max(120),
   budgetRange: z.string().trim().min(1, 'Select a budget range'),
@@ -14,7 +20,9 @@ export const LeadSchema = z.object({
 
 export type LeadFormValues = z.infer<typeof LeadSchema>;
 
-export async function submitLead(values: LeadFormValues): Promise<{ ok: boolean; reference: string }> {
+export async function submitLead(
+  values: LeadFormValues
+): Promise<{ ok: boolean; reference: string }> {
   const r = await fetch('/api/lead/submit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

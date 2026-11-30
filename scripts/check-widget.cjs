@@ -1,9 +1,9 @@
 const { chromium } = require('playwright');
 
-(async ()=>{
+(async () => {
   const ports = [5173, 5174, 3000];
   let browser;
-  try{
+  try {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 
@@ -13,13 +13,23 @@ const { chromium } = require('playwright');
       const url = `http://localhost:${p}`;
       try {
         const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 3000 });
-        if (resp && resp.status() < 400) { connected = true; urlUsed = url; break }
-      } catch(e) {
+        if (resp && resp.status() < 400) {
+          connected = true;
+          urlUsed = url;
+          break;
+        }
+      } catch (e) {
         // continue
       }
     }
     if (!connected) {
-      console.error(JSON.stringify({ ok: false, error: 'could not connect to dev server on tried ports', tried: ports }));
+      console.error(
+        JSON.stringify({
+          ok: false,
+          error: 'could not connect to dev server on tried ports',
+          tried: ports,
+        })
+      );
       process.exit(2);
     }
 
@@ -31,7 +41,7 @@ const { chromium } = require('playwright');
 
     const result = await page.evaluate((STARTING_TEXT) => {
       function findCandidate() {
-          const els = Array.from(document.querySelectorAll('body *'));
+        const els = Array.from(document.querySelectorAll('body *'));
         for (const el of els) {
           // skip script/style/link elements which may contain comments or config
           const tag = el.tagName && el.tagName.toUpperCase();
@@ -39,15 +49,20 @@ const { chromium } = require('playwright');
           try {
             // match known chat widget classes even if there's no text
             const cls = (el.className || '') + '';
-            if (cls.includes('chat-float') || cls.includes('chat-bubble') || cls.includes('chat-widget')) return el;
+            if (
+              cls.includes('chat-float') ||
+              cls.includes('chat-bubble') ||
+              cls.includes('chat-widget')
+            )
+              return el;
             const txt = (el.innerText || '').trim();
             if (!txt) continue;
             if (txt.includes(STARTING_TEXT)) return el;
             const role = el.getAttribute && el.getAttribute('role');
             if (role === 'dialog') return el;
-            const attrs = ['data-chatbot-id','data-agent-id','data-name'];
+            const attrs = ['data-chatbot-id', 'data-agent-id', 'data-name'];
             for (const a of attrs) if (el.hasAttribute && el.hasAttribute(a)) return el;
-          } catch(e){}
+          } catch (e) {}
         }
         return null;
       }
@@ -59,9 +74,22 @@ const { chromium } = require('playwright');
       return {
         ok: true,
         tag: candidate.tagName,
-        textSnippet: (candidate.innerText||'').slice(0,120),
-        computed: { left: cs.left, right: cs.right, position: cs.position, bottom: cs.bottom, top: cs.top },
-        rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height }
+        textSnippet: (candidate.innerText || '').slice(0, 120),
+        computed: {
+          left: cs.left,
+          right: cs.right,
+          position: cs.position,
+          bottom: cs.bottom,
+          top: cs.top,
+        },
+        rect: {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height,
+        },
       };
     }, STARTING_TEXT);
 
@@ -69,7 +97,10 @@ const { chromium } = require('playwright');
     await browser.close();
     process.exit(0);
   } catch (err) {
-    if (browser) try{ await browser.close() }catch(e){}
+    if (browser)
+      try {
+        await browser.close();
+      } catch (e) {}
     console.error(JSON.stringify({ ok: false, error: String(err) }));
     process.exit(3);
   }

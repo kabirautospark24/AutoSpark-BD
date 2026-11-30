@@ -80,7 +80,8 @@ export interface ChatRequestPayload {
 export function slimPrefs(prefs: unknown): Record<string, string | number | boolean> {
   const p = (prefs ?? {}) as Record<string, unknown>;
   const out: Record<string, string | number | boolean> = {};
-  if (typeof p.budgetLakh === 'number' && Number.isFinite(p.budgetLakh)) out.budgetLakh = p.budgetLakh;
+  if (typeof p.budgetLakh === 'number' && Number.isFinite(p.budgetLakh))
+    out.budgetLakh = p.budgetLakh;
   if (typeof p.hybrid === 'boolean') out.hybrid = p.hybrid;
   for (const k of ['bodyType', 'manufacturer', 'model', 'language', 'timeline'] as const) {
     const v = p[k];
@@ -96,8 +97,10 @@ export function slimPrefs(prefs: unknown): Record<string, string | number | bool
  */
 export function validateChatRequest(
   origin: string | undefined,
-  body: unknown,
-): { ok: true; origin: string; payload: ChatRequestPayload } | { ok: false; origin: string; status: number; error: string } {
+  body: unknown
+):
+  | { ok: true; origin: string; payload: ChatRequestPayload }
+  | { ok: false; origin: string; status: number; error: string } {
   const cors = corsOrigin(origin);
   const b = (body ?? {}) as { messages?: unknown; prefs?: unknown; kbTopic?: unknown };
   if (!Array.isArray(b.messages) || b.messages.length === 0) {
@@ -112,8 +115,13 @@ export function validateChatRequest(
     .map((m) => {
       const role = (m as { role?: string })?.role;
       if (role !== 'user' && role !== 'assistant') return null;
-      const content = String((m as { content?: unknown })?.content ?? '').slice(0, MAX_CONTENT_CHARS);
-      return content.trim() === '' ? null : ({ role, content } as { role: 'user' | 'assistant'; content: string });
+      const content = String((m as { content?: unknown })?.content ?? '').slice(
+        0,
+        MAX_CONTENT_CHARS
+      );
+      return content.trim() === ''
+        ? null
+        : ({ role, content } as { role: 'user' | 'assistant'; content: string });
     })
     .filter((m): m is { role: 'user' | 'assistant'; content: string } => m !== null);
   if (!slim.length) return { ok: false, origin: cors, status: 400, error: 'messages[] required' };
@@ -128,7 +136,11 @@ export function validateChatRequest(
     kbBlocks.push({ role: 'system', content: buildServicesKbText().slice(0, SERVICES_KB_CAP) });
   }
 
-  return { ok: true, origin: cors, payload: { messages: slim, prefs: slimPrefs(b.prefs), kbBlocks } };
+  return {
+    ok: true,
+    origin: cors,
+    payload: { messages: slim, prefs: slimPrefs(b.prefs), kbBlocks },
+  };
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -182,7 +194,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           { role: 'system', content: SALES_SYSTEM_PROMPT },
           ...kbBlocks,
           ...(Object.keys(prefs).length
-            ? [{ role: 'system' as const, content: `Known customer prefs: ${JSON.stringify(prefs).slice(0, 800)}` }]
+            ? [
+                {
+                  role: 'system' as const,
+                  content: `Known customer prefs: ${JSON.stringify(prefs).slice(0, 800)}`,
+                },
+              ]
             : []),
           ...messages,
         ],

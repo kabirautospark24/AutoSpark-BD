@@ -72,16 +72,31 @@ export default async function handler(request: VercelRequest, response: VercelRe
           ? 'amount_mismatch'
           : reason === 'mismatch'
             ? 'transaction_mismatch'
-            : 'verification_failed',
+            : 'verification_failed'
       );
       return;
     }
 
     console.log('[payment/success] verified', { tran_id: tranId.slice(0, 40) });
-    await updateOrderStatus(tranId, 'paid', {
+    const persisted = await updateOrderStatus(tranId, 'paid', {
       val_id: valId,
       gateway_status: String(result.check.raw?.status ?? 'VALID'),
     });
+
+    if (!persisted) {
+      console.error(
+        '[payment/success] verified but order status was not persisted',
+        tranId.slice(0, 40)
+      );
+      if (json) {
+        setCors(response, origin);
+        return response
+          .status(503)
+          .json({ error: 'Payment verified but order could not be saved' });
+      }
+      failRedirect('server_error');
+      return;
+    }
 
     if (json) {
       setCors(response, origin);
@@ -94,7 +109,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       });
     }
 
-    const query = new URLSearchParams({ tran_id: tranId, verified: '1' });
+    const query = new URLSearchParams({ tran_id: tranId });
     redirectTo(response, `${siteUrl}/payment-success?${query.toString()}`);
   } catch (e) {
     console.error('[payment/success] server error', e);

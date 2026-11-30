@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon, Globe, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Globe, ChevronDown, Menu, X } from 'lucide-react';
 import { m, LazyMotion, domAnimation, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -22,10 +22,17 @@ const mobileMenuVariants = {
     scale: 1,
     transition: { duration: 0.3, ease: 'easeOut' as const },
   },
+  exit: {
+    opacity: 0,
+    y: -10,
+    scale: 0.95,
+    transition: { duration: 0.2, ease: 'easeOut' as const },
+  },
 };
 
 export const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [activeLink, setActiveLink] = useState('');
   const { language, setLanguage, t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
@@ -34,13 +41,16 @@ export const Header = () => {
   useEffect(() => {
     setActiveLink(location.pathname);
     setIsMobileMenuOpen(false);
+    setIsMoreOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [isMobileMenuOpen]);
 
   useEffect(() => {
@@ -54,14 +64,18 @@ export const Header = () => {
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1280px)');
-    const onChange = (e: MediaQueryListEvent) => { if (e.matches) setIsMobileMenuOpen(false); };
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsMobileMenuOpen(false);
+    };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
   useEffect(() => {
     try {
-      import('../utils/AudioManager').then(mod => mod.AudioManager.setEnabled(true)).catch(() => {});
+      import('../utils/AudioManager')
+        .then((mod) => mod.AudioManager.setEnabled(true))
+        .catch(() => {});
     } catch {
       // ignore
     }
@@ -70,6 +84,8 @@ export const Header = () => {
   const navLinks = [
     { to: '/', label: t('nav.home') },
     { to: '/inventory', label: t('nav.inventory') },
+    { to: '/brands', label: language === 'en' ? 'Brands' : 'ব্র্যান্ড' },
+    { to: '/japan-import', label: language === 'en' ? 'Japan import' : 'জাপান আমদানি' },
     { to: '/experience', label: language === 'en' ? 'Experience' : 'অভিজ্ঞতা' },
     { to: '/services', label: t('nav.services') },
     { to: '/about', label: t('nav.about') },
@@ -79,33 +95,48 @@ export const Header = () => {
   ];
 
   const dropdownLinks = [
-    { to: '/', label: t('nav.home') },
-    { to: '/inventory', label: t('nav.inventory') },
     { to: '/experience', label: language === 'en' ? 'Experience' : 'অভিজ্ঞতা' },
-    { to: '/services', label: t('nav.services') },
-    { to: '/about', label: t('nav.about') },
     { to: '/testimonials', label: t('nav.testimonials') },
     { to: '/accessories', label: t('nav.accessories') },
+    { to: '/sell', label: language === 'en' ? 'Sell your car' : 'গাড়ি বিক্রয় করুন' },
+    { to: '/sparkpilot', label: 'SparkPilot' },
     { to: '/contact', label: t('nav.contact') },
   ];
 
   const toggleLanguage = () => {
-    import('../utils/AudioManager').then(mod => mod.AudioManager.playClick());
+    import('../utils/AudioManager').then((mod) => mod.AudioManager.playClick());
     setLanguage(language === 'en' ? 'bn' : 'en');
   };
 
   const handleToggleTheme = () => {
-    import('../utils/AudioManager').then(mod => mod.AudioManager.playClick());
+    import('../utils/AudioManager').then((mod) => mod.AudioManager.playClick());
     toggleTheme();
   };
 
   const handleNavClick = (to: string) => {
-    import('../utils/AudioManager').then(mod => mod.AudioManager.playClick());
+    import('../utils/AudioManager').then((mod) => mod.AudioManager.playClick());
     setActiveLink(to);
     setIsMobileMenuOpen(false);
   };
 
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!moreMenuRef.current?.contains(event.target as Node)) setIsMoreOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMoreOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isMoreOpen]);
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -116,7 +147,10 @@ export const Header = () => {
 
   useEffect(() => {
     if (isMobileMenuOpen) {
-      const focusable = (mobileMenuRef.current?.querySelectorAll('a[href], button, [tabindex]') as NodeListOf<HTMLElement>) ?? [] as HTMLElement[];
+      const focusable =
+        (mobileMenuRef.current?.querySelectorAll(
+          'a[href], button, [tabindex]'
+        ) as NodeListOf<HTMLElement>) ?? ([] as HTMLElement[]);
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -143,18 +177,25 @@ export const Header = () => {
       };
       document.addEventListener('keydown', handleKeyDown);
     } else {
-      document.removeEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape') setIsMobileMenuOpen(false); });
+      document.removeEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setIsMobileMenuOpen(false);
+      });
     }
   }, [isMobileMenuOpen]);
 
   const navLinksDesktop = [
     { to: '/', label: t('nav.home') },
     { to: '/inventory', label: t('nav.inventory') },
-    { to: '/brands', label: 'Brands' },
-    { to: '/japan-import', label: 'Japan Import' },
+    { to: '/brands', label: language === 'en' ? 'Brands' : 'ব্র্যান্ড' },
+    { to: '/japan-import', label: language === 'en' ? 'Japan import' : 'জাপান আমদানি' },
     { to: '/services', label: t('nav.services') },
     { to: '/about', label: t('nav.about') },
-    { to: '/dropdown', label: 'More', isDropdown: true, dropdownLinks: dropdownLinks },
+    {
+      to: '/more',
+      label: language === 'en' ? 'More' : 'আরও',
+      isDropdown: true,
+      dropdownLinks: dropdownLinks,
+    },
   ];
 
   const glassBackground = isMobileMenuOpen
@@ -200,29 +241,33 @@ export const Header = () => {
                 {navLinksDesktop.map((link) => {
                   if (link.isDropdown) {
                     return (
-                      <div key={link.to} className="relative group">
+                      <div key={link.to} ref={moreMenuRef} className="relative">
                         <button
-                          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                          className="px-2 2xl:px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                          type="button"
+                          onClick={() => setIsMoreOpen((open) => !open)}
+                          className="inline-flex items-center px-2 2xl:px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           aria-haspopup="true"
-                          aria-expanded={isMobileMenuOpen}
+                          aria-expanded={isMoreOpen}
+                          aria-controls="desktop-more-menu"
                         >
                           {link.label}
-                          <ChevronDown className="h-3.5 w-3.5 ml-1 transition-transform group-data-[open]:rotate-180" />
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 ml-1 transition-transform ${isMoreOpen ? 'rotate-180' : ''}`}
+                          />
                         </button>
                         <div
-                          id="dropdown-nav"
-                          className="absolute right-0 mt-2 w-48 rounded-lg bg-background/80 backdrop-blur-xl border border-border shadow-lg p-4 min-w-48 z-50"
-                          style={{
-                            display: isMobileMenuOpen ? 'block' : 'none',
-                          }}
+                          id="desktop-more-menu"
+                          className={`absolute right-0 top-full mt-2 w-56 rounded-xl border border-border bg-card/95 p-2 shadow-xl backdrop-blur-xl ${isMoreOpen ? 'block' : 'hidden'}`}
                         >
                           {link.dropdownLinks.map((dl) => (
                             <Link
                               key={dl.to}
                               to={dl.to}
-                              onClick={() => { handleNavClick(dl.to); setIsMobileMenuOpen(false); }}
-                              className="block px-2 py-1.5 rounded-sm text-sm text-muted-foreground hover:text-primary transition-colors"
+                              onClick={() => {
+                                handleNavClick(dl.to);
+                                setIsMoreOpen(false);
+                              }}
+                              className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                             >
                               {dl.label}
                             </Link>
@@ -248,34 +293,58 @@ export const Header = () => {
 
               {/* Right Controls */}
               <div className="flex items-center space-x-2">
-                {/* Theme Toggle */}
-                <Link
-                  to="/"
+                <button
+                  type="button"
                   onClick={handleToggleTheme}
-                  className="rounded-lg bg-background/50 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-background/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border/80 bg-card/60 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  aria-label={
+                    language === 'en'
+                      ? theme === 'dark'
+                        ? 'Switch to light mode'
+                        : 'Switch to dark mode'
+                      : theme === 'dark'
+                        ? 'হালকা মোডে যান'
+                        : 'অন্ধকার মোডে যান'
+                  }
                 >
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4" />
-                  ) : (
-                    <Moon className="h-4 w-4" />
-                  )}
-                </Link>
+                  {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
 
-                {/* Language Toggle */}
-                <Link
-                  to="/"
+                <button
+                  type="button"
                   onClick={toggleLanguage}
-                  className="rounded-lg bg-background/50 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-background/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  aria-label="Toggle language"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border/80 bg-card/60 px-3 text-xs font-medium uppercase tracking-wide text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  aria-label={language === 'en' ? 'Toggle language' : 'ভাষা পরিবর্তন করুন'}
                 >
                   <Globe className="h-4 w-4" />
-                </Link>
+                  {language === 'en' ? 'EN' : 'BN'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen((open) => !open)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border/80 bg-card/60 text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background xl:hidden"
+                  aria-label={
+                    language === 'en'
+                      ? isMobileMenuOpen
+                        ? 'Close navigation menu'
+                        : 'Open navigation menu'
+                      : isMobileMenuOpen
+                        ? 'নেভিগেশন মেনু বন্ধ করুন'
+                        : 'নেভিগেশন মেনু খুলুন'
+                  }
+                  aria-expanded={isMobileMenuOpen}
+                  aria-controls="mobile-menu"
+                >
+                  {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
 
                 {/* CTA Button */}
                 <Link
                   to="/contact"
-                  onClick={() => { handleNavClick('/contact'); }}
+                  onClick={() => {
+                    handleNavClick('/contact');
+                  }}
                   className="rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   {t('nav.contact')}
@@ -295,11 +364,10 @@ export const Header = () => {
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain pb-safe-6"
-              role="menu"
+              className="mx-4 mt-3 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card/95 p-2 shadow-2xl backdrop-blur-xl"
               aria-label="Mobile navigation"
             >
-              <div className="space-y-1 rounded-xl border border-border bg-card p-4 shadow-lg">
+              <div className="space-y-1 p-2">
                 {/* Mobile Navigation Links */}
                 {navLinks.map((link) => (
                   <Link
@@ -319,7 +387,7 @@ export const Header = () => {
                 <Link
                   to="/contact"
                   onClick={() => {
-                    import('../utils/AudioManager').then(mod => mod.AudioManager.playClick());
+                    import('../utils/AudioManager').then((mod) => mod.AudioManager.playClick());
                     handleNavClick('/contact');
                   }}
                   className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"

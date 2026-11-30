@@ -4,32 +4,32 @@ import './FuturisticCarShowcase.css';
 interface AnimationValues {
   // Scroll progress
   scrollProgress: number;
-  
+
   // Car reveal
   carMaskPosition: number;
   carOpacity: number;
   carRotateY: number;
   carScale: number;
   carTranslateY: number;
-  
+
   // Scanning light
   scanLinePosition: number;
   scanLineOpacity: number;
-  
+
   // Headline
   headlineScale: number;
   headlineOpacity: number;
   headlineRotateZ: number;
-  
+
   // Specs labels
   specsOpacity: number;
   specsLabelScale: number;
-  
+
   // Background layers
   particleOpacity: number;
   gridOpacity: number;
   horizonGlowIntensity: number;
-  
+
   // CTA
   ctaOpacity: number;
   ctaBorderProgress: number;
@@ -47,7 +47,7 @@ const FuturisticCarShowcase: React.FC = () => {
   const gridCanvasRef = useRef<HTMLCanvasElement>(null);
 
   const [inView, setInView] = useState(false);
-  
+
   const animationValuesRef = useRef<AnimationValues>({
     scrollProgress: 0,
     carMaskPosition: -100,
@@ -78,10 +78,10 @@ const FuturisticCarShowcase: React.FC = () => {
     const rect = sectionRef.current.getBoundingClientRect();
     const sectionHeight = sectionRef.current.offsetHeight;
     const windowHeight = window.innerHeight;
-    
+
     let progress = (windowHeight - rect.top) / (windowHeight + sectionHeight);
     progress = Math.max(0, Math.min(1, progress));
-    
+
     return progress;
   }, []);
 
@@ -209,17 +209,17 @@ const FuturisticCarShowcase: React.FC = () => {
     canvas.height = window.innerHeight;
 
     ctx.fillStyle = 'rgba(139, 92, 246, 0.05)';
-    
+
     // Create stable particle positions based on scroll progress
     const particleCount = 50;
     const progress = animationValuesRef.current.scrollProgress;
-    
+
     for (let i = 0; i < particleCount; i++) {
       const seed = i * 12.9898;
       const x = (Math.sin(seed) * 0.5 + 0.5) * canvas.width;
       const y = (Math.cos(seed + progress * 10) * 0.5 + 0.5) * canvas.height;
       const size = 1 + Math.sin(seed * 3) * 0.5;
-      
+
       ctx.fillRect(x, y, size, size);
     }
   }, []);
@@ -316,13 +316,13 @@ const FuturisticCarShowcase: React.FC = () => {
     <section ref={sectionRef} className="dimensional-showcase">
       {/* Background layers */}
       <div className="bg-void" />
-      
+
       {/* Particles canvas */}
       <canvas ref={particlesCanvasRef} className="particles-canvas" />
-      
+
       {/* Grid floor canvas */}
       <canvas ref={gridCanvasRef} className="grid-canvas" />
-      
+
       {/* Horizon glow */}
       <div className="horizon-glow" />
 
@@ -344,7 +344,7 @@ const FuturisticCarShowcase: React.FC = () => {
             loading="lazy"
             decoding="async"
           />
-          
+
           {/* Scanning light overlay */}
           <div className="scan-light-overlay">
             <canvas ref={scanCanvasRef} className="scan-canvas" />
@@ -358,19 +358,19 @@ const FuturisticCarShowcase: React.FC = () => {
             <span className="spec-name">Peak Power</span>
             <div className="connecting-line" />
           </div>
-          
+
           <div className="spec-label top-right" data-x="85" data-y="15">
             <span className="spec-name">Range</span>
             <span className="spec-value">380 km</span>
             <div className="connecting-line" />
           </div>
-          
+
           <div className="spec-label bottom-right" data-x="80" data-y="85">
             <span className="spec-value">98%</span>
             <span className="spec-name">Efficiency</span>
             <div className="connecting-line" />
           </div>
-          
+
           <div className="spec-label bottom-left" data-x="20" data-y="80">
             <span className="spec-name">Level 5</span>
             <span className="spec-value">Autonomous</span>

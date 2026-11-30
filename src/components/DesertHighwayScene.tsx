@@ -32,7 +32,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
 
     // Scene
     const scene = new THREE.Scene();
-    
+
     // Fog for atmosphere
     const fogColor = isDark ? 0x1a1a2e : 0xf4e4c9;
     scene.fog = new THREE.FogExp2(fogColor, 0.008);
@@ -44,10 +44,10 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     camera.lookAt(0, 1, 0);
 
     // Renderer
-    const renderer = new THREE.WebGLRenderer({ 
-      antialias: true, 
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
       alpha: true,
-      powerPreference: 'high-performance'
+      powerPreference: 'high-performance',
     });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -56,7 +56,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = isDark ? 0.8 : 1.2;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    
+
     container.appendChild(renderer.domElement);
 
     // Store refs
@@ -69,7 +69,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       animationId: 0,
       clock: new THREE.Clock(),
       mouse: { x: 0, y: 0 },
-      targetCameraOffset: { x: 0, y: 0 }
+      targetCameraOffset: { x: 0, y: 0 },
     };
 
     // Setup scene elements
@@ -90,10 +90,10 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     const skyGeometry = new THREE.SphereGeometry(500, 32, 32);
     const skyMaterial = new THREE.ShaderMaterial({
       uniforms: {
-        topColor: { value: new THREE.Color(isDark ? 0x0a0a1a : 0x87CEEB) },
+        topColor: { value: new THREE.Color(isDark ? 0x0a0a1a : 0x87ceeb) },
         bottomColor: { value: new THREE.Color(isDark ? 0x1a1a2e : 0xf4e4c9) },
         offset: { value: 33 },
-        exponent: { value: 0.6 }
+        exponent: { value: 0.6 },
       },
       vertexShader: `
         varying vec3 vWorldPosition;
@@ -114,7 +114,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
           gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h, 0.0), exponent), 0.0)), 1.0);
         }
       `,
-      side: THREE.BackSide
+      side: THREE.BackSide,
     });
     const sky = new THREE.Mesh(skyGeometry, skyMaterial);
     scene.add(sky);
@@ -133,7 +133,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     const glowMaterial = new THREE.MeshBasicMaterial({
       color: isDark ? 0x6677aa : 0xffaa44,
       transparent: true,
-      opacity: 0.3
+      opacity: 0.3,
     });
     const glow = new THREE.Mesh(glowGeometry, glowMaterial);
     glow.position.copy(celestial.position);
@@ -144,7 +144,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   const createGround = (scene: THREE.Scene, isDark: boolean) => {
     // Large desert plane
     const groundGeometry = new THREE.PlaneGeometry(500, 500, 100, 100);
-    
+
     // Add subtle displacement
     const vertices = groundGeometry.attributes.position.array;
     for (let i = 0; i < vertices.length; i += 3) {
@@ -175,15 +175,11 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
         roughness: 0.9,
         metalness: 0,
         transparent: true,
-        opacity: 0.6
+        opacity: 0.6,
       });
       const dune = new THREE.Mesh(duneGeometry, duneMaterial);
       dune.rotation.x = -Math.PI / 2;
-      dune.position.set(
-        (Math.random() - 0.5) * 200,
-        0.02,
-        (Math.random() - 0.5) * 200
-      );
+      dune.position.set((Math.random() - 0.5) * 200, 0.02, (Math.random() - 0.5) * 200);
       dune.receiveShadow = true;
       scene.add(dune);
     }
@@ -211,7 +207,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
         color: 0xffcc00,
         roughness: 0.5,
         emissive: 0x332200,
-        emissiveIntensity: 0.3
+        emissiveIntensity: 0.3,
       });
       const line = new THREE.Mesh(lineGeometry, lineMaterial);
       line.rotation.x = -Math.PI / 2;
@@ -220,11 +216,11 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     }
 
     // Road edge lines
-    [-5.5, 5.5].forEach(x => {
+    [-5.5, 5.5].forEach((x) => {
       const edgeGeometry = new THREE.PlaneGeometry(0.2, 500);
       const edgeMaterial = new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        roughness: 0.5
+        roughness: 0.5,
       });
       const edge = new THREE.Mesh(edgeGeometry, edgeMaterial);
       edge.rotation.x = -Math.PI / 2;
@@ -234,17 +230,20 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   };
 
   // Create sporty supercar (Bugatti/Pagani/BMW inspired)
-  const createCar = (scene: THREE.Scene, sceneRefObj: React.MutableRefObject<{
-    scene: THREE.Scene;
-    camera: THREE.PerspectiveCamera;
-    renderer: THREE.WebGLRenderer;
-    car: THREE.Group | null;
-    wheels: THREE.Mesh[];
-    animationId: number;
-    clock: THREE.Clock;
-    mouse: { x: number; y: number };
-    targetCameraOffset: { x: number; y: number };
-  } | null>) => {
+  const createCar = (
+    scene: THREE.Scene,
+    sceneRefObj: React.MutableRefObject<{
+      scene: THREE.Scene;
+      camera: THREE.PerspectiveCamera;
+      renderer: THREE.WebGLRenderer;
+      car: THREE.Group | null;
+      wheels: THREE.Mesh[];
+      animationId: number;
+      clock: THREE.Clock;
+      mouse: { x: number; y: number };
+      targetCameraOffset: { x: number; y: number };
+    } | null>
+  ) => {
     const car = new THREE.Group();
     const wheels: THREE.Mesh[] = [];
 
@@ -254,21 +253,21 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       color: 0x0a1628,
       roughness: 0.08,
       metalness: 0.98,
-      envMapIntensity: 2.0
+      envMapIntensity: 2.0,
     });
 
     // Secondary accent color (Carbon fiber look)
     const carbonFiberMaterial = new THREE.MeshStandardMaterial({
       color: 0x1a1a1a,
       roughness: 0.3,
-      metalness: 0.7
+      metalness: 0.7,
     });
 
     // Chrome/Aluminum trim
     const chromeMaterial = new THREE.MeshStandardMaterial({
       color: 0xe8e8e8,
       roughness: 0.02,
-      metalness: 1.0
+      metalness: 1.0,
     });
 
     // Accent color (Blue LED/trim)
@@ -277,7 +276,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       emissive: 0x0066cc,
       emissiveIntensity: 0.8,
       roughness: 0.1,
-      metalness: 0.5
+      metalness: 0.5,
     });
 
     // ========== MAIN BODY - Ultra Low Profile ==========
@@ -295,7 +294,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       bevelEnabled: true,
       bevelThickness: 0.05,
       bevelSize: 0.03,
-      bevelSegments: 4
+      bevelSegments: 4,
     });
     noseGeometry.translate(0, 0, 1.8);
     const nose = new THREE.Mesh(noseGeometry, carPaintMaterial);
@@ -318,7 +317,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       bevelEnabled: true,
       bevelThickness: 0.04,
       bevelSize: 0.04,
-      bevelSegments: 3
+      bevelSegments: 3,
     });
     bodyGeometry.translate(0, 0, -1.5);
     const body = new THREE.Mesh(bodyGeometry, carPaintMaterial);
@@ -341,7 +340,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       bevelEnabled: true,
       bevelThickness: 0.03,
       bevelSize: 0.02,
-      bevelSegments: 3
+      bevelSegments: 3,
     });
     cockpitGeometry.translate(0, 0, -0.8);
     const cockpit = new THREE.Mesh(cockpitGeometry, carbonFiberMaterial);
@@ -355,7 +354,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       roughness: 0.02,
       metalness: 0.4,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.9,
     });
 
     // Front windshield (very raked)
@@ -366,7 +365,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     car.add(windshield);
 
     // Side windows (teardrop shape)
-    [-0.58, 0.58].forEach(x => {
+    [-0.58, 0.58].forEach((x) => {
       const sideWindowGeometry = new THREE.PlaneGeometry(1.3, 0.4);
       const sideWindow = new THREE.Mesh(sideWindowGeometry, windowMaterial);
       sideWindow.position.set(x, 0.85, -0.1);
@@ -388,7 +387,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     car.add(splitter);
 
     // Splitter side fins
-    [-0.85, 0.85].forEach(x => {
+    [-0.85, 0.85].forEach((x) => {
       const finGeometry = new THREE.BoxGeometry(0.15, 0.12, 0.5);
       const fin = new THREE.Mesh(finGeometry, carbonFiberMaterial);
       fin.position.set(x, 0.18, 2.75);
@@ -400,10 +399,10 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       color: 0xffffff,
       emissive: 0xffffee,
       emissiveIntensity: 4,
-      roughness: 0.0
+      roughness: 0.0,
     });
 
-    [-0.55, 0.55].forEach(x => {
+    [-0.55, 0.55].forEach((x) => {
       // Main LED strip (very thin, aggressive)
       const ledStripGeometry = new THREE.BoxGeometry(0.35, 0.025, 0.04);
       const ledStrip = new THREE.Mesh(ledStripGeometry, headlightMaterial);
@@ -411,10 +410,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       car.add(ledStrip);
 
       // Accent LED below
-      const accentLed = new THREE.Mesh(
-        new THREE.BoxGeometry(0.25, 0.015, 0.03),
-        accentMaterial
-      );
+      const accentLed = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.015, 0.03), accentMaterial);
       accentLed.position.set(x, 0.42, 2.96);
       car.add(accentLed);
 
@@ -424,7 +420,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
         color: 0xffffee,
         transparent: true,
         opacity: 0.025,
-        side: THREE.DoubleSide
+        side: THREE.DoubleSide,
       });
       const beam = new THREE.Mesh(beamGeometry, beamMaterial);
       beam.position.set(x, 0.45, 15);
@@ -436,7 +432,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     const intakeMaterial = new THREE.MeshStandardMaterial({
       color: 0x050505,
       roughness: 0.5,
-      metalness: 0.3
+      metalness: 0.3,
     });
 
     // Center intake (large)
@@ -454,7 +450,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     }
 
     // Side intakes
-    [-0.75, 0.75].forEach(x => {
+    [-0.75, 0.75].forEach((x) => {
       const sideIntakeGeometry = new THREE.BoxGeometry(0.25, 0.12, 0.08);
       const sideIntake = new THREE.Mesh(sideIntakeGeometry, intakeMaterial);
       sideIntake.position.set(x, 0.28, 2.9);
@@ -462,7 +458,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     });
 
     // ========== SIDE SCOOPS (Engine Cooling - Mid-engine style) ==========
-    [-0.98, 0.98].forEach(x => {
+    [-0.98, 0.98].forEach((x) => {
       // Main scoop opening
       const scoopGeometry = new THREE.BoxGeometry(0.03, 0.2, 0.6);
       const scoop = new THREE.Mesh(scoopGeometry, intakeMaterial);
@@ -518,18 +514,23 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     const exhaustMaterial = new THREE.MeshStandardMaterial({
       color: 0x444444,
       roughness: 0.2,
-      metalness: 0.9
+      metalness: 0.9,
     });
 
     const exhaustGlowMaterial = new THREE.MeshStandardMaterial({
       color: 0xff4400,
       emissive: 0xff2200,
       emissiveIntensity: 0.5,
-      roughness: 0.3
+      roughness: 0.3,
     });
 
     // Four exhaust tips (2x2 arrangement)
-    [[-0.2, 0.28], [0.2, 0.28], [-0.2, 0.38], [0.2, 0.38]].forEach(([x, y]) => {
+    [
+      [-0.2, 0.28],
+      [0.2, 0.28],
+      [-0.2, 0.38],
+      [0.2, 0.38],
+    ].forEach(([x, y]) => {
       const exhaustGeometry = new THREE.CylinderGeometry(0.055, 0.065, 0.15, 16);
       const exhaust = new THREE.Mesh(exhaustGeometry, exhaustMaterial);
       exhaust.position.set(x, y, -2.35);
@@ -549,7 +550,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       color: 0xff0000,
       emissive: 0xff0000,
       emissiveIntensity: 2.5,
-      roughness: 0.05
+      roughness: 0.05,
     });
 
     // Main taillight bar
@@ -559,7 +560,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     car.add(taillightBar);
 
     // Side taillight accents
-    [-0.85, 0.85].forEach(x => {
+    [-0.85, 0.85].forEach((x) => {
       const sideTaillightGeometry = new THREE.BoxGeometry(0.15, 0.06, 0.03);
       const sideTaillight = new THREE.Mesh(sideTaillightGeometry, taillightMaterial);
       sideTaillight.position.set(x, 0.52, -2.0);
@@ -568,7 +569,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
 
     // ========== REAR WING (Active Aero Style) ==========
     // Wing supports
-    [-0.5, 0.5].forEach(x => {
+    [-0.5, 0.5].forEach((x) => {
       const supportGeometry = new THREE.BoxGeometry(0.04, 0.25, 0.08);
       const support = new THREE.Mesh(supportGeometry, carbonFiberMaterial);
       support.position.set(x, 0.85, -1.85);
@@ -583,7 +584,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     car.add(wing);
 
     // Wing endplates
-    [-0.82, 0.82].forEach(x => {
+    [-0.82, 0.82].forEach((x) => {
       const endplateGeometry = new THREE.BoxGeometry(0.03, 0.15, 0.3);
       const endplate = new THREE.Mesh(endplateGeometry, carbonFiberMaterial);
       endplate.position.set(x, 0.92, -1.85);
@@ -591,7 +592,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     });
 
     // ========== SIDE MIRRORS (Aerodynamic) ==========
-    [-0.7, 0.7].forEach(x => {
+    [-0.7, 0.7].forEach((x) => {
       const mirrorArmGeometry = new THREE.BoxGeometry(0.15, 0.025, 0.04);
       const mirrorArm = new THREE.Mesh(mirrorArmGeometry, carbonFiberMaterial);
       mirrorArm.position.set(x, 0.65, 0.6);
@@ -605,22 +606,22 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
 
     // ========== WHEELS (Large, Sporty Multi-spoke) ==========
     const wheelPositions = [
-      { x: -0.85, z: 1.6, scale: 1 },   // Front left
-      { x: 0.85, z: 1.6, scale: 1 },    // Front right
+      { x: -0.85, z: 1.6, scale: 1 }, // Front left
+      { x: 0.85, z: 1.6, scale: 1 }, // Front right
       { x: -0.9, z: -1.4, scale: 1.05 }, // Rear left (wider)
-      { x: 0.9, z: -1.4, scale: 1.05 }   // Rear right (wider)
+      { x: 0.9, z: -1.4, scale: 1.05 }, // Rear right (wider)
     ];
 
     const tireMaterial = new THREE.MeshStandardMaterial({
       color: 0x1a1a1a,
       roughness: 0.85,
-      metalness: 0.1
+      metalness: 0.1,
     });
 
     const rimMaterial = new THREE.MeshStandardMaterial({
       color: 0x2a2a2a,
       roughness: 0.1,
-      metalness: 0.95
+      metalness: 0.95,
     });
 
     const rimAccentMaterial = new THREE.MeshStandardMaterial({
@@ -628,7 +629,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       emissive: 0x0066aa,
       emissiveIntensity: 0.3,
       roughness: 0.1,
-      metalness: 0.8
+      metalness: 0.8,
     });
 
     wheelPositions.forEach((pos) => {
@@ -643,7 +644,12 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       wheelGroup.add(tire);
 
       // Rim (large diameter, thin)
-      const rimGeometry = new THREE.CylinderGeometry(0.28 * wheelScale, 0.28 * wheelScale, 0.18, 32);
+      const rimGeometry = new THREE.CylinderGeometry(
+        0.28 * wheelScale,
+        0.28 * wheelScale,
+        0.18,
+        32
+      );
       const rim = new THREE.Mesh(rimGeometry, rimMaterial);
       rim.rotation.z = Math.PI / 2;
       wheelGroup.add(rim);
@@ -673,23 +679,34 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       wheelGroup.add(centerLock);
 
       // Brake disc (carbon ceramic - large)
-      const brakeDiscGeometry = new THREE.CylinderGeometry(0.22 * wheelScale, 0.22 * wheelScale, 0.025, 32);
-      const brakeDisc = new THREE.Mesh(brakeDiscGeometry, new THREE.MeshStandardMaterial({
-        color: 0x333333,
-        roughness: 0.4,
-        metalness: 0.8
-      }));
+      const brakeDiscGeometry = new THREE.CylinderGeometry(
+        0.22 * wheelScale,
+        0.22 * wheelScale,
+        0.025,
+        32
+      );
+      const brakeDisc = new THREE.Mesh(
+        brakeDiscGeometry,
+        new THREE.MeshStandardMaterial({
+          color: 0x333333,
+          roughness: 0.4,
+          metalness: 0.8,
+        })
+      );
       brakeDisc.rotation.z = Math.PI / 2;
       brakeDisc.position.x = pos.x > 0 ? -0.05 : 0.05;
       wheelGroup.add(brakeDisc);
 
       // Brake caliper (yellow - racing)
       const caliperGeometry = new THREE.BoxGeometry(0.05, 0.08, 0.1);
-      const caliper = new THREE.Mesh(caliperGeometry, new THREE.MeshStandardMaterial({
-        color: 0xffcc00,
-        roughness: 0.3,
-        metalness: 0.6
-      }));
+      const caliper = new THREE.Mesh(
+        caliperGeometry,
+        new THREE.MeshStandardMaterial({
+          color: 0xffcc00,
+          roughness: 0.3,
+          metalness: 0.6,
+        })
+      );
       caliper.position.set(pos.x > 0 ? -0.08 : 0.08, 0.1, 0);
       wheelGroup.add(caliper);
 
@@ -704,7 +721,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       emissive: 0x0088ff,
       emissiveIntensity: 1.5,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.8,
     });
 
     // Front underglow
@@ -714,7 +731,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     car.add(frontUnderglow);
 
     // Side underglows
-    [-0.9, 0.9].forEach(x => {
+    [-0.9, 0.9].forEach((x) => {
       const sideUnderglowGeometry = new THREE.BoxGeometry(0.02, 0.02, 3.5);
       const sideUnderglow = new THREE.Mesh(sideUnderglowGeometry, underglowMaterial);
       sideUnderglow.position.set(x, 0.12, 0);
@@ -734,17 +751,11 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   // Setup lighting
   const setupLighting = (scene: THREE.Scene, isDark: boolean) => {
     // Ambient light
-    const ambientLight = new THREE.AmbientLight(
-      isDark ? 0x404060 : 0xffeedd,
-      isDark ? 0.4 : 0.6
-    );
+    const ambientLight = new THREE.AmbientLight(isDark ? 0x404060 : 0xffeedd, isDark ? 0.4 : 0.6);
     scene.add(ambientLight);
 
     // Main directional sunlight
-    const sunLight = new THREE.DirectionalLight(
-      isDark ? 0x8888cc : 0xffdd99,
-      isDark ? 1.5 : 2.5
-    );
+    const sunLight = new THREE.DirectionalLight(isDark ? 0x8888cc : 0xffdd99, isDark ? 1.5 : 2.5);
     sunLight.position.set(50, 50, -100);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -759,18 +770,12 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     scene.add(sunLight);
 
     // Fill light
-    const fillLight = new THREE.DirectionalLight(
-      isDark ? 0x6666aa : 0xffeecc,
-      isDark ? 0.3 : 0.5
-    );
+    const fillLight = new THREE.DirectionalLight(isDark ? 0x6666aa : 0xffeecc, isDark ? 0.3 : 0.5);
     fillLight.position.set(-30, 20, 50);
     scene.add(fillLight);
 
     // Rim light (backlight for car)
-    const rimLight = new THREE.DirectionalLight(
-      isDark ? 0xaaaaff : 0xffcc88,
-      isDark ? 0.8 : 1.0
-    );
+    const rimLight = new THREE.DirectionalLight(isDark ? 0xaaaaff : 0xffcc88, isDark ? 0.8 : 1.0);
     rimLight.position.set(0, 10, -50);
     scene.add(rimLight);
   };
@@ -797,7 +802,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       size: 0.3,
       transparent: true,
       opacity: 0.4,
-      sizeAttenuation: true
+      sizeAttenuation: true,
     });
 
     const particleSystem = new THREE.Points(particles, particleMaterial);
@@ -809,7 +814,8 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   const animate = useCallback(() => {
     if (!sceneRef.current) return;
 
-    const { scene, camera, renderer, car, wheels, clock, mouse, targetCameraOffset } = sceneRef.current;
+    const { scene, camera, renderer, car, wheels, clock, mouse, targetCameraOffset } =
+      sceneRef.current;
     const delta = clock.getDelta();
     const elapsed = clock.getElapsedTime();
 
@@ -827,14 +833,14 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     // Car movement - slow forward motion
     if (car) {
       car.position.z = ((elapsed * 5) % 100) - 50;
-      
+
       // Subtle car body motion
       car.position.y = Math.sin(elapsed * 3) * 0.02;
       car.rotation.x = Math.sin(elapsed * 2) * 0.005;
     }
 
     // Wheel rotation (torus rotates around Z axis when rotated Y=PI/2)
-    wheels.forEach(wheel => {
+    wheels.forEach((wheel) => {
       wheel.rotation.z += delta * 8;
     });
 
@@ -858,7 +864,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   // Handle mouse movement
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!sceneRef.current) return;
-    
+
     sceneRef.current.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     sceneRef.current.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   }, []);
@@ -866,7 +872,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   // Handle resize
   const handleResize = useCallback(() => {
     if (!sceneRef.current || !containerRef.current) return;
-    
+
     const { camera, renderer } = sceneRef.current;
     const width = containerRef.current.clientWidth;
     const height = containerRef.current.clientHeight;
@@ -886,7 +892,7 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
-      
+
       if (sceneRef.current) {
         cancelAnimationFrame(sceneRef.current.animationId);
         sceneRef.current.renderer.dispose();
@@ -912,25 +918,25 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
   }, [isDark, init]);
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className={`absolute inset-0 ${className}`}
-      style={{ 
-        background: isDark 
-          ? 'linear-gradient(to bottom, #0a0a1a 0%, #1a1a2e 100%)' 
-          : 'linear-gradient(to bottom, #87CEEB 0%, #f4e4c9 100%)'
+      style={{
+        background: isDark
+          ? 'linear-gradient(to bottom, #0a0a1a 0%, #1a1a2e 100%)'
+          : 'linear-gradient(to bottom, #87CEEB 0%, #f4e4c9 100%)',
       }}
     >
       {/* Film grain overlay */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none opacity-[0.03]"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E")`,
         }}
       />
-      
+
       {/* Vignette */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%)',
@@ -938,10 +944,10 @@ export const DesertHighwayScene: React.FC<DesertHighwaySceneProps> = ({ classNam
       />
 
       {/* Heat distortion hint at horizon */}
-      <div 
+      <div
         className="absolute inset-x-0 top-[40%] h-20 pointer-events-none"
         style={{
-          background: isDark 
+          background: isDark
             ? 'linear-gradient(to bottom, transparent, rgba(100,100,150,0.1), transparent)'
             : 'linear-gradient(to bottom, transparent, rgba(255,200,100,0.15), transparent)',
           filter: 'blur(2px)',

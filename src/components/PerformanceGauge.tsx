@@ -8,7 +8,13 @@ interface PerformanceGaugeProps {
   unit?: string;
 }
 
-export const PerformanceGauge = ({ label, value, icon, color, unit = '' }: PerformanceGaugeProps) => {
+export const PerformanceGauge = ({
+  label,
+  value,
+  icon,
+  color,
+  unit = '',
+}: PerformanceGaugeProps) => {
   const circumference = 2 * Math.PI * 45; // radius = 45
   const offset = circumference - (value / 100) * circumference;
 

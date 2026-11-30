@@ -68,4 +68,6 @@ for (const f of files) {
   all += buf.length;
   allBrotli += zlib.brotliCompressSync(buf).length;
 }
-console.log(`\nALL JS: ${(all / 1024).toFixed(1)}k raw, ${(allBrotli / 1024).toFixed(1)}k brotli across ${files.length} files`);
+console.log(
+  `\nALL JS: ${(all / 1024).toFixed(1)}k raw, ${(allBrotli / 1024).toFixed(1)}k brotli across ${files.length} files`
+);

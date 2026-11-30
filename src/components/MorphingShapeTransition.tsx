@@ -35,39 +35,36 @@ export const MorphingShapeTransition = ({
     setCurrentIndex((prev) => (prev + 1) % images.length);
   };
 
-  const bgColor = theme === 'dark'
-    ? 'bg-gray-900'
-    : 'bg-white';
+  const bgColor = theme === 'dark' ? 'bg-gray-900' : 'bg-white';
 
-  const borderColor = theme === 'dark'
-    ? 'border-gray-800'
-    : 'border-gray-200';
+  const borderColor = theme === 'dark' ? 'border-gray-800' : 'border-gray-200';
 
   const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
   const secondaryText = theme === 'dark' ? 'text-gray-400' : 'text-gray-600';
-  const accentColor = theme === 'dark'
-    ? 'text-blue-400 border-blue-400'
-    : 'text-primary border-blue-600';
+  const accentColor =
+    theme === 'dark' ? 'text-blue-400 border-blue-400' : 'text-primary border-blue-600';
 
   const shapeVariants: Variants = {
     enter: {
-      clipPath: shapes === 'circle'
-        ? 'circle(0%)'
-        : shapes === 'hexagon'
-        ? 'polygon(50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)'
-        : shapes === 'wave'
-        ? 'polygon(0% 50%, 100% 50%, 100% 50%, 0% 50%)'
-        : 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
+      clipPath:
+        shapes === 'circle'
+          ? 'circle(0%)'
+          : shapes === 'hexagon'
+            ? 'polygon(50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)'
+            : shapes === 'wave'
+              ? 'polygon(0% 50%, 100% 50%, 100% 50%, 0% 50%)'
+              : 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
       opacity: 0,
     },
     animate: {
-      clipPath: shapes === 'circle'
-        ? 'circle(100%)'
-        : shapes === 'hexagon'
-        ? 'polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)'
-        : shapes === 'wave'
-        ? 'polygon(0% 0%, 100% 0%, 100% 50%, 0% 50%)'
-        : 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+      clipPath:
+        shapes === 'circle'
+          ? 'circle(100%)'
+          : shapes === 'hexagon'
+            ? 'polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%)'
+            : shapes === 'wave'
+              ? 'polygon(0% 0%, 100% 0%, 100% 50%, 0% 50%)'
+              : 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
       opacity: 1,
       transition: {
         duration: 0.8,
@@ -75,13 +72,14 @@ export const MorphingShapeTransition = ({
       },
     },
     exit: {
-      clipPath: shapes === 'circle'
-        ? 'circle(0%)'
-        : shapes === 'hexagon'
-        ? 'polygon(50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)'
-        : shapes === 'wave'
-        ? 'polygon(0% 50%, 100% 50%, 100% 50%, 0% 50%)'
-        : 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
+      clipPath:
+        shapes === 'circle'
+          ? 'circle(0%)'
+          : shapes === 'hexagon'
+            ? 'polygon(50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)'
+            : shapes === 'wave'
+              ? 'polygon(0% 50%, 100% 50%, 100% 50%, 0% 50%)'
+              : 'polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)',
       opacity: 0,
       transition: {
         duration: 0.6,
@@ -118,12 +116,7 @@ export const MorphingShapeTransition = ({
           preserveAspectRatio="none"
         >
           <defs>
-            <pattern
-              id="grid"
-              width="10"
-              height="10"
-              patternUnits="userSpaceOnUse"
-            >
+            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
               <path
                 d="M 10 0 L 0 0 0 10"
                 fill="none"
@@ -195,10 +188,7 @@ export const MorphingShapeTransition = ({
 
         {/* Shape SVG Outline (optional enhanced visualization) */}
         {shapes === 'blob' && (
-          <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
-            viewBox="0 0 200 200"
-          >
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 200 200">
             <motion.path
               d="M100,20 C140,10 180,30 190,80 C200,130 165,180 100,185 C50,190 20,155 15,100 C10,50 60,15 100,20 Z"
               fill="none"

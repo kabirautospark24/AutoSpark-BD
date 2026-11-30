@@ -8,12 +8,7 @@ interface TooltipProps {
   theme: string;
 }
 
-export const Tooltip = ({
-  content,
-  children,
-  position = 'top',
-  theme,
-}: TooltipProps) => {
+export const Tooltip = ({ content, children, position = 'top', theme }: TooltipProps) => {
   const [isVisible, setIsVisible] = useState(false);
 
   const bgColor = theme === 'dark' ? 'bg-gray-800' : 'bg-gray-900';
@@ -50,7 +45,6 @@ export const Tooltip = ({
             >
               {content}
             </div>
-
           </motion.div>
         )}
       </AnimatePresence>
@@ -65,12 +59,7 @@ interface PopoverProps {
   theme: string;
 }
 
-export const Popover = ({
-  trigger,
-  content,
-  position = 'bottom',
-  theme,
-}: PopoverProps) => {
+export const Popover = ({ trigger, content, position = 'bottom', theme }: PopoverProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const bgColor = theme === 'dark' ? 'bg-gray-900' : 'bg-white';
@@ -85,10 +74,7 @@ export const Popover = ({
 
   return (
     <div className="relative inline-block">
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="cursor-pointer"
-      >
+      <div onClick={() => setIsOpen(!isOpen)} className="cursor-pointer">
         {trigger}
       </div>
 

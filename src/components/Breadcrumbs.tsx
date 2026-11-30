@@ -26,9 +26,14 @@ export const Breadcrumbs: React.FC<Props> = ({ items, className = '' }) => {
           const isLast = index === items.length - 1;
           return (
             <li key={item.path} className="flex items-center gap-1">
-              {index > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />}
+              {index > 0 && (
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+              )}
               {isLast ? (
-                <span className="font-medium text-[#D6001C] dark:text-[#F03A4A]" aria-current="page">
+                <span
+                  className="font-medium text-[#D6001C] dark:text-[#F03A4A]"
+                  aria-current="page"
+                >
                   {item.name}
                 </span>
               ) : (

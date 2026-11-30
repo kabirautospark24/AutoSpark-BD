@@ -12,17 +12,29 @@
     <link rel="msapplication-TileColor" content="#0B0B0B" />
     <link rel="msapplication-TileImage" content="/mstile-150x150.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=5" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=5"
+    />
     <!-- Default SEO block. The build-time prerenderer (scripts/prerender.mjs) replaces
          everything between the markers with the tags of the route being rendered. -->
     <!--seo-default-start-->
     <title>Auto Spark BD - Exclusive Cars in Rajshahi | Premium Car Dealership Company</title>
-    <meta name="description" content="North Bengal's leading premium car showroom in Rajshahi. Browse exclusive luxury vehicles, expert service center, and genuine accessories. Your trusted car dealer since 2014." />
-    <meta name="keywords" content="exclusive cars Rajshahi, car showroom Rajshahi, premium car dealer North Bengal, auto service center Rajshahi, luxury vehicles Bangladesh" />
+    <meta
+      name="description"
+      content="North Bengal's leading premium car showroom in Rajshahi. Browse exclusive luxury vehicles, expert service center, and genuine accessories. Your trusted car dealer since 2014."
+    />
+    <meta
+      name="keywords"
+      content="exclusive cars Rajshahi, car showroom Rajshahi, premium car dealer North Bengal, auto service center Rajshahi, luxury vehicles Bangladesh"
+    />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.autosparkbd.com/" />
     <meta property="og:title" content="Auto Spark BD - Exclusive Cars in Rajshahi" />
-    <meta property="og:description" content="North Bengal's leading premium car showroom. Exclusive luxury vehicles and expert service." />
+    <meta
+      property="og:description"
+      content="North Bengal's leading premium car showroom. Exclusive luxury vehicles and expert service."
+    />
     <meta property="og:image" content="https://www.autosparkbd.com/og/og-default.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -40,76 +52,134 @@
     <!-- Structured Data (JSON-LD). Lives inside the default SEO block so the
          prerenderer can swap it for the per-route schema graph. -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "AutoDealer",
-      "name": "Auto Spark BD",
-      "description": "North Bengal's leading premium car showroom in Rajshahi",
-      "url": "https://www.autosparkbd.com",
-      "image": "https://www.autosparkbd.com/og/og-default.png",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Rajshahi",
-        "addressCountry": "BD"
-      },
-      "telephone": "+8801760401605",
-      "openingHours": "Sa-Th 09:00-18:00",
-      "priceRange": "৳৳৳"
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "AutoDealer",
+        "name": "Auto Spark BD",
+        "description": "North Bengal's leading premium car showroom in Rajshahi",
+        "url": "https://www.autosparkbd.com",
+        "image": "https://www.autosparkbd.com/og/og-default.png",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Rajshahi",
+          "addressCountry": "BD"
+        },
+        "telephone": "+8801760401605",
+        "openingHours": "Sa-Th 09:00-18:00",
+        "priceRange": "৳৳৳"
+      }
     </script>
     <!--seo-default-end-->
     <!--seo-route-->
-    <meta name="theme-color" content="#0E0E0E" />
-    
+    <meta name="theme-color" content="#050505" />
+
     <!-- Performance: Preconnect to critical third-party origins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.pexels.com" crossorigin />
     <link rel="dns-prefetch" href="https://images.pexels.com" />
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    
+
     <!-- 3D model prefetch moved to JS: only for mid/high-tier devices after page load -->
-    
-    <!-- Performance: Preload critical fonts with font-display swap (Geist display + Outfit body + Hind Siliguri Bengali) -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
-    
+
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+
     <!-- Preload LCP-critical assets -->
     <link rel="preload" href="/logo/logoAS3.svg" as="image" type="image/svg+xml" />
-  <!-- preview-image.webp only used in meta tags, not rendered on page -->
-    
+    <link
+      rel="preload"
+      href="/hero/hero-poster.webp"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+    />
+    <!-- preview-image.webp only used in meta tags, not rendered on page -->
+
     <!-- Critical CSS for above-the-fold content -->
     <style>
       /* Critical CSS - prevents layout shift */
-      *,*::before,*::after{box-sizing:border-box}
-      html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:Outfit,Inter,system-ui,-apple-system,sans-serif}
-      h1,h2,h3,h4,h5,h6{font-family:Geist,Outfit,system-ui,sans-serif}
-      body{margin:0;color:#fff}
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+        font-family:
+          Outfit,
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-family: Geist, Outfit, system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        color: #f5f5f4;
+      }
       /* Theme-aware background: defaults to dark, light mode overrides */
-      body{background:#0f0f0f}
-      html:not(.dark) body{background:#f9fafb;color:#111827}
-      #root{min-height:100vh;min-height:100dvh}
+      body {
+        background: #050505;
+      }
+      html:not(.dark) body {
+        background: #fafaf9;
+        color: #0c0a09;
+      }
+      #root {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
       /* Hero section placeholder to prevent CLS */
-      .hero-placeholder{position:relative;width:100%;height:100vh;height:100dvh;background:#0a0a0a;display:flex;align-items:center;justify-content:center}
+      .hero-placeholder {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        background: #0a0a0a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       /* Skeleton loading animation */
-      @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-      .skeleton{background:linear-gradient(90deg,#1a1a1a 25%,#2a2a2a 50%,#1a1a1a 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+      .skeleton {
+        background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
       /* content-visibility:auto only for below-fold images (avoids LCP issues on hero) */
-      img[loading="lazy"]{content-visibility:auto}
+      img[loading='lazy'] {
+        content-visibility: auto;
+      }
     </style>
 
     <!-- Prevent FOUC: apply theme class before first paint -->
     <script>
-      (function(){
+      (function () {
         try {
           var stored = localStorage.getItem('theme');
-          var isDark = stored ? stored === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches;
+          var isDark = stored
+            ? stored === 'dark'
+            : !window.matchMedia('(prefers-color-scheme: light)').matches;
           if (isDark) {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');
           }
-        } catch(e) {
+        } catch (e) {
           document.documentElement.classList.add('dark');
         }
       })();

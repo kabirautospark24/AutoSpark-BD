@@ -36,7 +36,16 @@ interface VehicleFlipCardProps {
   animate: boolean;
 }
 
-const VehicleFlipCardMotion = ({ vehicle, index, theme, language, isSelected, onSelect, flipTimeoutRef, animate }: VehicleFlipCardProps) => {
+const VehicleFlipCardMotion = ({
+  vehicle,
+  index,
+  theme,
+  language,
+  isSelected,
+  onSelect,
+  flipTimeoutRef,
+  animate,
+}: VehicleFlipCardProps) => {
   const [isFlipped, setIsFlipped] = useState(false);
 
   return (
@@ -76,12 +85,21 @@ const VehicleFlipCardMotion = ({ vehicle, index, theme, language, isSelected, on
           <div className="relative w-24 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-black/20">
             <ResponsiveCarImage
               alt={vehicle.name}
-              images={{ webp: vehicle.image.replace(/\.(jpg|jpeg|png)$/i, '.webp'), fallback: vehicle.image, width: 96, height: 80 }}
+              images={{
+                webp: vehicle.image.replace(/\.(jpg|jpeg|png)$/i, '.webp'),
+                fallback: vehicle.image,
+                width: 96,
+                height: 80,
+              }}
               className="w-full h-full object-cover"
             />
-            <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-bold bg-white/90 text-gray-800 rounded">{vehicle.year}</span>
+            <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[9px] font-bold bg-white/90 text-gray-800 rounded">
+              {vehicle.year}
+            </span>
             {vehicle.fuel === 'Hybrid' && (
-              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 text-[8px] font-bold bg-green-500 text-white rounded">HYBRID</span>
+              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 text-[8px] font-bold bg-green-500 text-white rounded">
+                HYBRID
+              </span>
             )}
           </div>
           <div className="flex-1 min-w-0">
@@ -89,7 +107,9 @@ const VehicleFlipCardMotion = ({ vehicle, index, theme, language, isSelected, on
             <p className="text-white/80 text-xs mt-0.5 truncate">{vehicle.subtitle}</p>
             <p className="text-white font-bold text-sm mt-2">{vehicle.price}</p>
           </div>
-          {isSelected && <div className="absolute top-2 right-2 w-3 h-3 bg-white rounded-full animate-pulse" />}
+          {isSelected && (
+            <div className="absolute top-2 right-2 w-3 h-3 bg-white rounded-full animate-pulse" />
+          )}
           {animate && (
             <div className="absolute bottom-2 right-2 text-white/60 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">
               {language === 'en' ? 'Hover to see specs →' : 'স্পেক দেখতে হোভার করুন →'}

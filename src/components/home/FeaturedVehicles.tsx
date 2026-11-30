@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Eye, Fuel, Gauge, Calendar, Cog, X, GitCompareArrows } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Eye,
+  Fuel,
+  Gauge,
+  Calendar,
+  Cog,
+  X,
+  GitCompareArrows,
+} from 'lucide-react';
 import type { Vehicle } from '../../types';
 import { formatPrice, calculateEMI } from '../../utils/format';
 import { ScrollReveal, StaggerContainer, staggerItemVariants } from '../motion';
@@ -39,9 +49,16 @@ const matchesFilter = (v: Vehicle, f: FilterKey): boolean => {
   const fuel = (v.fuel_type || '').toLowerCase();
   const body = (v.body_type || '').toLowerCase();
   if (f === 'hybrid') return fuel.includes('hybrid');
-  if (f === 'suv') return body.includes('suv') || body.includes('crossover') || body.includes('jeep');
+  if (f === 'suv')
+    return body.includes('suv') || body.includes('crossover') || body.includes('jeep');
   if (f === 'sedan') return body.includes('sedan') || body.includes('saloon');
-  if (f === 'mpv') return body.includes('mpv') || body.includes('van') || body.includes('wagon') || body.includes('noah');
+  if (f === 'mpv')
+    return (
+      body.includes('mpv') ||
+      body.includes('van') ||
+      body.includes('wagon') ||
+      body.includes('noah')
+    );
   return true;
 };
 
@@ -55,7 +72,8 @@ function slideToVehicle(s: (typeof carSlides)[number]): Vehicle {
       ? 'Petrol Turbo'
       : 'Petrol';
   const transmission = featureText.includes('cvt') ? 'CVT' : 'Automatic';
-  const price = typeof s.price === 'number' ? s.price : Number(String(s.price).replace(/[^0-9.-]+/g, '')) || 0;
+  const price =
+    typeof s.price === 'number' ? s.price : Number(String(s.price).replace(/[^0-9.-]+/g, '')) || 0;
   return {
     id: s.id,
     stock_number: s.id,
@@ -70,7 +88,8 @@ function slideToVehicle(s: (typeof carSlides)[number]): Vehicle {
     color_exterior: (s as { color?: string }).color,
     body_type: (s as { bodyType?: string }).bodyType,
     condition: 'Used',
-    description_en: (s as { tagline?: string }).tagline || (s as { subtitle?: string }).subtitle || '',
+    description_en:
+      (s as { tagline?: string }).tagline || (s as { subtitle?: string }).subtitle || '',
     is_available: true,
     is_featured: true,
     view_count: 0,
@@ -91,7 +110,7 @@ function slideToVehicle(s: (typeof carSlides)[number]): Vehicle {
 
 function primaryImage(v: Vehicle): string {
   const imgs = [...(v.images ?? [])].sort(
-    (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order,
+    (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order
   );
   return (
     imgs[0]?.image_url ||
@@ -102,7 +121,9 @@ function primaryImage(v: Vehicle): string {
 function Spec({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <span className="fv-spec">
-      <span className="fv-spec-icon" aria-hidden="true">{icon}</span>
+      <span className="fv-spec-icon" aria-hidden="true">
+        {icon}
+      </span>
       <span className="truncate">{label}</span>
     </span>
   );
@@ -141,7 +162,9 @@ function QuickViewModal({
 
   if (!vehicle) return null;
   const img = primaryImage(vehicle);
-  const title = bn ? vehicle.description_bn || vehicle.model : vehicle.description_en || vehicle.model;
+  const title = bn
+    ? vehicle.description_bn || vehicle.model
+    : vehicle.description_en || vehicle.model;
   const emi = vehicle.price > 0 ? calculateEMI(vehicle.price, 9, 5) : 0;
   const lang = (bn ? 'bn' : 'en') as 'en' | 'bn';
 
@@ -171,25 +194,41 @@ function QuickViewModal({
           >
             <X className="h-5 w-5" />
           </button>
-          <p className="fv-price absolute bottom-3 left-4 text-2xl font-bold">{formatPrice(vehicle.price, lang)}</p>
+          <p className="fv-price absolute bottom-3 left-4 text-2xl font-bold">
+            {formatPrice(vehicle.price, lang)}
+          </p>
         </div>
         <div className="p-5 sm:p-6">
-          <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${dark ? 'text-red-400/90' : 'text-red-700'}`}>
+          <p
+            className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${dark ? 'text-red-400/90' : 'text-red-700'}`}
+          >
             {vehicle.brand_name} · {vehicle.stock_number} · {vehicle.year}
           </p>
           <h3 className="mt-1 text-2xl font-bold tracking-tight">{title}</h3>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {vehicle.fuel_type && <Spec icon={<Fuel className="h-3 w-3" />} label={vehicle.fuel_type} />}
-            {vehicle.transmission && <Spec icon={<Cog className="h-3 w-3" />} label={vehicle.transmission} />}
-            {vehicle.engine_capacity && <Spec icon={<Gauge className="h-3 w-3" />} label={vehicle.engine_capacity} />}
-            {vehicle.body_type && <Spec icon={<Calendar className="h-3 w-3" />} label={vehicle.body_type} />}
+            {vehicle.fuel_type && (
+              <Spec icon={<Fuel className="h-3 w-3" />} label={vehicle.fuel_type} />
+            )}
+            {vehicle.transmission && (
+              <Spec icon={<Cog className="h-3 w-3" />} label={vehicle.transmission} />
+            )}
+            {vehicle.engine_capacity && (
+              <Spec icon={<Gauge className="h-3 w-3" />} label={vehicle.engine_capacity} />
+            )}
+            {vehicle.body_type && (
+              <Spec icon={<Calendar className="h-3 w-3" />} label={vehicle.body_type} />
+            )}
             {Number(vehicle.mileage || 0) > 0 && (
-              <Spec icon={<Gauge className="h-3 w-3" />} label={`${Number(vehicle.mileage).toLocaleString()} km`} />
+              <Spec
+                icon={<Gauge className="h-3 w-3" />}
+                label={`${Number(vehicle.mileage).toLocaleString()} km`}
+              />
             )}
           </div>
           {emi > 0 && (
             <p className={`mt-3 text-sm ${dark ? 'text-white/60' : 'text-gray-500'}`}>
-              {bn ? 'আনুমানিক EMI' : 'Est. EMI'}: <span className="font-semibold">{formatPrice(emi, lang)}</span>
+              {bn ? 'আনুমানিক EMI' : 'Est. EMI'}:{' '}
+              <span className="font-semibold">{formatPrice(emi, lang)}</span>
               {bn ? '/মাস (৯%, ৫ বছর)' : '/mo (9%, 5 yrs)'}
             </p>
           )}
@@ -238,7 +277,7 @@ export default function FeaturedVehicles({
   // DB rows first; curated slides keep the section alive when the DB is empty.
   const source = useMemo(
     () => (vehicles && vehicles.length > 0 ? vehicles : carSlides.map(slideToVehicle)),
-    [vehicles],
+    [vehicles]
   );
 
   const filtered = useMemo(() => {
@@ -263,7 +302,9 @@ export default function FeaturedVehicles({
     e.preventDefault();
     e.stopPropagation();
     setQuickView(v);
-    import('../../utils/AudioManager').then((m) => m.AudioManager.playVehicleSelect()).catch(() => {});
+    import('../../utils/AudioManager')
+      .then((m) => m.AudioManager.playVehicleSelect())
+      .catch(() => {});
   };
 
   const renderCard = (v: Vehicle, i: number, large = false) => {
@@ -275,7 +316,9 @@ export default function FeaturedVehicles({
         key={v.id}
         variants={staggerItemVariants}
         className={large ? 'md:col-span-2' : ''}
-        style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' } as React.CSSProperties}
+        style={
+          { contentVisibility: 'auto', containIntrinsicSize: 'auto 420px' } as React.CSSProperties
+        }
       >
         <Link
           to={`/vehicle/${v.id}`}
@@ -316,7 +359,9 @@ export default function FeaturedVehicles({
 
             {/* floating price + quick view CTA */}
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
-              <p className={`fv-price ${large ? 'text-2xl md:text-3xl' : 'text-xl'} font-bold`}>{formatPrice(v.price, lang)}</p>
+              <p className={`fv-price ${large ? 'text-2xl md:text-3xl' : 'text-xl'} font-bold`}>
+                {formatPrice(v.price, lang)}
+              </p>
               <span className="flex items-center gap-2">
                 <span
                   role="button"
@@ -348,15 +393,21 @@ export default function FeaturedVehicles({
           <div className="relative p-5 pt-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? 'text-red-400/90' : 'text-red-700'}`}>
+                <p
+                  className={`text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? 'text-red-400/90' : 'text-red-700'}`}
+                >
                   {v.brand_name} · {v.stock_number}
                 </p>
-                <h3 className={`mt-1 truncate text-lg font-bold tracking-tight ${dark ? 'text-white' : 'text-gray-900'} ${large ? 'md:text-2xl' : ''}`}>
+                <h3
+                  className={`mt-1 truncate text-lg font-bold tracking-tight ${dark ? 'text-white' : 'text-gray-900'} ${large ? 'md:text-2xl' : ''}`}
+                >
                   {title}
                 </h3>
               </div>
               {Number(v.mileage || 0) > 0 && (
-                <span className={`hidden shrink-0 items-center gap-1 text-xs font-medium sm:flex ${dark ? 'text-white/50' : 'text-gray-500'}`}>
+                <span
+                  className={`hidden shrink-0 items-center gap-1 text-xs font-medium sm:flex ${dark ? 'text-white/50' : 'text-gray-500'}`}
+                >
                   <Gauge className="h-3.5 w-3.5" />
                   {Number(v.mileage || 0).toLocaleString()} km
                 </span>
@@ -367,10 +418,14 @@ export default function FeaturedVehicles({
               <Spec icon={<Calendar className="h-3 w-3" />} label={String(v.year)} />
               {v.fuel_type && <Spec icon={<Fuel className="h-3 w-3" />} label={v.fuel_type} />}
               {v.transmission && <Spec icon={<Cog className="h-3 w-3" />} label={v.transmission} />}
-              {v.engine_capacity && <Spec icon={<Gauge className="h-3 w-3" />} label={v.engine_capacity} />}
+              {v.engine_capacity && (
+                <Spec icon={<Gauge className="h-3 w-3" />} label={v.engine_capacity} />
+              )}
             </div>
 
-            <div className={`mt-4 flex items-center justify-between border-t pt-3 text-sm ${dark ? 'border-white/10' : 'border-black/10'}`}>
+            <div
+              className={`mt-4 flex items-center justify-between border-t pt-3 text-sm ${dark ? 'border-white/10' : 'border-black/10'}`}
+            >
               <span className={`font-medium ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                 {bn ? 'শোরুমে উপলব্ধ' : 'Available now'}
               </span>
@@ -427,7 +482,8 @@ export default function FeaturedVehicles({
           className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 opacity-20"
           style={{
             backgroundImage:
-              'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg%27%3E%3Cpath stroke=\'rgba(214,0,28,0.6)' + ' fill=\'none\' stroke-width=\'1.5\' d=\'M 25 25 L 75 25 L 75 75 L 25 75 Z M 25 75 L 75 25\'/%3E%3C/svg%3E")',
+              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg%27%3E%3Cpath stroke='rgba(214,0,28,0.6)" +
+              " fill='none' stroke-width='1.5' d='M 25 25 L 75 25 L 75 75 L 25 75 Z M 25 75 L 75 25'/%3E%3C/svg%3E\")",
             animation: 'rotateWireframe 20s linear infinite',
           }}
         />
@@ -438,18 +494,22 @@ export default function FeaturedVehicles({
           }
         `}</style>
 
-      {/* header */}
+        {/* header */}
         <ScrollReveal className="mb-8 flex flex-col gap-6 md:mb-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="fv-eyebrow">
               <span className="fv-eyebrow-line" aria-hidden="true" />
               {bn ? 'কিউরেটেড সিলেকশন' : 'Curated selection'}
             </p>
-            <h2 className={`mt-3 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl ${dark ? 'text-white' : 'text-gray-950'}`}>
+            <h2
+              className={`mt-3 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl ${dark ? 'text-white' : 'text-gray-950'}`}
+            >
               {bn ? 'বৈশিষ্ট্যযুক্ত গাড়ি' : 'Featured '}
               <span className="text-gradient-brand-animated">{bn ? 'সংগ্রহ' : 'Vehicles'}</span>
             </h2>
-            <p className={`mt-3 max-w-xl text-base leading-relaxed sm:text-lg ${dark ? 'text-white/55' : 'text-gray-600'}`}>
+            <p
+              className={`mt-3 max-w-xl text-base leading-relaxed sm:text-lg ${dark ? 'text-white/55' : 'text-gray-600'}`}
+            >
               {bn
                 ? 'তাত्क্ষণিক ডেলিভারির জন্য হাতে বাছাই করা প্রিমিয়াম গাড়ি, স্বচ্ছ মূল্য, যাচাইকৃত ইতিহাস।'
                 : 'Hand-picked premium vehicles ready for immediate delivery, with transparent pricing and a verified history.'}
@@ -458,7 +518,11 @@ export default function FeaturedVehicles({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {/* filter pills */}
-            <div role="tablist" aria-label={bn ? 'যানবাহন ফিল্টার' : 'Filter vehicles'} className={`fv-pills ${dark ? 'fv-pills-dark' : 'fv-pills-light'}`}>
+            <div
+              role="tablist"
+              aria-label={bn ? 'যানবাহন ফিল্টার' : 'Filter vehicles'}
+              className={`fv-pills ${dark ? 'fv-pills-dark' : 'fv-pills-light'}`}
+            >
               {FILTERS.map((f) => (
                 <button
                   key={f.key}
@@ -472,7 +536,10 @@ export default function FeaturedVehicles({
               ))}
             </div>
             <div className="flex items-center gap-3">
-              <label htmlFor="fv-sort" className={`text-xs font-semibold uppercase tracking-wider ${dark ? 'text-white/50' : 'text-gray-500'}`}>
+              <label
+                htmlFor="fv-sort"
+                className={`text-xs font-semibold uppercase tracking-wider ${dark ? 'text-white/50' : 'text-gray-500'}`}
+              >
                 {bn ? 'সাজান' : 'Sort'}
               </label>
               <select
@@ -508,7 +575,16 @@ export default function FeaturedVehicles({
             <div className="fv-marquee-track">
               {[0, 1].map((dup) => (
                 <div key={dup} className="fv-marquee-track-inner">
-                  {['TOYOTA', 'HONDA', 'NISSAN', 'MITSUBISHI', 'SUZUKI', 'LEXUS', 'BMW', 'MERCEDES'].map((b) => (
+                  {[
+                    'TOYOTA',
+                    'HONDA',
+                    'NISSAN',
+                    'MITSUBISHI',
+                    'SUZUKI',
+                    'LEXUS',
+                    'BMW',
+                    'MERCEDES',
+                  ].map((b) => (
                     <span key={`${dup}-${b}`} className="fv-marquee-item">
                       {b} <i>◆</i>
                     </span>
@@ -521,18 +597,26 @@ export default function FeaturedVehicles({
 
         {/* grid: hero + rest */}
         {filtered.length === 0 ? (
-          <p className={`rounded-2xl border border-dashed p-10 text-center ${dark ? 'border-white/15 text-white/50' : 'border-black/15 text-gray-500'}`}>
+          <p
+            className={`rounded-2xl border border-dashed p-10 text-center ${dark ? 'border-white/15 text-white/50' : 'border-black/15 text-gray-500'}`}
+          >
             {bn ? 'এই ফিল্টারে কোনো গাড়ি নেই।' : 'No vehicles match this filter yet.'}
           </p>
         ) : (
-          <StaggerContainer className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:gap-8" stagger={0.07}>
+          <StaggerContainer
+            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6 xl:gap-8"
+            stagger={0.07}
+          >
             {hero && renderCard(hero, 0, true)}
             {rest.map((v, i) => renderCard(v, i + 1))}
           </StaggerContainer>
         )}
 
         {/* footer strip */}
-        <ScrollReveal className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row" delay={0.1}>
+        <ScrollReveal
+          className="mt-8 flex flex-col items-center justify-between gap-4 sm:flex-row"
+          delay={0.1}
+        >
           <p className={`text-sm ${dark ? 'text-white/45' : 'text-gray-500'}`}>
             {bn
               ? `${source.length}টি বৈশিষ্ট্যযুক্ত গাড়ির মধ্যে ${filtered.length}টি দেখানো হচ্ছে`
@@ -545,7 +629,13 @@ export default function FeaturedVehicles({
         </ScrollReveal>
       </div>
 
-      <QuickViewModal vehicle={quickView} onClose={() => setQuickView(null)} onAddToCompare={onAddToCompare} dark={dark} bn={bn} />
+      <QuickViewModal
+        vehicle={quickView}
+        onClose={() => setQuickView(null)}
+        onAddToCompare={onAddToCompare}
+        dark={dark}
+        bn={bn}
+      />
     </section>
   );
 }

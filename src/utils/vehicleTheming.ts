@@ -64,11 +64,7 @@ export const getVehicleCategory = (
   }
 
   // Family vehicles
-  if (
-    lowerBody.includes('mpv') ||
-    lowerBody.includes('sedan') ||
-    lowerBody.includes('crossover')
-  ) {
+  if (lowerBody.includes('mpv') || lowerBody.includes('sedan') || lowerBody.includes('crossover')) {
     return 'Family';
   }
 
@@ -227,7 +223,10 @@ export const getVehicleTheme = (category: VehicleCategory, isDark: boolean): The
 /**
  * Generate CSS custom properties for a vehicle theme
  */
-export const generateThemeVariables = (category: VehicleCategory, isDark: boolean): Record<string, string> => {
+export const generateThemeVariables = (
+  category: VehicleCategory,
+  isDark: boolean
+): Record<string, string> => {
   const theme = getVehicleTheme(category, isDark);
 
   return {

@@ -11,10 +11,14 @@ describe('validateChatRequest (server proxy hardening)', () => {
   });
 
   it('reflects only allowlisted origins', () => {
-    const ok = validateChatRequest('https://www.autosparkbd.com', { messages: [{ role: 'user', content: 'hi' }] });
+    const ok = validateChatRequest('https://www.autosparkbd.com', {
+      messages: [{ role: 'user', content: 'hi' }],
+    });
     expect(ok.ok).toBe(true);
     if (ok.ok) expect(ok.origin).toBe('https://www.autosparkbd.com');
-    const evil = validateChatRequest('https://evil.example.com', { messages: [{ role: 'user', content: 'hi' }] });
+    const evil = validateChatRequest('https://evil.example.com', {
+      messages: [{ role: 'user', content: 'hi' }],
+    });
     expect(evil.ok).toBe(true);
     if (evil.ok) expect(evil.origin).toBe('https://www.autosparkbd.com');
   });
@@ -30,7 +34,10 @@ describe('validateChatRequest (server proxy hardening)', () => {
   });
 
   it('rebuilds the sales KB server-side for kbTopic=sales', () => {
-    const r = validateChatRequest(undefined, { messages: [{ role: 'user', content: 'show cars' }], kbTopic: 'sales' });
+    const r = validateChatRequest(undefined, {
+      messages: [{ role: 'user', content: 'show cars' }],
+      kbTopic: 'sales',
+    });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.payload.kbBlocks).toHaveLength(1);
@@ -42,7 +49,9 @@ describe('validateChatRequest (server proxy hardening)', () => {
   it('caps message count and per-message content length', () => {
     const many = Array.from({ length: 60 }, () => ({ role: 'user', content: 'x' }));
     expect(validateChatRequest(undefined, { messages: many }).ok).toBe(false);
-    const r = validateChatRequest(undefined, { messages: [{ role: 'user', content: 'a'.repeat(5000) }] });
+    const r = validateChatRequest(undefined, {
+      messages: [{ role: 'user', content: 'a'.repeat(5000) }],
+    });
     expect(r.ok && r.payload.messages[0].content.length).toBe(2000);
   });
 

@@ -65,7 +65,9 @@ export const ImageCarousel = ({
       onMouseLeave={() => setIsAutoPlay(autoPlay)}
       role="region"
       aria-roledescription="carousel"
-      aria-label={images[currentIndex].alt || `Image carousel, slide ${currentIndex + 1} of ${images.length}`}
+      aria-label={
+        images[currentIndex].alt || `Image carousel, slide ${currentIndex + 1} of ${images.length}`
+      }
     >
       <AnimatePresence mode="wait">
         <motion.img
@@ -140,11 +142,11 @@ export const ImageCarousel = ({
 
       {/* Image counter */}
       {images.length > 1 && (
-        <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-sm font-medium z-10 ${
-          theme === 'dark'
-            ? 'bg-gray-800/80 text-gray-200'
-            : 'bg-white/80 text-gray-900'
-        }`}>
+        <div
+          className={`absolute top-4 right-4 px-3 py-1 rounded-full text-sm font-medium z-10 ${
+            theme === 'dark' ? 'bg-gray-800/80 text-gray-200' : 'bg-white/80 text-gray-900'
+          }`}
+        >
           {currentIndex + 1} / {images.length}
         </div>
       )}

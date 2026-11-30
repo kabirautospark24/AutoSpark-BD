@@ -213,39 +213,49 @@ export const LiquidMetalBackground = ({
   `;
 
   // Create and compile shader
-  const createShader = useCallback((gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null => {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.error('Shader compile error:', gl.getShaderInfoLog(shader));
-      gl.deleteShader(shader);
-      return null;
-    }
-    
-    return shader;
-  }, []);
+  const createShader = useCallback(
+    (gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+      }
+
+      return shader;
+    },
+    []
+  );
 
   // Create program
-  const createProgram = useCallback((gl: WebGLRenderingContext, vertexShader: WebGLShader, fragmentShader: WebGLShader): WebGLProgram | null => {
-    const program = gl.createProgram();
-    if (!program) return null;
-    
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-    
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error('Program link error:', gl.getProgramInfoLog(program));
-      gl.deleteProgram(program);
-      return null;
-    }
-    
-    return program;
-  }, []);
+  const createProgram = useCallback(
+    (
+      gl: WebGLRenderingContext,
+      vertexShader: WebGLShader,
+      fragmentShader: WebGLShader
+    ): WebGLProgram | null => {
+      const program = gl.createProgram();
+      if (!program) return null;
+
+      gl.attachShader(program, vertexShader);
+      gl.attachShader(program, fragmentShader);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error('Program link error:', gl.getProgramInfoLog(program));
+        gl.deleteProgram(program);
+        return null;
+      }
+
+      return program;
+    },
+    []
+  );
 
   // Initialize WebGL
   useEffect(() => {
@@ -257,34 +267,29 @@ export const LiquidMetalBackground = ({
       alpha: false,
       premultipliedAlpha: false,
     });
-    
+
     if (!gl) {
       console.warn('WebGL not supported, falling back to CSS');
       return;
     }
-    
+
     glRef.current = gl;
 
     // Create shaders
     const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
     const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
-    
+
     if (!vertexShader || !fragmentShader) return;
 
     // Create program
     const program = createProgram(gl, vertexShader, fragmentShader);
     if (!program) return;
-    
+
     programRef.current = program;
     gl.useProgram(program);
 
     // Create fullscreen quad
-    const positions = new Float32Array([
-      -1, -1,
-       1, -1,
-      -1,  1,
-       1,  1,
-    ]);
+    const positions = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
 
     const positionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
@@ -318,7 +323,7 @@ export const LiquidMetalBackground = ({
     const handleMouseMove = (e: MouseEvent) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      
+
       const rect = canvas.getBoundingClientRect();
       mouseRef.current.targetX = (e.clientX - rect.left) / rect.width;
       mouseRef.current.targetY = 1.0 - (e.clientY - rect.top) / rect.height;
@@ -327,7 +332,7 @@ export const LiquidMetalBackground = ({
     const handleTouchMove = (e: TouchEvent) => {
       const canvas = canvasRef.current;
       if (!canvas || !e.touches[0]) return;
-      
+
       const rect = canvas.getBoundingClientRect();
       mouseRef.current.targetX = (e.touches[0].clientX - rect.left) / rect.width;
       mouseRef.current.targetY = 1.0 - (e.touches[0].clientY - rect.top) / rect.height;
@@ -347,7 +352,7 @@ export const LiquidMetalBackground = ({
     const gl = glRef.current;
     const program = programRef.current;
     const canvas = canvasRef.current;
-    
+
     if (!gl || !program || !canvas) return;
 
     const render = () => {
@@ -355,7 +360,7 @@ export const LiquidMetalBackground = ({
       const lerpFactor = 0.08;
       mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * lerpFactor;
       mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * lerpFactor;
-      
+
       timeRef.current += 0.016 * speed;
 
       // Set uniforms
@@ -389,28 +394,24 @@ export const LiquidMetalBackground = ({
   return (
     <div className={`absolute inset-0 ${className}`}>
       {/* WebGL Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full"
-        style={{ display: 'block' }}
-      />
-      
+      <canvas ref={canvasRef} className="w-full h-full" style={{ display: 'block' }} />
+
       {/* Fallback gradient for devices without WebGL */}
       <noscript>
-        <div 
+        <div
           className={`absolute inset-0 ${
-            isDark 
-              ? 'bg-gradient-to-br from-gray-900 via-blue-900/30 to-gray-900' 
+            isDark
+              ? 'bg-gradient-to-br from-gray-900 via-blue-900/30 to-gray-900'
               : 'bg-gradient-to-br from-gray-100 via-blue-100/50 to-gray-100'
           }`}
         />
       </noscript>
-      
+
       {/* Subtle overlay for text readability */}
-      <div 
+      <div
         className={`absolute inset-0 pointer-events-none ${
-          isDark 
-            ? 'bg-gradient-to-b from-black/20 via-transparent to-black/40' 
+          isDark
+            ? 'bg-gradient-to-b from-black/20 via-transparent to-black/40'
             : 'bg-gradient-to-b from-white/10 via-transparent to-white/20'
         }`}
       />

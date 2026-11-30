@@ -43,9 +43,7 @@ export const ComparisonSidebar = ({
       {/* Toggle Button */}
       <motion.button
         className={`fixed right-0 top-1/2 transform -translate-y-1/2 z-40 px-3 py-6 rounded-l-lg shadow-lg ${
-          theme === 'dark'
-            ? 'bg-primary hover:bg-red-700'
-            : 'bg-blue-500 hover:bg-primary'
+          theme === 'dark' ? 'bg-primary hover:bg-red-700' : 'bg-blue-500 hover:bg-primary'
         } text-white font-semibold transition-all`}
         onClick={onToggle}
         whileHover={{ scale: 1.05 }}
@@ -54,10 +52,7 @@ export const ComparisonSidebar = ({
         animate={{ x: isOpen ? 350 : 0 }}
         transition={{ duration: 0.3 }}
       >
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.3 }}
-        >
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3 }}>
           {language === 'en' ? '⚖' : '⚖'}
         </motion.div>
       </motion.button>
@@ -88,13 +83,17 @@ export const ComparisonSidebar = ({
               transition={{ duration: 0.3 }}
             >
               {/* Header */}
-              <div className={`sticky top-0 p-4 border-b ${
-                theme === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'
-              }`}>
+              <div
+                className={`sticky top-0 p-4 border-b ${
+                  theme === 'dark' ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'
+                }`}
+              >
                 <div className="flex items-center justify-between">
-                  <h3 className={`font-bold text-lg ${
-                    theme === 'dark' ? 'text-white' : 'text-gray-900'
-                  }`}>
+                  <h3
+                    className={`font-bold text-lg ${
+                      theme === 'dark' ? 'text-white' : 'text-gray-900'
+                    }`}
+                  >
                     {language === 'en' ? 'Compare Vehicles' : 'গাড়ি তুলনা করুন'}
                   </h3>
                   <motion.button
@@ -110,10 +109,17 @@ export const ComparisonSidebar = ({
                     <X className="w-5 h-5" />
                   </motion.button>
                 </div>
-                <p className={`text-sm mt-2 ${
-                  theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                }`}>
-                  {vehicles.length} {vehicles.length === 1 ? language === 'en' ? 'vehicle' : 'গাড়ি' : language === 'en' ? 'vehicles' : 'গাড়ি'}
+                <p
+                  className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                >
+                  {vehicles.length}{' '}
+                  {vehicles.length === 1
+                    ? language === 'en'
+                      ? 'vehicle'
+                      : 'গাড়ি'
+                    : language === 'en'
+                      ? 'vehicles'
+                      : 'গাড়ি'}
                 </p>
               </div>
 
@@ -128,8 +134,8 @@ export const ComparisonSidebar = ({
                           ? 'bg-primary/20 border-blue-500'
                           : 'bg-blue-50 border-blue-300'
                         : theme === 'dark'
-                        ? 'bg-gray-800 border-gray-700 hover:border-gray-600'
-                        : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                          ? 'bg-gray-800 border-gray-700 hover:border-gray-600'
+                          : 'bg-gray-50 border-gray-200 hover:border-gray-300'
                     }`}
                     onClick={() => setExpandedIndex(expandedIndex === index ? null : index)}
                     whileHover={{ y: -2 }}
@@ -137,14 +143,18 @@ export const ComparisonSidebar = ({
                     {/* Vehicle Header */}
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <h4 className={`font-bold ${
-                          theme === 'dark' ? 'text-white' : 'text-gray-900'
-                        }`}>
+                        <h4
+                          className={`font-bold ${
+                            theme === 'dark' ? 'text-white' : 'text-gray-900'
+                          }`}
+                        >
                           {vehicle.name}
                         </h4>
-                        <p className={`text-sm font-semibold ${
-                          theme === 'dark' ? 'text-blue-400' : 'text-primary'
-                        }`}>
+                        <p
+                          className={`text-sm font-semibold ${
+                            theme === 'dark' ? 'text-blue-400' : 'text-primary'
+                          }`}
+                        >
                           {vehicle.price}
                         </p>
                       </div>
@@ -172,7 +182,9 @@ export const ComparisonSidebar = ({
                         <p>{vehicle.engine}</p>
                       </div>
                       <div className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
-                        <p className="font-semibold">{language === 'en' ? 'Transmission' : 'ট্রান্সমিশন'}</p>
+                        <p className="font-semibold">
+                          {language === 'en' ? 'Transmission' : 'ট্রান্সমিশন'}
+                        </p>
                         <p>{vehicle.transmission}</p>
                       </div>
                     </div>
@@ -188,38 +200,60 @@ export const ComparisonSidebar = ({
                         >
                           {vehicle.horsepower && (
                             <div className="flex justify-between">
-                              <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                              <span
+                                className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}
+                              >
                                 {language === 'en' ? 'Horsepower' : 'হর্সপাওয়ার'}
                               </span>
-                              <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                              <span
+                                className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                              >
                                 {vehicle.horsepower} hp
                               </span>
                             </div>
                           )}
                           {vehicle.efficiency && (
                             <div className="flex justify-between">
-                              <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                              <span
+                                className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}
+                              >
                                 {language === 'en' ? 'Mileage' : 'মাইলেজ'}
                               </span>
-                              <span className={`font-semibold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                              <span
+                                className={`font-semibold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}
+                              >
                                 {vehicle.efficiency} km/l
                               </span>
                             </div>
                           )}
                           {vehicle.safetyRating && (
                             <div className="flex justify-between">
-                              <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                              <span
+                                className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}
+                              >
                                 {language === 'en' ? 'Safety' : 'সেফটি'}
                               </span>
-                              <span className={`font-semibold ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>
+                              <span
+                                className={`font-semibold ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}
+                              >
                                 {'★'.repeat(vehicle.safetyRating)}
                               </span>
                             </div>
                           )}
                           <motion.a
                             href="#"
-                            onMouseEnter={() => prefetchResource(`/vehicle/${vehicle.id}`, `/api/vehicle/${vehicle.id}`)}
-                            onFocus={() => prefetchResource(`/vehicle/${vehicle.id}`, `/api/vehicle/${vehicle.id}`)}
+                            onMouseEnter={() =>
+                              prefetchResource(
+                                `/vehicle/${vehicle.id}`,
+                                `/api/vehicle/${vehicle.id}`
+                              )
+                            }
+                            onFocus={() =>
+                              prefetchResource(
+                                `/vehicle/${vehicle.id}`,
+                                `/api/vehicle/${vehicle.id}`
+                              )
+                            }
                             className={`flex items-center gap-1 mt-2 pt-2 border-t ${
                               theme === 'dark'
                                 ? 'border-gray-600 text-blue-400 hover:text-primary'

@@ -11,16 +11,22 @@ export const CustomCursor = () => {
     const ring = ringRef.current;
     if (!dot || !ring) return;
 
-    let mx = 0, my = 0, rx = 0, ry = 0;
+    let mx = 0,
+      my = 0,
+      rx = 0,
+      ry = 0;
     let raf = 0;
 
     const onMove = (e: MouseEvent) => {
-      mx = e.clientX; my = e.clientY;
+      mx = e.clientX;
+      my = e.clientY;
       dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
     };
     const onOver = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
-      const interactive = !!t.closest('a, button, [role="button"], input, select, textarea, [data-cursor="hover"]');
+      const interactive = !!t.closest(
+        'a, button, [role="button"], input, select, textarea, [data-cursor="hover"]'
+      );
       dot.style.width = interactive ? '14px' : '8px';
       dot.style.height = interactive ? '14px' : '8px';
       ring.style.width = interactive ? '44px' : '32px';

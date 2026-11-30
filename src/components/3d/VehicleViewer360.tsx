@@ -9,7 +9,7 @@ interface VehicleViewer360Props {
   wheelOptions?: { name: string; image: string }[];
 }
 
-export const VehicleViewer360: React.FC<VehicleViewer360Props> = ({ 
+export const VehicleViewer360: React.FC<VehicleViewer360Props> = ({
   vehicleName = 'Toyota Crown 2022',
   brandImage = 'https://images.pexels.com/photos/36317642/pexels-photo-36317642.png',
   colors = [],

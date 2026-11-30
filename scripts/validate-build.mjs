@@ -65,8 +65,13 @@ for (const [file, route, expectedTitle] of PAGES) {
   check(!html.includes('undefined'), `${file}: contains the string "undefined"`);
   check(!html.includes('Lorem ipsum'), `${file}: contains Lorem ipsum`);
 
-  if (expectedTitle) check(title === expectedTitle, `${file}: title is "${title}", expected "${expectedTitle}"`);
-  if (canonical) check(canonical.endsWith(route), `${file}: canonical "${canonical}" does not end with ${route}`);
+  if (expectedTitle)
+    check(title === expectedTitle, `${file}: title is "${title}", expected "${expectedTitle}"`);
+  if (canonical)
+    check(
+      canonical.endsWith(route),
+      `${file}: canonical "${canonical}" does not end with ${route}`
+    );
 
   if (title) {
     // The same route is written twice (flat .html and directory index.html),
@@ -103,8 +108,16 @@ check(!!sitemap, 'missing sitemap.xml');
 if (sitemap) {
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   check(urls.length >= 10, `sitemap only lists ${urls.length} urls`);
-  check(urls.every((u) => u.startsWith('https://www.autosparkbd.com')), 'sitemap contains a non canonical host');
-  check(!urls.some((u) => u.includes('/checkout') || u.includes('/cart') || u.includes('/inventory-management')), 'sitemap contains a noindex route');
+  check(
+    urls.every((u) => u.startsWith('https://www.autosparkbd.com')),
+    'sitemap contains a non canonical host'
+  );
+  check(
+    !urls.some(
+      (u) => u.includes('/checkout') || u.includes('/cart') || u.includes('/inventory-management')
+    ),
+    'sitemap contains a noindex route'
+  );
   notes.push(`sitemap lists ${urls.length} urls`);
 }
 
@@ -112,7 +125,10 @@ if (sitemap) {
 const robots = read(path.join(DIST, 'robots.txt'));
 check(!!robots, 'missing robots.txt');
 if (robots) {
-  check(robots.includes('Sitemap: https://www.autosparkbd.com/sitemap.xml'), 'robots.txt is missing the sitemap reference');
+  check(
+    robots.includes('Sitemap: https://www.autosparkbd.com/sitemap.xml'),
+    'robots.txt is missing the sitemap reference'
+  );
   check(/Disallow: \/api\//.test(robots), 'robots.txt does not disallow /api/');
 }
 
@@ -165,7 +181,10 @@ const indexHtml = read(path.join(DIST, 'index.html')) || '';
 check(!/src="\/src\/main\.tsx"/.test(indexHtml), 'dist/index.html still points at the dev entry');
 check(!indexHtml.includes('ipapi.co'), 'dist/index.html still calls ipapi.co');
 check(!indexHtml.includes('agents.do-ai.run'), 'dist/index.html still loads the dead chat widget');
-check(!indexHtml.includes('cdn.jsdelivr.net/gh/hiunicornstudio'), 'dist/index.html still loads the unused Unicorn Studio script');
+check(
+  !indexHtml.includes('cdn.jsdelivr.net/gh/hiunicornstudio'),
+  'dist/index.html still loads the unused Unicorn Studio script'
+);
 
 console.log(notes.join('\n'));
 console.log('');

@@ -11,11 +11,11 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
   const isDark = theme === 'dark';
   const containerRef = useRef<HTMLDivElement>(null);
   const [mouseX, setMouseX] = useState(0);
-  
+
   // Scroll-based animations
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end start"]
+    offset: ['start start', 'end start'],
   });
 
   // Smooth spring for scroll
@@ -57,16 +57,15 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
       style={{ opacity, scale }}
     >
       {/* ========== SKY LAYER (Slowest) ========== */}
-      <motion.div
-        className="absolute inset-0"
-        style={{ y: skyY }}
-      >
+      <motion.div className="absolute inset-0" style={{ y: skyY }}>
         {/* Gradient Sky */}
-        <div className={`absolute inset-0 ${
-          isDark 
-            ? 'bg-gradient-to-b from-slate-950 via-blue-950/80 to-red-950/60'
-            : 'bg-gradient-to-b from-orange-200 via-rose-300/50 to-amber-600/30'
-        }`} />
+        <div
+          className={`absolute inset-0 ${
+            isDark
+              ? 'bg-gradient-to-b from-slate-950 via-blue-950/80 to-red-950/60'
+              : 'bg-gradient-to-b from-orange-200 via-rose-300/50 to-amber-600/30'
+          }`}
+        />
 
         {/* Stars (dark mode) / Sun rays (light mode) */}
         {isDark ? (
@@ -94,8 +93,8 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
             {/* Moon */}
             <motion.div
               className="absolute w-20 h-20 rounded-full bg-gradient-to-br from-gray-200 to-gray-400"
-              style={{ 
-                right: '15%', 
+              style={{
+                right: '15%',
                 top: '10%',
                 boxShadow: '0 0 60px rgba(255,255,255,0.3)',
                 transform: `translateX(${mouseX * -10}px)`,
@@ -107,8 +106,8 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
             {/* Sun with rays */}
             <motion.div
               className="absolute w-32 h-32 rounded-full"
-              style={{ 
-                right: '20%', 
+              style={{
+                right: '20%',
                 top: '8%',
                 background: 'radial-gradient(circle, #FCD34D 0%, #F59E0B 50%, transparent 70%)',
                 boxShadow: '0 0 100px rgba(251, 191, 36, 0.6)',
@@ -139,15 +138,15 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
       {/* ========== CITY LAYER (Medium Speed) ========== */}
       <motion.div
         className="absolute inset-x-0 bottom-0 h-[60%]"
-        style={{ 
+        style={{
           y: cityY,
           x: mouseX * -20,
         }}
       >
         {/* City Skyline - Buildings */}
-        <svg 
-          className="absolute bottom-[25%] w-full h-[50%]" 
-          viewBox="0 0 1920 400" 
+        <svg
+          className="absolute bottom-[25%] w-full h-[50%]"
+          viewBox="0 0 1920 400"
           preserveAspectRatio="xMidYMax slice"
         >
           <defs>
@@ -158,14 +157,14 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
             </linearGradient>
             {/* Window glow */}
             <filter id="windowGlow">
-              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feGaussianBlur stdDeviation="2" result="coloredBlur" />
               <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
-          
+
           {/* Far buildings (silhouette) */}
           <g opacity={isDark ? 0.6 : 0.4}>
             <rect x="50" y="150" width="80" height="250" fill={isDark ? '#1F2937' : '#9CA3AF'} />
@@ -185,7 +184,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
             {/* Left tall building */}
             <rect x="100" y="120" width="120" height="280" fill="url(#buildingGrad)" />
             {/* Windows */}
-            {[...Array(8)].map((_, row) => (
+            {[...Array(8)].map((_, row) =>
               [...Array(4)].map((_, col) => (
                 <motion.rect
                   key={`w1-${row}-${col}`}
@@ -200,13 +199,13 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
                   transition={{ duration: 3 + Math.random() * 2, repeat: Infinity }}
                 />
               ))
-            ))}
+            )}
 
             {/* Center skyscraper */}
             <rect x="880" y="50" width="160" height="350" fill="url(#buildingGrad)" />
             <polygon points="880,50 960,0 1040,50" fill={isDark ? '#4B5563' : '#6B7280'} />
             {/* Windows */}
-            {[...Array(12)].map((_, row) => (
+            {[...Array(12)].map((_, row) =>
               [...Array(5)].map((_, col) => (
                 <motion.rect
                   key={`w2-${row}-${col}`}
@@ -221,11 +220,11 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
                   transition={{ duration: 2 + Math.random() * 3, repeat: Infinity }}
                 />
               ))
-            ))}
+            )}
 
             {/* Right buildings */}
             <rect x="1650" y="100" width="140" height="300" fill="url(#buildingGrad)" />
-            {[...Array(9)].map((_, row) => (
+            {[...Array(9)].map((_, row) =>
               [...Array(4)].map((_, col) => (
                 <motion.rect
                   key={`w3-${row}-${col}`}
@@ -240,34 +239,42 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
                   transition={{ duration: 2.5 + Math.random() * 2, repeat: Infinity }}
                 />
               ))
-            ))}
+            )}
           </g>
 
           {/* Cityscape reflection/glow at bottom */}
-          <rect x="0" y="380" width="1920" height="20" fill={isDark ? 'rgba(251, 191, 36, 0.1)' : 'rgba(251, 191, 36, 0.05)'} />
+          <rect
+            x="0"
+            y="380"
+            width="1920"
+            height="20"
+            fill={isDark ? 'rgba(251, 191, 36, 0.1)' : 'rgba(251, 191, 36, 0.05)'}
+          />
         </svg>
 
         {/* City ambient glow */}
-        <div className={`absolute bottom-[20%] left-0 right-0 h-32 ${
-          isDark 
-            ? 'bg-gradient-to-t from-amber-500/10 via-orange-500/5 to-transparent'
-            : 'bg-gradient-to-t from-orange-300/20 via-amber-200/10 to-transparent'
-        }`} />
+        <div
+          className={`absolute bottom-[20%] left-0 right-0 h-32 ${
+            isDark
+              ? 'bg-gradient-to-t from-amber-500/10 via-orange-500/5 to-transparent'
+              : 'bg-gradient-to-t from-orange-300/20 via-amber-200/10 to-transparent'
+          }`}
+        />
       </motion.div>
 
       {/* ========== ROAD LAYER (Fastest) ========== */}
       <motion.div
         className="absolute inset-x-0 bottom-0 h-[50%]"
-        style={{ 
+        style={{
           y: roadY,
           perspective: '1000px',
         }}
       >
         {/* Road Surface with Perspective */}
-        <div 
+        <div
           className="absolute inset-x-0 bottom-0 h-full"
           style={{
-            background: isDark 
+            background: isDark
               ? 'linear-gradient(to bottom, #1F2937 0%, #111827 100%)'
               : 'linear-gradient(to bottom, #4B5563 0%, #374151 100%)',
             transform: 'perspective(800px) rotateX(60deg)',
@@ -275,7 +282,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
           }}
         >
           {/* Road texture lines */}
-          <div 
+          <div
             className="absolute inset-0 opacity-20"
             style={{
               backgroundImage: `repeating-linear-gradient(
@@ -292,7 +299,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
         {/* Center Road Lines - Animated */}
         <motion.div
           className="absolute left-1/2 -translate-x-1/2 bottom-0 w-4"
-          style={{ 
+          style={{
             height: '150%',
             y: roadLineOffset,
           }}
@@ -304,7 +311,9 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
               style={{
                 bottom: `${i * 100}px`,
                 opacity: 0.9,
-                boxShadow: isDark ? '0 0 10px rgba(251, 191, 36, 0.5)' : '0 0 8px rgba(234, 179, 8, 0.4)',
+                boxShadow: isDark
+                  ? '0 0 10px rgba(251, 191, 36, 0.5)'
+                  : '0 0 8px rgba(234, 179, 8, 0.4)',
               }}
             />
           ))}
@@ -313,7 +322,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
         {/* Side Lane Markers */}
         <motion.div
           className="absolute left-[20%] bottom-0 w-1"
-          style={{ 
+          style={{
             height: '150%',
             y: roadLineOffset,
           }}
@@ -328,7 +337,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
         </motion.div>
         <motion.div
           className="absolute right-[20%] bottom-0 w-1"
-          style={{ 
+          style={{
             height: '150%',
             y: roadLineOffset,
           }}
@@ -343,22 +352,28 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
         </motion.div>
 
         {/* Road Edge Lines */}
-        <div 
+        <div
           className={`absolute left-[10%] bottom-0 w-2 h-full ${isDark ? 'bg-white/30' : 'bg-white/50'}`}
-          style={{ transform: 'perspective(800px) rotateX(60deg)', transformOrigin: 'bottom center' }}
+          style={{
+            transform: 'perspective(800px) rotateX(60deg)',
+            transformOrigin: 'bottom center',
+          }}
         />
-        <div 
+        <div
           className={`absolute right-[10%] bottom-0 w-2 h-full ${isDark ? 'bg-white/30' : 'bg-white/50'}`}
-          style={{ transform: 'perspective(800px) rotateX(60deg)', transformOrigin: 'bottom center' }}
+          style={{
+            transform: 'perspective(800px) rotateX(60deg)',
+            transformOrigin: 'bottom center',
+          }}
         />
       </motion.div>
 
       {/* ========== CAR DASHBOARD VIEW ========== */}
       <div className="absolute inset-x-0 bottom-0 h-[25%] pointer-events-none">
         {/* Dashboard silhouette */}
-        <svg 
-          className="absolute bottom-0 w-full h-full" 
-          viewBox="0 0 1920 300" 
+        <svg
+          className="absolute bottom-0 w-full h-full"
+          viewBox="0 0 1920 300"
           preserveAspectRatio="xMidYMax slice"
         >
           <defs>
@@ -367,21 +382,28 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
               <stop offset="100%" stopColor={isDark ? '#111827' : '#1F2937'} />
             </linearGradient>
           </defs>
-          
+
           {/* Dashboard shape */}
           <path
             d="M0,300 L0,200 Q200,180 400,190 L500,185 Q960,150 1420,185 L1520,190 Q1720,180 1920,200 L1920,300 Z"
             fill="url(#dashGrad)"
           />
-          
+
           {/* Steering wheel hint */}
-          <ellipse cx="960" cy="280" rx="120" ry="80" fill={isDark ? '#374151' : '#4B5563'} opacity="0.8" />
+          <ellipse
+            cx="960"
+            cy="280"
+            rx="120"
+            ry="80"
+            fill={isDark ? '#374151' : '#4B5563'}
+            opacity="0.8"
+          />
           <ellipse cx="960" cy="280" rx="80" ry="50" fill={isDark ? '#1F2937' : '#374151'} />
-          
+
           {/* Speedometer cluster */}
           <circle cx="400" cy="220" r="60" fill={isDark ? '#111827' : '#1F2937'} />
           <circle cx="400" cy="220" r="50" fill={isDark ? '#1F2937' : '#374151'} opacity="0.8" />
-          
+
           {/* RPM cluster */}
           <circle cx="1520" cy="220" r="60" fill={isDark ? '#111827' : '#1F2937'} />
           <circle cx="1520" cy="220" r="50" fill={isDark ? '#1F2937' : '#374151'} opacity="0.8" />
@@ -392,7 +414,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
           className="absolute left-[19%] bottom-[25%] w-1 h-10 origin-bottom"
           style={{ background: 'linear-gradient(to top, #EF4444, #F87171)' }}
           animate={{ rotate: [-30, 60, 30, 45, 35] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         />
 
         {/* Digital speed display */}
@@ -402,9 +424,11 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
           transition={{ duration: 0.5, repeat: Infinity }}
         >
           <motion.span
-            animate={{ 
-              // Simulating speed increasing
-            }}
+            animate={
+              {
+                // Simulating speed increasing
+              }
+            }
           >
             88
           </motion.span>
@@ -427,7 +451,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
             filter: 'blur(20px)',
           }}
         />
-        
+
         {/* Right headlight beam */}
         <motion.div
           className="absolute bottom-0 right-[30%] w-[20%] h-[60%]"
@@ -461,11 +485,14 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
 
       {/* ========== ATMOSPHERIC EFFECTS ========== */}
       {/* Fog/Mist at horizon */}
-      <div className={`absolute inset-x-0 bottom-[40%] h-32 ${
-        isDark 
-          ? 'bg-gradient-to-t from-transparent via-slate-900/50 to-transparent'
-          : 'bg-gradient-to-t from-transparent via-white/30 to-transparent'
-      }`} style={{ filter: 'blur(10px)' }} />
+      <div
+        className={`absolute inset-x-0 bottom-[40%] h-32 ${
+          isDark
+            ? 'bg-gradient-to-t from-transparent via-slate-900/50 to-transparent'
+            : 'bg-gradient-to-t from-transparent via-white/30 to-transparent'
+        }`}
+        style={{ filter: 'blur(10px)' }}
+      />
 
       {/* Road dust particles */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -487,7 +514,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
               duration: 3 + Math.random() * 2,
               repeat: Infinity,
               delay: Math.random() * 3,
-              ease: "easeOut",
+              ease: 'easeOut',
             }}
           />
         ))}
@@ -498,8 +525,8 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
         className="absolute left-[5%] top-[40%] w-4 h-4 rounded-full"
         style={{
           background: isDark ? '#FCD34D' : '#F59E0B',
-          boxShadow: isDark 
-            ? '0 0 30px 15px rgba(251, 191, 36, 0.4)' 
+          boxShadow: isDark
+            ? '0 0 30px 15px rgba(251, 191, 36, 0.4)'
             : '0 0 25px 10px rgba(245, 158, 11, 0.3)',
         }}
         animate={{
@@ -511,15 +538,15 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
           duration: 4,
           repeat: Infinity,
           delay: 0,
-          ease: "linear",
+          ease: 'linear',
         }}
       />
       <motion.div
         className="absolute right-[5%] top-[40%] w-4 h-4 rounded-full"
         style={{
           background: isDark ? '#FCD34D' : '#F59E0B',
-          boxShadow: isDark 
-            ? '0 0 30px 15px rgba(251, 191, 36, 0.4)' 
+          boxShadow: isDark
+            ? '0 0 30px 15px rgba(251, 191, 36, 0.4)'
             : '0 0 25px 10px rgba(245, 158, 11, 0.3)',
         }}
         animate={{
@@ -531,7 +558,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
           duration: 4,
           repeat: Infinity,
           delay: 2,
-          ease: "linear",
+          ease: 'linear',
         }}
       />
 
@@ -554,7 +581,7 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
               duration: 0.5,
               repeat: Infinity,
               delay: i * 0.3,
-              ease: "linear",
+              ease: 'linear',
             }}
           />
         ))}
@@ -577,14 +604,14 @@ export const DriveIntoTunnel: React.FC<DriveIntoTunnelProps> = ({ className = ''
               duration: 0.5,
               repeat: Infinity,
               delay: i * 0.3,
-              ease: "linear",
+              ease: 'linear',
             }}
           />
         ))}
       </div>
 
       {/* Vignette overlay */}
-      <div 
+      <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.4) 100%)',

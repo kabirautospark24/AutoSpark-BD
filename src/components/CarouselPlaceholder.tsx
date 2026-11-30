@@ -9,9 +9,10 @@ export const CarouselPlaceholder = ({
   theme,
   showLoadingText = true,
 }: CarouselPlaceholderProps) => {
-  const baseShimmerGradient = theme === 'dark'
-    ? 'linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%)'
-    : 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)';
+  const baseShimmerGradient =
+    theme === 'dark'
+      ? 'linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%)'
+      : 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)';
 
   const shimmerVariants: Variants = {
     initial: { backgroundPosition: '200% center' },

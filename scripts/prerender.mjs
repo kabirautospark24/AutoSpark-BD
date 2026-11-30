@@ -66,7 +66,7 @@ function installBrowserShims() {
     removeEventListener: noop,
     querySelector: () => null,
     querySelectorAll: () => [],
-    getContext: () => null,
+    getContext: (type) => (type === 'webgl' || type === 'experimental-webgl' ? {} : null),
     getBoundingClientRect: () => ({ top: 0, left: 0, width: 0, height: 0, right: 0, bottom: 0 }),
     focus: noop,
     blur: noop,
@@ -92,7 +92,13 @@ function installBrowserShims() {
   const windowStub = {
     document: documentStub,
     navigator: { userAgent: 'node', language: 'en-US', languages: ['en-US'], platform: 'node' },
-    location: { href: 'http://localhost/', pathname: '/', search: '', hash: '', origin: 'http://localhost' },
+    location: {
+      href: 'http://localhost/',
+      pathname: '/',
+      search: '',
+      hash: '',
+      origin: 'http://localhost',
+    },
     history: { pushState: noop, replaceState: noop, scrollRestoration: 'auto' },
     localStorage,
     sessionStorage,
@@ -209,7 +215,11 @@ function applyBody(shell, bodyHtml) {
 }
 
 function escapeXml(value) {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function buildSitemap(routes, siteUrl) {
@@ -347,9 +357,13 @@ async function generateShareImages(routes) {
   const background = path.join(ROOT, OG_BACKGROUND);
   let base;
   try {
-    base = await sharp(background).resize(1200, 630, { fit: 'cover', position: 'centre' }).toBuffer();
+    base = await sharp(background)
+      .resize(1200, 630, { fit: 'cover', position: 'centre' })
+      .toBuffer();
   } catch (error) {
-    console.warn(`[prerender] share image background missing (${OG_BACKGROUND}), using flat images`);
+    console.warn(
+      `[prerender] share image background missing (${OG_BACKGROUND}), using flat images`
+    );
     base = null;
   }
 
@@ -459,7 +473,10 @@ async function main() {
     } catch (error) {
       console.warn(`[prerender] 404 body render failed: ${error?.message ?? error}`);
     }
-    await fs.writeFile(path.join(DIST, '404.html'), applyBody(applyHead(shell, headHtml), bodyHtml));
+    await fs.writeFile(
+      path.join(DIST, '404.html'),
+      applyBody(applyHead(shell, headHtml), bodyHtml)
+    );
     written.push('/404');
   }
 

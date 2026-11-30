@@ -34,7 +34,7 @@ export const UnicornBackground = ({
 
     // Start initialization after component mounts
     const timer = setTimeout(initUnicorn, 300);
-    
+
     return () => clearTimeout(timer);
   }, []);
 

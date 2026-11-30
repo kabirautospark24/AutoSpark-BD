@@ -20,7 +20,7 @@ const CartPage: React.FC = () => {
   const { theme } = useTheme();
   const { language } = useLanguage();
   const { cartItems, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
-  
+
   const isDark = theme === 'dark';
   const [couponInput, setCouponInput] = useState<string>('');
   const [appliedCoupon, setAppliedCoupon] = useState<string>('');
@@ -93,7 +93,13 @@ const CartPage: React.FC = () => {
 
   // Handle shipping cost change (free over threshold)
   useEffect(() => {
-    setShippingCost(cartTotal - couponDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : shippingMethod === 'dhaka' ? 100 : 200);
+    setShippingCost(
+      cartTotal - couponDiscount >= FREE_SHIPPING_THRESHOLD
+        ? 0
+        : shippingMethod === 'dhaka'
+          ? 100
+          : 200
+    );
   }, [shippingMethod, cartTotal, couponDiscount]);
 
   // Calculate discount
@@ -101,18 +107,25 @@ const CartPage: React.FC = () => {
     const code = coupon.trim().toUpperCase();
     // Demo coupon codes
     const coupons: { [key: string]: number } = {
-      'WELCOME10': 0.10,
-      'SAVE15': 0.15,
-      'SUMMER20': 0.20,
-      'GIFT50': 50,
+      WELCOME10: 0.1,
+      SAVE15: 0.15,
+      SUMMER20: 0.2,
+      GIFT50: 50,
     };
 
-    if (!code) { setCouponError('Enter a coupon code.'); return; }
-    if (appliedCoupon === code && couponDiscount > 0) { setCouponError('Coupon already applied.'); return; }
+    if (!code) {
+      setCouponError('Enter a coupon code.');
+      return;
+    }
+    if (appliedCoupon === code && couponDiscount > 0) {
+      setCouponError('Coupon already applied.');
+      return;
+    }
     if (coupons[code]) {
-      const discountValue = typeof coupons[code] === 'number' && coupons[code] < 1
-        ? cartTotal * coupons[code]
-        : coupons[code];
+      const discountValue =
+        typeof coupons[code] === 'number' && coupons[code] < 1
+          ? cartTotal * coupons[code]
+          : coupons[code];
       setCouponDiscount(discountValue);
       setAppliedCoupon(code);
       setCouponError('');
@@ -121,7 +134,12 @@ const CartPage: React.FC = () => {
     }
   };
 
-  const handleRemoveCoupon = () => { setAppliedCoupon(''); setCouponInput(''); setCouponDiscount(0); setCouponError(''); };
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon('');
+    setCouponInput('');
+    setCouponDiscount(0);
+    setCouponError('');
+  };
 
   // Calculate totals
   const subtotal = cartTotal;
@@ -130,9 +148,13 @@ const CartPage: React.FC = () => {
   const grandTotal = Math.max(0, subtotal - discount + shipping);
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} transition-colors duration-300`}>
+    <div
+      className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} transition-colors duration-300`}
+    >
       {/* Header */}
-      <div className={`sticky top-0 z-40 ${isDark ? 'bg-gray-800' : 'bg-white'} shadow-md transition-colors duration-300`}>
+      <div
+        className={`sticky top-0 z-40 ${isDark ? 'bg-gray-800' : 'bg-white'} shadow-md transition-colors duration-300`}
+      >
         <div className="max-w-7xl mx-auto px-4 py-6 flex items-center gap-3">
           <ShoppingCart size={28} className="text-blue-500" />
           <div>
@@ -152,9 +174,7 @@ const CartPage: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`rounded-2xl p-12 text-center ${
-              isDark ? 'bg-gray-800' : 'bg-white'
-            }`}
+            className={`rounded-2xl p-12 text-center ${isDark ? 'bg-gray-800' : 'bg-white'}`}
           >
             <ShoppingBag size={64} className="mx-auto text-gray-400 mb-4" />
             <h2 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
@@ -183,9 +203,11 @@ const CartPage: React.FC = () => {
                 className={`rounded-2xl overflow-hidden ${isDark ? 'bg-gray-800' : 'bg-white shadow-lg'}`}
               >
                 {/* Table Header */}
-                <div className={`hidden md:grid grid-cols-4 gap-4 p-6 font-semibold ${
-                  isDark ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                }`}>
+                <div
+                  className={`hidden md:grid grid-cols-4 gap-4 p-6 font-semibold ${
+                    isDark ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
+                  }`}
+                >
                   <div>{t('product')}</div>
                   <div className="text-center">{t('price')}</div>
                   <div className="text-center">{t('quantity')}</div>
@@ -209,15 +231,22 @@ const CartPage: React.FC = () => {
                           <div className="md:col-span-1">
                             <div className="flex gap-4">
                               <img
-                                src={item.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100'}
+                                src={
+                                  item.image ||
+                                  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100'
+                                }
                                 alt={item.name}
                                 className="w-16 h-16 object-cover rounded-lg bg-gray-200"
                               />
                               <div>
-                                <p className={`font-semibold line-clamp-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                                <p
+                                  className={`font-semibold line-clamp-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
+                                >
                                   {item.name}
                                 </p>
-                                <p className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                                <p
+                                  className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                                >
                                   SKU: {item.id.slice(0, 8).toUpperCase()}
                                 </p>
                               </div>
@@ -226,19 +255,25 @@ const CartPage: React.FC = () => {
 
                           {/* Price */}
                           <div className="text-center">
-                            <p className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                            <p
+                              className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            >
                               ৳{item.price.toLocaleString()}
                             </p>
-                            <p className={`text-xs md:hidden ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                            <p
+                              className={`text-xs md:hidden ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                            >
                               {t('price')}
                             </p>
                           </div>
 
                           {/* Quantity Controls */}
                           <div className="flex justify-center">
-                            <div className={`flex items-center border rounded-lg ${
-                              isDark ? 'border-gray-600' : 'border-gray-300'
-                            }`}>
+                            <div
+                              className={`flex items-center border rounded-lg ${
+                                isDark ? 'border-gray-600' : 'border-gray-300'
+                              }`}
+                            >
                               <motion.button
                                 whileHover={{ backgroundColor: isDark ? '#374151' : '#f3f4f6' }}
                                 whileTap={{ scale: 0.95 }}
@@ -246,19 +281,29 @@ const CartPage: React.FC = () => {
                                 aria-label={language === 'bn' ? 'পরিমাণ কমান' : 'Decrease quantity'}
                                 className="p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
                               >
-                                <Minus size={16} className={isDark ? 'text-gray-400' : 'text-gray-600'} />
+                                <Minus
+                                  size={16}
+                                  className={isDark ? 'text-gray-400' : 'text-gray-600'}
+                                />
                               </motion.button>
-                              <span className={`w-12 text-center font-semibold ${isDark ? 'text-white bg-gray-700' : 'text-gray-900 bg-white'}`}>
+                              <span
+                                className={`w-12 text-center font-semibold ${isDark ? 'text-white bg-gray-700' : 'text-gray-900 bg-white'}`}
+                              >
                                 {item.quantity}
                               </span>
                               <motion.button
                                 whileHover={{ backgroundColor: isDark ? '#374151' : '#f3f4f6' }}
                                 whileTap={{ scale: 0.95 }}
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                aria-label={language === 'bn' ? 'পরিমাণ বাড়ান' : 'Increase quantity'}
+                                aria-label={
+                                  language === 'bn' ? 'পরিমাণ বাড়ান' : 'Increase quantity'
+                                }
                                 className="p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
                               >
-                                <Plus size={16} className={isDark ? 'text-gray-400' : 'text-gray-600'} />
+                                <Plus
+                                  size={16}
+                                  className={isDark ? 'text-gray-400' : 'text-gray-600'}
+                                />
                               </motion.button>
                             </div>
                           </div>
@@ -266,7 +311,9 @@ const CartPage: React.FC = () => {
                           {/* Total & Remove */}
                           <div className="flex justify-between md:justify-end items-center gap-4">
                             <div className="text-right">
-                              <p className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                              <p
+                                className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}
+                              >
                                 ৳{(item.price * item.quantity).toLocaleString()}
                               </p>
                             </div>
@@ -289,7 +336,9 @@ const CartPage: React.FC = () => {
 
                 {/* Clear Cart Button */}
                 {cartItems.length > 0 && (
-                  <div className={`p-4 md:p-6 border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
+                  <div
+                    className={`p-4 md:p-6 border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                  >
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
@@ -320,7 +369,9 @@ const CartPage: React.FC = () => {
 
                 {/* Shipping Method */}
                 <div className="mb-6">
-                  <p className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <p
+                    className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  >
                     {t('shipping')}
                   </p>
                   <div className="space-y-2">
@@ -332,8 +383,12 @@ const CartPage: React.FC = () => {
                         key={method.id}
                         className={`flex items-center p-3 rounded-lg cursor-pointer border transition-colors ${
                           shippingMethod === method.id
-                            ? isDark ? 'border-blue-500 bg-blue-500/10' : 'border-blue-500 bg-blue-50'
-                            : isDark ? 'border-gray-600 hover:border-gray-500' : 'border-gray-200 hover:border-gray-300'
+                            ? isDark
+                              ? 'border-blue-500 bg-blue-500/10'
+                              : 'border-blue-500 bg-blue-50'
+                            : isDark
+                              ? 'border-gray-600 hover:border-gray-500'
+                              : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
                         <input
@@ -359,7 +414,9 @@ const CartPage: React.FC = () => {
 
                 {/* Coupon Code */}
                 <div className="mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
-                  <p className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
+                  <p
+                    className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                  >
                     {t('couponCode')}
                   </p>
                   <div className="flex gap-2">
@@ -387,11 +444,19 @@ const CartPage: React.FC = () => {
                   <p className={`text-xs mt-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
                     Try: WELCOME10, SAVE15, SUMMER20 · Free shipping over ৳2,000
                   </p>
-                  {couponError && <p role="alert" className="text-xs mt-2 text-red-600">{couponError}</p>}
+                  {couponError && (
+                    <p role="alert" className="text-xs mt-2 text-red-600">
+                      {couponError}
+                    </p>
+                  )}
                   {appliedCoupon && couponDiscount > 0 && !couponError && (
                     <div className="mt-2 flex items-center gap-2 text-xs">
-                      <span className="px-2 py-1 rounded bg-green-100 text-green-800">{appliedCoupon} applied</span>
-                      <button onClick={handleRemoveCoupon} className="underline">Remove</button>
+                      <span className="px-2 py-1 rounded bg-green-100 text-green-800">
+                        {appliedCoupon} applied
+                      </span>
+                      <button onClick={handleRemoveCoupon} className="underline">
+                        Remove
+                      </button>
                     </div>
                   )}
                 </div>
@@ -399,7 +464,9 @@ const CartPage: React.FC = () => {
                 {/* Price Breakdown */}
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between">
-                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>{t('subtotal')}</span>
+                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                      {t('subtotal')}
+                    </span>
                     <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                       ৳{subtotal.toLocaleString()}
                     </span>
@@ -411,13 +478,19 @@ const CartPage: React.FC = () => {
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>{t('shipping')}</span>
+                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                      {t('shipping')}
+                    </span>
                     <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                       ৳{shipping.toLocaleString()}
                     </span>
                   </div>
-                  <div className={`pt-3 border-t flex justify-between ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <span className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <div
+                    className={`pt-3 border-t flex justify-between ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
+                  >
+                    <span
+                      className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}
+                    >
                       {t('grandTotal')}
                     </span>
                     <span className="font-bold text-lg bg-gradient-to-r from-[#D6001C] to-[#9F0013] bg-clip-text text-transparent">
@@ -438,11 +511,15 @@ const CartPage: React.FC = () => {
                 </motion.button>
 
                 {/* Secure Badge */}
-                <div className={`flex items-center justify-center gap-2 py-3 rounded-lg ${
-                  isDark ? 'bg-gray-700' : 'bg-gray-100'
-                }`}>
+                <div
+                  className={`flex items-center justify-center gap-2 py-3 rounded-lg ${
+                    isDark ? 'bg-gray-700' : 'bg-gray-100'
+                  }`}
+                >
                   <Lock size={16} className="text-green-500" />
-                  <span className={`text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                  <span
+                    className={`text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                  >
                     {t('secureBadge')}
                   </span>
                 </div>

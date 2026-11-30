@@ -51,7 +51,11 @@ export const SITE = {
   },
   geo: { lat: 24.3745, lng: 88.6042 },
   openingHours: [
-    { days: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:00', closes: '18:00' },
+    {
+      days: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      opens: '09:00',
+      closes: '18:00',
+    },
   ],
   hoursDisplay: 'Sa-Th 09:00-18:00',
   logo: `${SITE_URL}/logo/logoAS3.svg`,
@@ -113,13 +117,62 @@ export const ROUTES: RouteSeo[] = [
     changefreq: 'daily',
   },
   {
+    path: '/brands',
+    title: 'Vehicle Brands',
+    description:
+      'Browse the vehicle brands currently listed by Auto Spark BD in Rajshahi, with direct links to each make and its available models.',
+    h1: 'Vehicle Brands',
+    image: '/og/inventory.png',
+    breadcrumbs: [
+      home,
+      { name: 'Inventory', path: '/inventory' },
+      { name: 'Brands', path: '/brands' },
+    ],
+    priority: 0.7,
+    changefreq: 'weekly',
+  },
+  {
+    path: '/japan-import',
+    title: 'Japanese Import Vehicles',
+    description:
+      'Explore Japanese import vehicles listed by Auto Spark BD, with model, year, specification and pricing information.',
+    h1: 'Japanese Import Vehicles',
+    image: '/og/inventory.png',
+    breadcrumbs: [
+      home,
+      { name: 'Inventory', path: '/inventory' },
+      { name: 'Japan import', path: '/japan-import' },
+    ],
+    priority: 0.7,
+    changefreq: 'weekly',
+  },
+  {
+    path: '/brands/:id',
+    title: 'Brand Vehicles',
+    description: 'Browse the currently listed vehicles for this brand at Auto Spark BD, Rajshahi.',
+    h1: 'Brand Vehicles',
+    image: '/og/inventory.png',
+    breadcrumbs: [
+      home,
+      { name: 'Inventory', path: '/inventory' },
+      { name: 'Brands', path: '/brands' },
+      { name: 'Brand', path: '/brands' },
+    ],
+    priority: 0.6,
+    changefreq: 'weekly',
+  },
+  {
     path: '/vehicle/:id',
     title: 'Vehicle Details',
     description:
       'Full specifications, condition report, photos and pricing for this vehicle at Auto Spark BD, Rajshahi. Book a test drive or talk to our sales team today.',
     h1: 'Vehicle details',
     image: '/og/vehicle.png',
-    breadcrumbs: [home, { name: 'Inventory', path: '/inventory' }, { name: 'Vehicle', path: '/vehicle' }],
+    breadcrumbs: [
+      home,
+      { name: 'Inventory', path: '/inventory' },
+      { name: 'Vehicle', path: '/vehicle' },
+    ],
     priority: 0.6,
     changefreq: 'weekly',
   },
@@ -163,7 +216,11 @@ export const ROUTES: RouteSeo[] = [
       'Product specifications, compatibility and pricing for genuine Auto Spark BD accessories, with ordering and delivery across Bangladesh.',
     h1: 'Product details',
     image: '/og/accessories.png',
-    breadcrumbs: [home, { name: 'Accessories', path: '/accessories' }, { name: 'Product', path: '/product' }],
+    breadcrumbs: [
+      home,
+      { name: 'Accessories', path: '/accessories' },
+      { name: 'Product', path: '/product' },
+    ],
     priority: 0.5,
     changefreq: 'weekly',
   },
@@ -265,7 +322,8 @@ export const ROUTES: RouteSeo[] = [
   {
     path: '/payment-success',
     title: 'Payment Received',
-    description: 'Your payment to Auto Spark BD was successful. We will contact you shortly to confirm.',
+    description:
+      'Your payment to Auto Spark BD was successful. We will contact you shortly to confirm.',
     h1: 'Payment Successful',
     breadcrumbs: [home, { name: 'Payment successful', path: '/payment-success' }],
     noindex: true,
@@ -285,7 +343,8 @@ export const ROUTES: RouteSeo[] = [
   {
     path: '/payment-cancel',
     title: 'Payment Cancelled',
-    description: 'Your payment to Auto Spark BD was cancelled. Your items are still saved in your cart.',
+    description:
+      'Your payment to Auto Spark BD was cancelled. Your items are still saved in your cart.',
     h1: 'Payment Cancelled',
     breadcrumbs: [home, { name: 'Payment cancelled', path: '/payment-cancel' }],
     noindex: true,
@@ -315,7 +374,8 @@ export const ROUTES: RouteSeo[] = [
   {
     path: '/color-preview',
     title: 'Colour Preview',
-    description: 'Preview vehicle paint colours before you visit the Auto Spark BD showroom in Rajshahi.',
+    description:
+      'Preview vehicle paint colours before you visit the Auto Spark BD showroom in Rajshahi.',
     h1: 'Vehicle Colour Preview',
     breadcrumbs: [home, { name: 'Colour preview', path: '/color-preview' }],
     noindex: true,

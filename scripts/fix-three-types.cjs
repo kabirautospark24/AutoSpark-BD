@@ -1,9 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const targets = [
-  path.join(__dirname, '..', 'node_modules', '@types', 'three', 'package.json'),
-];
+const targets = [path.join(__dirname, '..', 'node_modules', '@types', 'three', 'package.json')];
 
 let patched = 0;
 

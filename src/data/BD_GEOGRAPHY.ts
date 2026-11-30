@@ -29,7 +29,7 @@ for (const thana of allThanas) {
 for (const district of allDistricts) {
   const districtNameEn = district.name;
   const upazilas = thanasByDistrictId[district.id] || [];
-  
+
   // Sort upazilas alphabetically by English name
   upazilas.sort((a, b) => a.en.localeCompare(b.en));
 

@@ -10,7 +10,11 @@ type Testimonial = {
   quote: string;
 };
 
-const Testimonials: React.FC<{ items: Testimonial[]; language: string; theme: string }> = ({ items, language: _language, theme }) => {
+const Testimonials: React.FC<{ items: Testimonial[]; language: string; theme: string }> = ({
+  items,
+  language: _language,
+  theme,
+}) => {
   return (
     <>
       {items.map((testimonial, index) => (
@@ -21,7 +25,9 @@ const Testimonials: React.FC<{ items: Testimonial[]; language: string; theme: st
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: index * 0.1 }}
         >
-          <Card className={`p-6 h-full ${theme === 'dark' ? 'bg-gray-900/50 border-gray-800' : 'bg-white'} relative`}>
+          <Card
+            className={`p-6 h-full ${theme === 'dark' ? 'bg-gray-900/50 border-gray-800' : 'bg-white'} relative`}
+          >
             <Quote className="absolute top-4 right-4 w-10 h-10 text-[#D6001C]/10" />
             <div className="flex items-center gap-4 mb-4">
               <img
@@ -36,7 +42,9 @@ const Testimonials: React.FC<{ items: Testimonial[]; language: string; theme: st
                 sizes="(max-width: 640px) 56px, 56px"
               />
               <div>
-                <h4 className={`font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{testimonial.name}</h4>
+                <h4 className={`font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  {testimonial.name}
+                </h4>
                 <p className="text-[#D6001C] text-sm">{testimonial.role}</p>
               </div>
             </div>
@@ -45,7 +53,9 @@ const Testimonials: React.FC<{ items: Testimonial[]; language: string; theme: st
                 <Star key={i} className="w-4 h-4 text-yellow-500 fill-yellow-500" />
               ))}
             </div>
-            <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-sm leading-relaxed italic`}>
+            <p
+              className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-sm leading-relaxed italic`}
+            >
               "{testimonial.quote}"
             </p>
           </Card>

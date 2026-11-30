@@ -28,7 +28,9 @@ export const PageHead: React.FC<Props> = ({ path, seo, noindex, jsonLd }) => {
 
   const route = useMemo<RouteSeo>(() => {
     const base = matchRoute(routePath);
-    const merged: RouteSeo = seo ? { ...base, ...seo, path: routePath } : { ...base, path: routePath };
+    const merged: RouteSeo = seo
+      ? { ...base, ...seo, path: routePath }
+      : { ...base, path: routePath };
     if (noindex) merged.noindex = true;
     const extra = [...(merged.extraSchema ?? [])];
     if (jsonLd) extra.push(jsonLd);

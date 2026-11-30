@@ -53,6 +53,8 @@ export { env };
 if (import.meta.env.DEV) {
   const missing = OPTIONAL_KEYS.filter((k) => !env[k]);
   if (missing.length) {
-    console.info(`[env] Optional client vars not set, using same-origin fallbacks: ${missing.join(', ')}`);
+    console.info(
+      `[env] Optional client vars not set, using same-origin fallbacks: ${missing.join(', ')}`
+    );
   }
 }

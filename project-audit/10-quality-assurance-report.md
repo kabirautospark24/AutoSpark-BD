@@ -1,5 +1,7 @@
 ﻿# 10 — Quality Assurance Report
 
+> Historical snapshot. Final verification supersedes this report in `project-audit/11-final-implementation-verification-report.md`.
+
 Date: 2026-11-08
 Scope: foundation + shared chrome + critical defects (roadmap Phases 1–3). Phases 4–6 are documented but not fully executed.
 

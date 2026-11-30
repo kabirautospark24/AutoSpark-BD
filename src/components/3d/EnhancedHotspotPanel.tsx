@@ -1,14 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  X, 
-  Play, 
-  Zap,
-  CheckCircle2,
-  ArrowRight,
-  Share2,
-  BookmarkPlus
-} from 'lucide-react';
+import { X, Play, Zap, CheckCircle2, ArrowRight, Share2, BookmarkPlus } from 'lucide-react';
 
 export interface HotspotFeature {
   id: string;
@@ -36,9 +28,9 @@ interface EnhancedHotspotPanelProps {
 }
 
 const defaultSpecs: Record<string, string> = {
-  'Material': 'Premium aluminum alloy',
-  'Weight': 'Reduced vs standard',
-  'Durability': 'Weather resistant',
+  Material: 'Premium aluminum alloy',
+  Weight: 'Reduced vs standard',
+  Durability: 'Weather resistant',
 };
 
 const defaultFeatures: HotspotFeature[] = [
@@ -67,9 +59,10 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.3 }}
         className={`absolute z-50 rounded-xl shadow-2xl overflow-hidden backdrop-blur-sm
-          ${isDarkTheme
-            ? 'bg-slate-900/95 border border-slate-700/50 text-white'
-            : 'bg-white/95 border border-gray-200/50 text-slate-900'
+          ${
+            isDarkTheme
+              ? 'bg-slate-900/95 border border-slate-700/50 text-white'
+              : 'bg-white/95 border border-gray-200/50 text-slate-900'
           }
           w-80 sm:w-96
         `}
@@ -97,8 +90,8 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                       ? 'bg-amber-500/20 text-amber-400'
                       : 'bg-amber-100 text-amber-600'
                     : isDarkTheme
-                    ? 'hover:bg-slate-800 text-slate-400'
-                    : 'hover:bg-gray-100 text-gray-600'
+                      ? 'hover:bg-slate-800 text-slate-400'
+                      : 'hover:bg-gray-100 text-gray-600'
                 }`}
               >
                 <BookmarkPlus size={18} />
@@ -118,7 +111,9 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className={`flex gap-2 px-4 pt-3 border-b ${isDarkTheme ? 'border-slate-700/50' : 'border-gray-200'}`}>
+        <div
+          className={`flex gap-2 px-4 pt-3 border-b ${isDarkTheme ? 'border-slate-700/50' : 'border-gray-200'}`}
+        >
           {hasVideo && (
             <button
               onClick={() => setActiveTab('video')}
@@ -128,8 +123,8 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                     ? 'text-blue-400 border-blue-400'
                     : 'text-primary border-blue-600'
                   : isDarkTheme
-                  ? 'text-slate-400 border-transparent hover:text-slate-200'
-                  : 'text-slate-600 border-transparent hover:text-slate-900'
+                    ? 'text-slate-400 border-transparent hover:text-slate-200'
+                    : 'text-slate-600 border-transparent hover:text-slate-900'
               }`}
             >
               <Play size={16} className="inline mr-1" />
@@ -144,8 +139,8 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                   ? 'text-blue-400 border-blue-400'
                   : 'text-primary border-blue-600'
                 : isDarkTheme
-                ? 'text-slate-400 border-transparent hover:text-slate-200'
-                : 'text-slate-600 border-transparent hover:text-slate-900'
+                  ? 'text-slate-400 border-transparent hover:text-slate-200'
+                  : 'text-slate-600 border-transparent hover:text-slate-900'
             }`}
           >
             <Zap size={16} className="inline mr-1" />
@@ -159,8 +154,8 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                   ? 'text-blue-400 border-blue-400'
                   : 'text-primary border-blue-600'
                 : isDarkTheme
-                ? 'text-slate-400 border-transparent hover:text-slate-200'
-                : 'text-slate-600 border-transparent hover:text-slate-900'
+                  ? 'text-slate-400 border-transparent hover:text-slate-200'
+                  : 'text-slate-600 border-transparent hover:text-slate-900'
             }`}
           >
             <CheckCircle2 size={16} className="inline mr-1" />
@@ -212,10 +207,14 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                         : 'bg-gray-100 hover:bg-gray-200'
                     } transition-colors`}
                   >
-                    <span className={`font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                    <span
+                      className={`font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                    >
                       {key}
                     </span>
-                    <span className={`${isDarkTheme ? 'text-slate-200' : 'text-slate-900'} font-semibold`}>
+                    <span
+                      className={`${isDarkTheme ? 'text-slate-200' : 'text-slate-900'} font-semibold`}
+                    >
                       {value}
                     </span>
                   </motion.div>
@@ -244,7 +243,9 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
                         : 'bg-gray-100 hover:bg-gray-200'
                     } transition-colors`}
                   >
-                    <div className={`flex-shrink-0 ${feature.checked ? 'text-green-500' : 'text-gray-400'}`}>
+                    <div
+                      className={`flex-shrink-0 ${feature.checked ? 'text-green-500' : 'text-gray-400'}`}
+                    >
                       <CheckCircle2 size={20} />
                     </div>
                     <span className={isDarkTheme ? 'text-slate-300' : 'text-slate-700'}>
@@ -258,20 +259,26 @@ export const EnhancedHotspotPanel: React.FC<EnhancedHotspotPanelProps> = ({
         </div>
 
         {/* Footer */}
-        <div className={`p-4 border-t flex gap-2 ${isDarkTheme ? 'border-slate-700/50' : 'border-gray-200'}`}>
-          <button className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-medium transition-colors ${
-            isDarkTheme
-              ? 'bg-primary hover:bg-red-700 text-white'
-              : 'bg-primary hover:bg-red-700 text-white'
-          }`}>
+        <div
+          className={`p-4 border-t flex gap-2 ${isDarkTheme ? 'border-slate-700/50' : 'border-gray-200'}`}
+        >
+          <button
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-medium transition-colors ${
+              isDarkTheme
+                ? 'bg-primary hover:bg-red-700 text-white'
+                : 'bg-primary hover:bg-red-700 text-white'
+            }`}
+          >
             <ArrowRight size={16} />
             Learn More
           </button>
-          <button className={`flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-medium transition-colors ${
-            isDarkTheme
-              ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-              : 'bg-gray-200 hover:bg-gray-300 text-slate-700'
-          }`}>
+          <button
+            className={`flex items-center justify-center gap-2 py-2 px-4 rounded-lg font-medium transition-colors ${
+              isDarkTheme
+                ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                : 'bg-gray-200 hover:bg-gray-300 text-slate-700'
+            }`}
+          >
             <Share2 size={16} />
           </button>
         </div>

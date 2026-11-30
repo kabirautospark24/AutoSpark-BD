@@ -69,9 +69,7 @@ export const ImageLoadingProgress = ({
       {clampedProgress < 50 && isLoading && (
         <motion.div
           className={`absolute inset-0 flex items-center justify-center backdrop-blur-sm ${
-            theme === 'dark'
-              ? 'bg-gray-900/30'
-              : 'bg-white/30'
+            theme === 'dark' ? 'bg-gray-900/30' : 'bg-white/30'
           }`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

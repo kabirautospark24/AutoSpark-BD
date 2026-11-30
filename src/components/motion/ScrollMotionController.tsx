@@ -30,7 +30,10 @@ function addMotion(el: HTMLElement, className: string, observer: IntersectionObs
 
   // Very tall page wrappers (inventory, legal, etc.) are expensive to blur as
   // one layer. Use the same reveal with just a short lift instead.
-  if (className === 'motion-content' && el.getBoundingClientRect().height > window.innerHeight * 1.4) {
+  if (
+    className === 'motion-content' &&
+    el.getBoundingClientRect().height > window.innerHeight * 1.4
+  ) {
     el.classList.add('motion-content-soft');
   }
 
@@ -45,7 +48,8 @@ function canAnimate(wrapper: HTMLElement): boolean {
   if (position === 'absolute' || position === 'fixed') return false;
 
   const hasText = (wrapper.textContent?.trim().length ?? 0) > 0;
-  const hasMedia = wrapper.querySelector('img, video, canvas, svg, form, input, button, a') !== null;
+  const hasMedia =
+    wrapper.querySelector('img, video, canvas, svg, form, input, button, a') !== null;
   return hasText || hasMedia;
 }
 
@@ -142,7 +146,9 @@ export const ScrollMotionController = () => {
 
     safetyTimer = window.setTimeout(() => {
       root
-        .querySelectorAll<HTMLElement>('.motion-content:not(.is-revealed), .motion-heading:not(.is-revealed)')
+        .querySelectorAll<HTMLElement>(
+          '.motion-content:not(.is-revealed), .motion-heading:not(.is-revealed)'
+        )
         .forEach((el) => {
           if (el.getBoundingClientRect().top < window.innerHeight * 1.25) {
             el.classList.add('is-revealed');

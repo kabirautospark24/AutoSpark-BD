@@ -1,6 +1,6 @@
 ﻿/**
  * CarViewer Component
- * 
+ *
  * Production-ready React Three Fiber 3D car viewer with:
  * - Dynamic model loading with DRACO compression support
  * - OrbitControls for rotation and zoom
@@ -9,9 +9,9 @@
  * - HDR environment lighting
  * - Day/Night lighting modes
  * - Animation support
- * 
+ *
  * @example
- * <CarViewer 
+ * <CarViewer
  *   vehicleId="toyota-harrier"
  *   showColorPicker={true}
  *   autoRotate={true}
@@ -20,8 +20,8 @@
 
 import React, { Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { 
-  OrbitControls, 
+import {
+  OrbitControls,
   ContactShadows,
   Center,
   useProgress,
@@ -30,11 +30,11 @@ import {
 } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
-import { 
-  Maximize2, 
-  Minimize2, 
-  RotateCcw, 
-  Play, 
+import {
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Play,
   Pause,
   Sun,
   Moon,
@@ -44,8 +44,8 @@ import {
 
 // Local imports
 import { CarViewerProps, CarColor, AnimationState } from './types';
-import { 
-  getVehicleById, 
+import {
+  getVehicleById,
   LIGHTING_PRESETS,
   DEFAULT_CAMERA_SETTINGS,
   DEFAULT_CONTROLS_SETTINGS,
@@ -75,7 +75,7 @@ interface PlaceholderCarProps {
 const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig }) => {
   const groupRef = useRef<THREE.Group>(null);
   const wheelsRef = useRef<THREE.Group[]>([]);
-  
+
   // Animations
   useFrame((state) => {
     if (groupRef.current) {
@@ -85,10 +85,10 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
         groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3 * speed) * 0.015;
         groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5 * speed) * 0.02;
       }
-      
+
       // Wheel rotation (simulating slow roll)
       if (animationConfig?.wheelRotation) {
-        wheelsRef.current.forEach(wheel => {
+        wheelsRef.current.forEach((wheel) => {
           if (wheel) {
             wheel.rotation.x += 0.02;
           }
@@ -104,76 +104,100 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
           {/* Main body */}
           <mesh position={[0, 0.5, 0]} castShadow receiveShadow>
             <boxGeometry args={[4.2, 0.9, 1.9]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
               envMapIntensity={1.2}
             />
           </mesh>
-          
+
           {/* Hood slope */}
           <mesh position={[1.6, 0.55, 0]} rotation={[0, 0, -0.15]} castShadow receiveShadow>
             <boxGeometry args={[0.8, 0.3, 1.85]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
             />
           </mesh>
-          
+
           {/* Cabin/roof - more realistic shape */}
           <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
             <boxGeometry args={[2.2, 0.7, 1.7]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
             />
           </mesh>
-          
+
           {/* Front pillars */}
           <mesh position={[0.9, 0.95, 0]} rotation={[0, 0, 0.35]} castShadow>
             <boxGeometry args={[0.6, 0.15, 1.6]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
             />
           </mesh>
-          
+
           {/* Rear pillars */}
           <mesh position={[-0.85, 0.95, 0]} rotation={[0, 0, -0.3]} castShadow>
             <boxGeometry args={[0.5, 0.15, 1.6]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
             />
           </mesh>
-          
+
           {/* Windows - sides */}
           <mesh position={[0, 1.15, 0.86]}>
             <boxGeometry args={[2, 0.55, 0.02]} />
-            <meshStandardMaterial color="#1a1a2a" metalness={0.95} roughness={0.05} transparent opacity={0.9} />
+            <meshStandardMaterial
+              color="#1a1a2a"
+              metalness={0.95}
+              roughness={0.05}
+              transparent
+              opacity={0.9}
+            />
           </mesh>
           <mesh position={[0, 1.15, -0.86]}>
             <boxGeometry args={[2, 0.55, 0.02]} />
-            <meshStandardMaterial color="#1a1a2a" metalness={0.95} roughness={0.05} transparent opacity={0.9} />
+            <meshStandardMaterial
+              color="#1a1a2a"
+              metalness={0.95}
+              roughness={0.05}
+              transparent
+              opacity={0.9}
+            />
           </mesh>
-          
+
           {/* Front windshield */}
           <mesh position={[1.15, 0.95, 0]} rotation={[0, 0, 0.45]}>
             <boxGeometry args={[0.02, 0.65, 1.55]} />
-            <meshStandardMaterial color="#2a2a3a" metalness={0.95} roughness={0.05} transparent opacity={0.85} />
+            <meshStandardMaterial
+              color="#2a2a3a"
+              metalness={0.95}
+              roughness={0.05}
+              transparent
+              opacity={0.85}
+            />
           </mesh>
-          
+
           {/* Rear windshield */}
           <mesh position={[-0.95, 0.95, 0]} rotation={[0, 0, -0.35]}>
             <boxGeometry args={[0.02, 0.6, 1.5]} />
-            <meshStandardMaterial color="#2a2a3a" metalness={0.95} roughness={0.05} transparent opacity={0.85} />
+            <meshStandardMaterial
+              color="#2a2a3a"
+              metalness={0.95}
+              roughness={0.05}
+              transparent
+              opacity={0.85}
+            />
           </mesh>
-          
+
           {/* Headlights */}
           <mesh position={[2.12, 0.45, 0.6]}>
             <boxGeometry args={[0.08, 0.25, 0.45]} />
@@ -183,7 +207,7 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
             <boxGeometry args={[0.08, 0.25, 0.45]} />
             <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.8} />
           </mesh>
-          
+
           {/* DRL strips */}
           <mesh position={[2.12, 0.35, 0.6]}>
             <boxGeometry args={[0.08, 0.04, 0.4]} />
@@ -193,7 +217,7 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
             <boxGeometry args={[0.08, 0.04, 0.4]} />
             <meshStandardMaterial color="#aaddff" emissive="#aaddff" emissiveIntensity={1.5} />
           </mesh>
-          
+
           {/* Taillights */}
           <mesh position={[-2.12, 0.5, 0.65]}>
             <boxGeometry args={[0.08, 0.2, 0.4]} />
@@ -203,25 +227,25 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
             <boxGeometry args={[0.08, 0.2, 0.4]} />
             <meshStandardMaterial color="#ff2222" emissive="#ff0000" emissiveIntensity={0.6} />
           </mesh>
-          
+
           {/* Grille */}
           <mesh position={[2.12, 0.35, 0]}>
             <boxGeometry args={[0.08, 0.35, 0.8]} />
             <meshStandardMaterial color="#0a0a0a" metalness={0.9} roughness={0.2} />
           </mesh>
-          
+
           {/* Lower bumper */}
           <mesh position={[2.05, 0.15, 0]}>
             <boxGeometry args={[0.2, 0.2, 1.7]} />
             <meshStandardMaterial color="#1a1a1a" roughness={0.7} />
           </mesh>
-          
+
           {/* Rear bumper */}
           <mesh position={[-2.05, 0.2, 0]}>
             <boxGeometry args={[0.2, 0.3, 1.7]} />
             <meshStandardMaterial color="#1a1a1a" roughness={0.7} />
           </mesh>
-          
+
           {/* Side skirts */}
           <mesh position={[0, 0.1, 0.95]}>
             <boxGeometry args={[3.5, 0.15, 0.05]} />
@@ -231,7 +255,7 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
             <boxGeometry args={[3.5, 0.15, 0.05]} />
             <meshStandardMaterial color="#1a1a1a" roughness={0.7} />
           </mesh>
-          
+
           {/* Wheels with better detail */}
           {[
             { pos: [1.4, 0, 1.05] as [number, number, number], ref: 0 },
@@ -239,10 +263,12 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
             { pos: [-1.4, 0, 1.05] as [number, number, number], ref: 2 },
             { pos: [-1.4, 0, -1.05] as [number, number, number], ref: 3 },
           ].map((wheel, i) => (
-            <group 
-              key={i} 
+            <group
+              key={i}
               position={wheel.pos}
-              ref={(el) => { if (el) wheelsRef.current[wheel.ref] = el; }}
+              ref={(el) => {
+                if (el) wheelsRef.current[wheel.ref] = el;
+              }}
             >
               {/* Tire */}
               <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
@@ -251,7 +277,7 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
               </mesh>
               {/* Rim - chrome */}
               <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.26, 0.26, 0.30, 24]} />
+                <cylinderGeometry args={[0.26, 0.26, 0.3, 24]} />
                 <meshStandardMaterial color="#e0e0e0" metalness={0.95} roughness={0.1} />
               </mesh>
               {/* Rim center */}
@@ -266,11 +292,11 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
               </mesh>
             </group>
           ))}
-          
+
           {/* Mirror housings */}
           <mesh position={[0.6, 0.85, 1]} castShadow>
             <boxGeometry args={[0.15, 0.1, 0.08]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
@@ -278,7 +304,7 @@ const PlaceholderCar: React.FC<PlaceholderCarProps> = ({ color, animationConfig 
           </mesh>
           <mesh position={[0.6, 0.85, -1]} castShadow>
             <boxGeometry args={[0.15, 0.1, 0.08]} />
-            <meshStandardMaterial 
+            <meshStandardMaterial
               color={color.hex}
               metalness={color.metalness || 0.6}
               roughness={color.roughness || 0.35}
@@ -325,12 +351,12 @@ const GLTFCarModel: React.FC<GLTFCarModelProps> = ({
     // Fall back to placeholder
   }
   */
-  
+
   // Suppress unused warnings
   void modelPath;
   void onLoad;
   void bodyMeshName;
-  
+
   return <PlaceholderCar color={color} animationConfig={animationConfig} />;
 };
 
@@ -358,7 +384,7 @@ const CarModel: React.FC<CarModelProps> = (props) => {
  */
 const CanvasLoader: React.FC = () => {
   const { progress } = useProgress();
-  
+
   return (
     <Html center>
       <div className="flex flex-col items-center gap-2 p-4 bg-white/90 dark:bg-gray-800/90 rounded-xl shadow-lg">
@@ -378,19 +404,14 @@ interface SceneLightingProps {
   mode: 'day' | 'night' | 'studio';
 }
 
-const SceneLighting: React.FC<SceneLightingProps> = ({ 
-  mode, 
-}) => {
+const SceneLighting: React.FC<SceneLightingProps> = ({ mode }) => {
   const preset = LIGHTING_PRESETS[mode];
-  
+
   return (
     <>
       {/* Ambient light */}
-      <ambientLight 
-        intensity={preset.ambientIntensity} 
-        color={preset.ambientColor} 
-      />
-      
+      <ambientLight intensity={preset.ambientIntensity} color={preset.ambientColor} />
+
       {/* Main directional light */}
       <directionalLight
         position={preset.directionalPosition}
@@ -405,14 +426,14 @@ const SceneLighting: React.FC<SceneLightingProps> = ({
         shadow-camera-bottom={-10}
         shadow-bias={-0.0001}
       />
-      
+
       {/* Fill lights */}
       <directionalLight
         position={[-5, 3, -5]}
         intensity={preset.directionalIntensity * 0.3}
         color={preset.directionalColor}
       />
-      
+
       {/* Environment lighting: inline (no external HDR fetch) */}
       <directionalLight position={[0, 10, -8]} intensity={0.5} color="#ffd4a6" />
       <hemisphereLight args={['#ffffff', '#444444', 1.0]} />
@@ -435,7 +456,7 @@ const CameraControls: React.FC<CameraControlsProps> = ({
   enableControls,
 }) => {
   const settings = DEFAULT_CONTROLS_SETTINGS;
-  
+
   return (
     <OrbitControls
       makeDefault
@@ -484,7 +505,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
 }) => {
   // Get vehicle data
   const vehicleData = useMemo(() => getVehicleById(vehicleId), [vehicleId]);
-  
+
   // State
   const [selectedColorIndex, setSelectedColorIndex] = useState(initialColorIndex);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -504,7 +525,8 @@ export const CarViewer: React.FC<CarViewerProps> = ({
 
   // Derived values
   const modelPath = customModelPath || vehicleData?.modelPath || '/models/default-car.glb';
-  const colors = customColors || vehicleData?.colors || [{ name: 'White', hex: '#ffffff', metalness: 0.5, roughness: 0.4 }];
+  const colors = customColors ||
+    vehicleData?.colors || [{ name: 'White', hex: '#ffffff', metalness: 0.5, roughness: 0.4 }];
   const selectedColor = colors[selectedColorIndex] || colors[0];
 
   // Detect mobile
@@ -521,10 +543,13 @@ export const CarViewer: React.FC<CarViewerProps> = ({
   const cameraSettings = isMobile ? MOBILE_CAMERA_SETTINGS : DEFAULT_CAMERA_SETTINGS;
 
   // Handle color change
-  const handleColorChange = useCallback((color: CarColor, index: number) => {
-    setSelectedColorIndex(index);
-    onColorChange?.(color, index);
-  }, [onColorChange]);
+  const handleColorChange = useCallback(
+    (color: CarColor, index: number) => {
+      setSelectedColorIndex(index);
+      onColorChange?.(color, index);
+    },
+    [onColorChange]
+  );
 
   // Toggle fullscreen
   const toggleFullscreen = useCallback(() => {
@@ -546,7 +571,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
 
   // Toggle lighting mode
   const toggleLightingMode = useCallback(() => {
-    setLightingMode(prev => {
+    setLightingMode((prev) => {
       if (prev === 'day') return 'night';
       if (prev === 'night') return 'studio';
       return 'day';
@@ -568,10 +593,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
   }, [vehicleId]);
 
   return (
-    <ViewerErrorBoundary 
-      fallbackImage={vehicleData?.fallbackImage}
-      onError={onModelError}
-    >
+    <ViewerErrorBoundary fallbackImage={vehicleData?.fallbackImage} onError={onModelError}>
       <motion.div
         ref={containerRef}
         className={`
@@ -590,10 +612,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
         {/* Loading overlay */}
         <AnimatePresence>
           {isLoading && (
-            <LoadingPlaceholder
-              vehicleName={vehicleData?.name}
-              message="Preparing 3D model..."
-            />
+            <LoadingPlaceholder vehicleName={vehicleData?.name} message="Preparing 3D model..." />
           )}
         </AnimatePresence>
 
@@ -617,9 +636,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
         >
           <Suspense fallback={<CanvasLoader />}>
             {/* Lighting */}
-            <SceneLighting 
-              mode={lightingMode} 
-            />
+            <SceneLighting mode={lightingMode} />
 
             {/* Car Model */}
             <CarModel
@@ -631,13 +648,7 @@ export const CarViewer: React.FC<CarViewerProps> = ({
             />
 
             {/* Ground shadow */}
-            <ContactShadows
-              position={[0, -0.3, 0]}
-              opacity={0.6}
-              scale={15}
-              blur={2.5}
-              far={4}
-            />
+            <ContactShadows position={[0, -0.3, 0]} opacity={0.6} scale={15} blur={2.5} far={4} />
 
             {/* Camera controls */}
             <CameraControls
@@ -764,7 +775,9 @@ export const CarViewer: React.FC<CarViewerProps> = ({
           >
             {vehicleData.animations.doorToggle && (
               <button
-                onClick={() => setAnimationState(prev => ({ ...prev, doorsOpen: !prev.doorsOpen }))}
+                onClick={() =>
+                  setAnimationState((prev) => ({ ...prev, doorsOpen: !prev.doorsOpen }))
+                }
                 className={`p-2.5 backdrop-blur-sm rounded-lg shadow-lg border transition-colors ${
                   animationState.doorsOpen
                     ? 'bg-green-500 text-white border-green-400'
@@ -775,10 +788,12 @@ export const CarViewer: React.FC<CarViewerProps> = ({
                 <DoorOpen className="w-5 h-5" />
               </button>
             )}
-            
+
             {vehicleData.animations.headlightToggle && (
               <button
-                onClick={() => setAnimationState(prev => ({ ...prev, headlightsOn: !prev.headlightsOn }))}
+                onClick={() =>
+                  setAnimationState((prev) => ({ ...prev, headlightsOn: !prev.headlightsOn }))
+                }
                 className={`p-2.5 backdrop-blur-sm rounded-lg shadow-lg border transition-colors ${
                   animationState.headlightsOn
                     ? 'bg-yellow-500 text-white border-yellow-400'

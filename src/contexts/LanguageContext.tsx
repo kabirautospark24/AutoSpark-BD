@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+  useMemo,
+  useCallback,
+} from 'react';
 import type { Language } from '../types';
 
 interface LanguageContextType {
@@ -54,24 +62,23 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
     setLanguageState(lang);
   }, []);
 
-  const t = useCallback((key: string) => {
-    return translations[language][key] || key;
-  }, [language]);
+  const t = useCallback(
+    (key: string) => {
+      return translations[language][key] || key;
+    },
+    [language]
+  );
 
   const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
 
-  return (
-    <LanguageContext.Provider value={value}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 };
 
 const translations: Record<Language, Record<string, string>> = {
   en: {
     'site.title': 'Auto Spark BD',
     'site.tagline': 'Exclusive Cars in Rajshahi',
-    'site.description': 'North Bengal\'s Leading Premium Car Showroom',
+    'site.description': "North Bengal's Leading Premium Car Showroom",
 
     'nav.home': 'Home',
     'nav.inventory': 'Inventory',
@@ -81,9 +88,11 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.testimonials': 'Testimonials',
     'nav.sell': 'Sell Your Car',
     'nav.contact': 'Contact',
+    'nav.vehicles': 'Vehicles',
+    'nav.support': 'Support',
 
     'hero.title': 'Exclusive Cars in Rajshahi',
-    'hero.subtitle': 'North Bengal\'s Leading Premium Car Showroom',
+    'hero.subtitle': "North Bengal's Leading Premium Car Showroom",
     'hero.browse': 'Browse Inventory',
     'hero.book_service': 'Book Service',
     'hero.sell': 'Sell Your Car',
@@ -151,11 +160,23 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.hours_value': 'Sat-Thu: 9AM - 8PM',
 
     'footer.about': 'About Auto Spark BD',
-    'footer.description': 'Leading exclusive car showroom in North Bengal, offering premium vehicles and expert service.',
+    'footer.description':
+      'Leading exclusive car showroom in North Bengal, offering premium vehicles and expert service.',
     'footer.quick_links': 'Quick Links',
     'footer.contact_info': 'Contact Info',
     'footer.follow': 'Follow Us',
     'footer.rights': 'All rights reserved.',
+    'footer.built_by': 'Built by',
+    'footer.brands': 'Brands',
+    'footer.japan_import': 'Japan Import',
+    'footer.privacy': 'Privacy Policy',
+    'footer.terms': 'Terms of Service',
+    'footer.whatsapp': 'Chat on WhatsApp',
+    'footer.whatsapp_message': 'Hi, I would like to know more about your cars and services.',
+    'footer.facebook': 'Facebook',
+    'footer.instagram': 'Instagram',
+    'footer.youtube': 'YouTube',
+    'footer.tiktok': 'TikTok',
 
     'about.title': 'About Us',
     'about.story': 'Our Story',
@@ -181,39 +202,39 @@ const translations: Record<Language, Record<string, string>> = {
     'common.view': 'View',
     'common.bdt': 'BDT',
 
-    'cart': 'Your Cart',
-    'emptyCart': 'Your cart is empty',
-    'emptyCartDesc': 'Browse our accessories and add the parts you need for your car.',
-    'continueShop': 'Continue shopping',
-    'orderSummary': 'Order summary',
-    'subtotal': 'Subtotal',
-    'shipping': 'Shipping',
-    'dhakaShipping': 'Inside Dhaka',
-    'outsideShipping': 'Outside Dhaka',
-    'discount': 'Discount',
-    'grandTotal': 'Grand total',
-    'couponCode': 'Coupon code',
-    'applyCoupon': 'Apply coupon',
-    'checkout': 'Checkout',
-    'quantity': 'Quantity',
-    'price': 'Price',
-    'product': 'Product',
-    'removeItem': 'Remove',
-    'secureBadge': 'Secure checkout',
+    cart: 'Your Cart',
+    emptyCart: 'Your cart is empty',
+    emptyCartDesc: 'Browse our accessories and add the parts you need for your car.',
+    continueShop: 'Continue shopping',
+    orderSummary: 'Order summary',
+    subtotal: 'Subtotal',
+    shipping: 'Shipping',
+    dhakaShipping: 'Inside Dhaka',
+    outsideShipping: 'Outside Dhaka',
+    discount: 'Discount',
+    grandTotal: 'Grand total',
+    couponCode: 'Coupon code',
+    applyCoupon: 'Apply coupon',
+    checkout: 'Checkout',
+    quantity: 'Quantity',
+    price: 'Price',
+    product: 'Product',
+    removeItem: 'Remove',
+    secureBadge: 'Secure checkout',
 
-    'inventory': 'Inventory',
-    'status': 'Status',
-    'stock': 'Stock',
-    'category': 'Category',
-    'productName': 'Product',
-    'search': 'Search',
-    'actions': 'Actions',
-    'inStock': 'In stock',
-    'lowStock': 'Low stock',
-    'outOfStock': 'Out of stock',
-    'noResults': 'No results found',
-    'totalProducts': 'Total products',
-    'totalValue': 'Total value',
+    inventory: 'Inventory',
+    status: 'Status',
+    stock: 'Stock',
+    category: 'Category',
+    productName: 'Product',
+    search: 'Search',
+    actions: 'Actions',
+    inStock: 'In stock',
+    lowStock: 'Low stock',
+    outOfStock: 'Out of stock',
+    noResults: 'No results found',
+    totalProducts: 'Total products',
+    totalValue: 'Total value',
 
     'form.send': 'Send message',
   },
@@ -230,6 +251,8 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.testimonials': 'প্রশংসাপত্র',
     'nav.sell': 'গাড়ি বিক্রয়',
     'nav.contact': 'যোগাযোগ',
+    'nav.vehicles': 'যানবাহন',
+    'nav.support': 'সহায়তা',
 
     'hero.title': 'রাজশাহীতে এক্সক্লুসিভ গাড়ি',
     'hero.subtitle': 'উত্তরবঙ্গের শীর্ষস্থানীয় প্রিমিয়াম গাড়ির শোরুম',
@@ -300,11 +323,23 @@ const translations: Record<Language, Record<string, string>> = {
     'contact.hours_value': 'শনি-বৃহঃ: সকাল ৯টা - রাত ৮টা',
 
     'footer.about': 'অটো স্পার্ক বিডি সম্পর্কে',
-    'footer.description': 'উত্তরবঙ্গের শীর্ষস্থানীয় এক্সক্লুসিভ গাড়ির শোরুম, প্রিমিয়াম গাড়ি এবং বিশেষজ্ঞ সেবা প্রদান করে।',
+    'footer.description':
+      'উত্তরবঙ্গের শীর্ষস্থানীয় এক্সক্লুসিভ গাড়ির শোরুম, প্রিমিয়াম গাড়ি এবং বিশেষজ্ঞ সেবা প্রদান করে।',
     'footer.quick_links': 'দ্রুত লিংক',
     'footer.contact_info': 'যোগাযোগের তথ্য',
     'footer.follow': 'ফলো করুন',
     'footer.rights': 'সর্বস্বত্ব সংরক্ষিত।',
+    'footer.built_by': 'তৈরি করেছেন',
+    'footer.brands': 'ব্র্যান্ড',
+    'footer.japan_import': 'জাপান আমদানি',
+    'footer.privacy': 'গোপনীয়তা নীতি',
+    'footer.terms': 'সেবার শর্তাবলী',
+    'footer.whatsapp': 'হোয়াটসঅ্যাপে কথা বলুন',
+    'footer.whatsapp_message': 'হাই, আপনাদের গাড়ি ও সেবা সম্পর্কে আরও জানতে চাই।',
+    'footer.facebook': 'ফেসবুক',
+    'footer.instagram': 'ইনস্টাগ্রাম',
+    'footer.youtube': 'ইউটিউব',
+    'footer.tiktok': 'টিকটক',
 
     'about.title': 'আমাদের সম্পর্কে',
     'about.story': 'আমাদের কাহিনী',
@@ -330,39 +365,39 @@ const translations: Record<Language, Record<string, string>> = {
     'common.view': 'দেখুন',
     'common.bdt': '৳',
 
-    'cart': 'আপনার কার্ট',
-    'emptyCart': 'আপনার কার্ট খালি',
-    'emptyCartDesc': 'আমাদের এক্সেসরিজ দেখুন এবং আপনার গাড়ির প্রয়োজনীয় পার্ট কার্টে যোগ করুন।',
-    'continueShop': 'কেনাকাটা চালিয়ে যান',
-    'orderSummary': 'অর্ডার সারসংক্ষেপ',
-    'subtotal': 'সাব-টোটাল',
-    'shipping': 'ডেলিভারি চার্জ',
-    'dhakaShipping': 'ঢাকার ভিতরে',
-    'outsideShipping': 'ঢাকার বাইরে',
-    'discount': 'ছাড়',
-    'grandTotal': 'সর্বমোট',
-    'couponCode': 'কুপন কোড',
-    'applyCoupon': 'কুপন প্রয়োগ করুন',
-    'checkout': 'চেকআউট',
-    'quantity': 'পরিমাণ',
-    'price': 'মূল্য',
-    'product': 'পণ্য',
-    'removeItem': 'সরান',
-    'secureBadge': 'নিরাপদ চেকআউট',
+    cart: 'আপনার কার্ট',
+    emptyCart: 'আপনার কার্ট খালি',
+    emptyCartDesc: 'আমাদের এক্সেসরিজ দেখুন এবং আপনার গাড়ির প্রয়োজনীয় পার্ট কার্টে যোগ করুন।',
+    continueShop: 'কেনাকাটা চালিয়ে যান',
+    orderSummary: 'অর্ডার সারসংক্ষেপ',
+    subtotal: 'সাব-টোটাল',
+    shipping: 'ডেলিভারি চার্জ',
+    dhakaShipping: 'ঢাকার ভিতরে',
+    outsideShipping: 'ঢাকার বাইরে',
+    discount: 'ছাড়',
+    grandTotal: 'সর্বমোট',
+    couponCode: 'কুপন কোড',
+    applyCoupon: 'কুপন প্রয়োগ করুন',
+    checkout: 'চেকআউট',
+    quantity: 'পরিমাণ',
+    price: 'মূল্য',
+    product: 'পণ্য',
+    removeItem: 'সরান',
+    secureBadge: 'নিরাপদ চেকআউট',
 
-    'inventory': 'স্টক তালিকা',
-    'status': 'অবস্থা',
-    'stock': 'স্টক',
-    'category': 'ক্যাটাগরি',
-    'productName': 'পণ্যের নাম',
-    'search': 'অনুসন্ধান',
-    'actions': 'করণীয়',
-    'inStock': 'স্টকে আছে',
-    'lowStock': 'স্টক কম',
-    'outOfStock': 'স্টক শেষ',
-    'noResults': 'কোনো ফলাফল পাওয়া যায়নি',
-    'totalProducts': 'মোট পণ্য',
-    'totalValue': 'মোট মূল্য',
+    inventory: 'স্টক তালিকা',
+    status: 'অবস্থা',
+    stock: 'স্টক',
+    category: 'ক্যাটাগরি',
+    productName: 'পণ্যের নাম',
+    search: 'অনুসন্ধান',
+    actions: 'করণীয়',
+    inStock: 'স্টকে আছে',
+    lowStock: 'স্টক কম',
+    outOfStock: 'স্টক শেষ',
+    noResults: 'কোনো ফলাফল পাওয়া যায়নি',
+    totalProducts: 'মোট পণ্য',
+    totalValue: 'মোট মূল্য',
 
     'form.send': 'বার্তা পাঠান',
   },

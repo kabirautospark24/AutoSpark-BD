@@ -22,13 +22,16 @@ interface ToastProps extends Toast {
   theme: string;
 }
 
-const toastConfig: Record<ToastType, {
-  icon: React.ReactNode;
-  bgColor: string;
-  darkBgColor: string;
-  borderColor: string;
-  textColor: string;
-}> = {
+const toastConfig: Record<
+  ToastType,
+  {
+    icon: React.ReactNode;
+    bgColor: string;
+    darkBgColor: string;
+    borderColor: string;
+    textColor: string;
+  }
+> = {
   success: {
     icon: <CheckCircle2 className="w-5 h-5" />,
     bgColor: 'bg-green-50 border-green-200',
@@ -86,9 +89,7 @@ const Toast = ({ message, type, duration = 4000, onClose, theme }: ToastProps) =
       <motion.button
         onClick={onClose}
         className={`flex-shrink-0 p-1 rounded-lg transition-colors ${
-          theme === 'dark'
-            ? 'hover:bg-gray-700 text-gray-400'
-            : 'hover:bg-gray-200 text-gray-600'
+          theme === 'dark' ? 'hover:bg-gray-700 text-gray-400' : 'hover:bg-gray-200 text-gray-600'
         }`}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
@@ -99,10 +100,13 @@ const Toast = ({ message, type, duration = 4000, onClose, theme }: ToastProps) =
       {/* Progress bar */}
       <motion.div
         className={`absolute bottom-0 left-0 h-1 ${
-          type === 'success' ? 'bg-green-500' :
-          type === 'error' ? 'bg-red-500' :
-          type === 'info' ? 'bg-blue-500' :
-          'bg-amber-500'
+          type === 'success'
+            ? 'bg-green-500'
+            : type === 'error'
+              ? 'bg-red-500'
+              : type === 'info'
+                ? 'bg-blue-500'
+                : 'bg-amber-500'
         }`}
         initial={{ scaleX: 1, transformOrigin: 'left' }}
         animate={{ scaleX: 0, transformOrigin: 'left' }}
@@ -123,8 +127,8 @@ export const ToastContainer = ({ theme }: ToastContainerProps) => {
   const addToast = useCallback((message: string, type: ToastType = 'info', duration?: number) => {
     const id = Date.now().toString();
     const toast: Toast = { id, message, type, duration };
-    
-    setToasts(prev => [...prev, toast]);
+
+    setToasts((prev) => [...prev, toast]);
 
     if (duration !== 0) {
       const timer = setTimeout(() => {
@@ -136,7 +140,7 @@ export const ToastContainer = ({ theme }: ToastContainerProps) => {
   }, []);
 
   const removeToast = useCallback((id: string) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
   // Expose globally for easy usage
@@ -145,13 +149,8 @@ export const ToastContainer = ({ theme }: ToastContainerProps) => {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none">
       <AnimatePresence mode="popLayout">
-        {toasts.map(toast => (
-          <Toast
-            key={toast.id}
-            {...toast}
-            onClose={() => removeToast(toast.id)}
-            theme={theme}
-          />
+        {toasts.map((toast) => (
+          <Toast key={toast.id} {...toast} onClose={() => removeToast(toast.id)} theme={theme} />
         ))}
       </AnimatePresence>
     </div>
@@ -161,9 +160,11 @@ export const ToastContainer = ({ theme }: ToastContainerProps) => {
 // Hook for using toast notifications
 export const useToast = () => {
   return {
-    success: (message: string, duration?: number) => window.showToast?.(message, 'success', duration),
+    success: (message: string, duration?: number) =>
+      window.showToast?.(message, 'success', duration),
     error: (message: string, duration?: number) => window.showToast?.(message, 'error', duration),
     info: (message: string, duration?: number) => window.showToast?.(message, 'info', duration),
-    warning: (message: string, duration?: number) => window.showToast?.(message, 'warning', duration),
+    warning: (message: string, duration?: number) =>
+      window.showToast?.(message, 'warning', duration),
   };
 };

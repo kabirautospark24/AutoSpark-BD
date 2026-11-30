@@ -4,7 +4,10 @@ import { insertLead } from '../_db.js';
 import { corsOrigin, setCors, handleCorsPreflight } from '../_cors.js';
 import { normalizeWhatsApp } from '../../src/sparkai/config.js';
 
-const cap = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
+const cap = (v: unknown, max: number) =>
+  String(v ?? '')
+    .trim()
+    .slice(0, max);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const origin = corsOrigin(req.headers.origin as string | undefined);
@@ -30,7 +33,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!timeline) errors.push('Timeline is required');
   if (!consent) errors.push('Consent is required');
 
-  if (errors.length || !whatsapp) return res.status(400).json({ error: errors.length ? errors.join('. ') : 'Valid WhatsApp number is required' });
+  if (errors.length || !whatsapp)
+    return res
+      .status(400)
+      .json({ error: errors.length ? errors.join('. ') : 'Valid WhatsApp number is required' });
 
   const reference = `SPK-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 8)}`;
 
@@ -47,7 +53,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   });
 
   // A lead that was never persisted must not look like a success to the customer.
-  if (!saved) return res.status(502).json({ error: 'Could not save your request. Please retry or WhatsApp us directly.' });
+  if (!saved)
+    return res
+      .status(502)
+      .json({ error: 'Could not save your request. Please retry or WhatsApp us directly.' });
 
   return res.status(200).json({ ok: true, reference });
 }

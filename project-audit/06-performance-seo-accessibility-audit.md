@@ -1,5 +1,7 @@
 # 06 — Performance, SEO & Accessibility Audit
 
+> Pre-transformation audit. Final measured results are in `project-audit/11-final-implementation-verification-report.md`.
+
 ## Performance
 
 Observed from source and build config (no fabricated Lighthouse scores; scripts exist but were not run against a live server in this session).

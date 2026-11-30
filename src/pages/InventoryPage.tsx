@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
-import { 
-  Search, 
-  Grid, 
-  List, 
-  X, 
-  ChevronDown, 
+import {
+  Search,
+  Grid,
+  List,
+  X,
+  ChevronDown,
   Sparkles,
   Zap,
   Leaf,
@@ -16,7 +16,7 @@ import {
   Truck,
   CircleDot,
   Filter,
-  RotateCcw
+  RotateCcw,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -40,16 +40,48 @@ import { appwritePaymentApi } from '../services/appwritePaymentApi';
 
 // Seed galleries for the two showroom hero vehicles (idempotent, see useSeedVehicleImages).
 const PRADO_IMAGES = [
-  { url: 'https://images.pexels.com/photos/36318402/pexels-photo-36318402.png', order: 1, isPrimary: true },
-  { url: 'https://images.pexels.com/photos/36318403/pexels-photo-36318403.png', order: 2, isPrimary: false },
-  { url: 'https://images.pexels.com/photos/36318404/pexels-photo-36318404.png', order: 3, isPrimary: false },
-  { url: 'https://images.pexels.com/photos/36318405/pexels-photo-36318405.png', order: 4, isPrimary: false },
+  {
+    url: 'https://images.pexels.com/photos/36318402/pexels-photo-36318402.png',
+    order: 1,
+    isPrimary: true,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36318403/pexels-photo-36318403.png',
+    order: 2,
+    isPrimary: false,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36318404/pexels-photo-36318404.png',
+    order: 3,
+    isPrimary: false,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36318405/pexels-photo-36318405.png',
+    order: 4,
+    isPrimary: false,
+  },
 ];
 const CHR_IMAGES = [
-  { url: 'https://images.pexels.com/photos/36324034/pexels-photo-36324034.png', order: 1, isPrimary: true },
-  { url: 'https://images.pexels.com/photos/36324033/pexels-photo-36324033.png', order: 2, isPrimary: false },
-  { url: 'https://images.pexels.com/photos/36324031/pexels-photo-36324031.png', order: 3, isPrimary: false },
-  { url: 'https://images.pexels.com/photos/36324032/pexels-photo-36324032.png', order: 4, isPrimary: false },
+  {
+    url: 'https://images.pexels.com/photos/36324034/pexels-photo-36324034.png',
+    order: 1,
+    isPrimary: true,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36324033/pexels-photo-36324033.png',
+    order: 2,
+    isPrimary: false,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36324031/pexels-photo-36324031.png',
+    order: 3,
+    isPrimary: false,
+  },
+  {
+    url: 'https://images.pexels.com/photos/36324032/pexels-photo-36324032.png',
+    order: 4,
+    isPrimary: false,
+  },
 ];
 // --- Booking Modal Types ---
 interface BookingFormData {
@@ -97,37 +129,37 @@ interface BodyTypeOption {
 // ============================================
 
 const QUICK_FILTERS: QuickFilter[] = [
-  { 
-    id: 'featured', 
-    label: 'Featured', 
+  {
+    id: 'featured',
+    label: 'Featured',
     labelBn: 'ফিচার্ড',
     icon: <Star className="w-4 h-4" />,
-    filter: (v) => v.is_featured 
+    filter: (v) => v.is_featured,
   },
-  { 
-    id: 'new', 
-    label: 'New Arrivals', 
+  {
+    id: 'new',
+    label: 'New Arrivals',
     labelBn: 'নতুন আগমন',
     icon: <Sparkles className="w-4 h-4" />,
-    filter: (v) => v.condition === 'New' 
+    filter: (v) => v.condition === 'New',
   },
-  { 
-    id: 'hybrid', 
-    label: 'Hybrid', 
+  {
+    id: 'hybrid',
+    label: 'Hybrid',
     labelBn: 'হাইব্রিড',
     icon: <Leaf className="w-4 h-4" />,
-    filter: (v) => v.fuel_type?.toLowerCase().includes('hybrid') 
+    filter: (v) => v.fuel_type?.toLowerCase().includes('hybrid'),
   },
-  { 
-    id: 'lowMileage', 
-    label: 'Low Mileage', 
+  {
+    id: 'lowMileage',
+    label: 'Low Mileage',
     labelBn: 'কম মাইলেজ',
     icon: <Zap className="w-4 h-4" />,
-    filter: (v) => v.mileage < 10000 
+    filter: (v) => v.mileage < 10000,
   },
-  { 
-    id: 'recent', 
-    label: 'Recently Added', 
+  {
+    id: 'recent',
+    label: 'Recently Added',
     labelBn: 'সম্প্রতি যোগ',
     icon: <Clock className="w-4 h-4" />,
     filter: (v) => {
@@ -135,7 +167,7 @@ const QUICK_FILTERS: QuickFilter[] = [
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       return addedDate > thirtyDaysAgo;
-    }
+    },
   },
 ];
 
@@ -176,7 +208,7 @@ const AnimatedSearchBar: React.FC<{
   const [isFocused, setIsFocused] = useState(false);
 
   return (
-    <motion.div 
+    <motion.div
       className={`
         relative w-full max-w-2xl mx-auto
         ${isFocused ? 'scale-105' : 'scale-100'}
@@ -186,16 +218,19 @@ const AnimatedSearchBar: React.FC<{
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2 }}
     >
-      <div className={`
+      <div
+        className={`
         relative flex items-center
         rounded-2xl overflow-hidden
-        ${theme === 'dark' 
-          ? 'bg-white/10 border border-white/20' 
-          : 'bg-white/90 border border-white/50'
+        ${
+          theme === 'dark'
+            ? 'bg-white/10 border border-white/20'
+            : 'bg-white/90 border border-white/50'
         }
         backdrop-blur-xl shadow-2xl
         ${isFocused ? 'ring-2 ring-blue-500' : ''}
-      `}>
+      `}
+      >
         <div className="pl-5">
           <Search className={`w-6 h-6 ${theme === 'dark' ? 'text-white/60' : 'text-gray-400'}`} />
         </div>
@@ -205,9 +240,10 @@ const AnimatedSearchBar: React.FC<{
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          placeholder={language === 'en' 
-            ? 'Search by brand, model, or stock number...' 
-            : 'ব্র্যান্ড, মডেল বা স্টক নম্বর দিয়ে খুঁজুন...'
+          placeholder={
+            language === 'en'
+              ? 'Search by brand, model, or stock number...'
+              : 'ব্র্যান্ড, মডেল বা স্টক নম্বর দিয়ে খুঁজুন...'
           }
           className={`
             w-full py-4 px-4 text-lg
@@ -248,7 +284,7 @@ const QuickFilterChips: React.FC<{
   vehicleCounts: Record<string, number>;
 }> = ({ activeFilters, onToggle, theme, language, vehicleCounts }) => {
   return (
-    <motion.div 
+    <motion.div
       className="flex flex-wrap justify-center gap-3 mt-6"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -257,7 +293,7 @@ const QuickFilterChips: React.FC<{
       {QUICK_FILTERS.map((filter, index) => {
         const isActive = activeFilters.includes(filter.id);
         const count = vehicleCounts[filter.id] || 0;
-        
+
         return (
           <motion.button
             key={filter.id}
@@ -266,11 +302,12 @@ const QuickFilterChips: React.FC<{
               flex items-center gap-2 px-4 py-2 rounded-full
               font-medium text-sm
               transition-all duration-300
-              ${isActive 
-                ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30' 
-                : theme === 'dark'
-                  ? 'bg-white/10 text-white/80 hover:bg-white/20 border border-white/20'
-                  : 'bg-white/80 text-gray-700 hover:bg-white border border-gray-200'
+              ${
+                isActive
+                  ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/30'
+                  : theme === 'dark'
+                    ? 'bg-white/10 text-white/80 hover:bg-white/20 border border-white/20'
+                    : 'bg-white/80 text-gray-700 hover:bg-white border border-gray-200'
               }
               backdrop-blur-sm
             `}
@@ -283,13 +320,12 @@ const QuickFilterChips: React.FC<{
             {filter.icon}
             <span>{language === 'en' ? filter.label : filter.labelBn}</span>
             {count > 0 && (
-              <span className={`
+              <span
+                className={`
                 px-2 py-0.5 rounded-full text-xs font-bold
-                ${isActive 
-                  ? 'bg-white/20' 
-                  : theme === 'dark' ? 'bg-white/10' : 'bg-gray-100'
-                }
-              `}>
+                ${isActive ? 'bg-white/20' : theme === 'dark' ? 'bg-white/10' : 'bg-gray-100'}
+              `}
+              >
                 {count}
               </span>
             )}
@@ -347,20 +383,26 @@ const PriceRangeSlider: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+        <span
+          className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
+        >
           ৳{formatPriceShort(localValue[0])}
         </span>
-        <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+        <span
+          className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}
+        >
           ৳{formatPriceShort(localValue[1])}
         </span>
       </div>
-      
+
       <div className="relative h-2">
         {/* Track background */}
-        <div className={`absolute inset-0 rounded-full ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`} />
-        
+        <div
+          className={`absolute inset-0 rounded-full ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`}
+        />
+
         {/* Active track */}
-        <div 
+        <div
           className="absolute h-full bg-gradient-to-r from-[#D6001C] to-[#9F0013] rounded-full"
           style={{
             left: `${leftPercent}%`,
@@ -393,11 +435,11 @@ const PriceRangeSlider: React.FC<{
         />
 
         {/* Thumb indicators */}
-        <motion.div 
+        <motion.div
           className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-lg border-2 border-blue-500 z-10 pointer-events-none"
           style={{ left: `calc(${leftPercent}% - 10px)` }}
         />
-        <motion.div 
+        <motion.div
           className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-lg border-2 border-blue-500 z-10 pointer-events-none"
           style={{ left: `calc(${rightPercent}% - 10px)` }}
         />
@@ -412,11 +454,12 @@ const PriceRangeSlider: React.FC<{
             className={`
               px-3 py-1 rounded-full text-xs font-medium
               transition-all duration-200
-              ${localValue[1] === price
-                ? 'bg-blue-500 text-white'
-                : theme === 'dark'
-                  ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              ${
+                localValue[1] === price
+                  ? 'bg-blue-500 text-white'
+                  : theme === 'dark'
+                    ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }
             `}
           >
@@ -443,7 +486,7 @@ const BodyTypeSelector: React.FC<{
       {BODY_TYPES.map((bodyType) => {
         const isSelected = selected === bodyType.id;
         const count = counts[bodyType.id] || 0;
-        
+
         return (
           <motion.button
             key={bodyType.id}
@@ -452,11 +495,12 @@ const BodyTypeSelector: React.FC<{
               relative flex flex-col items-center justify-center
               p-3 rounded-xl
               transition-all duration-300
-              ${isSelected
-                ? 'bg-blue-500 text-white shadow-lg'
-                : theme === 'dark'
-                  ? 'bg-gray-700/50 text-gray-300 hover:bg-gray-700'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              ${
+                isSelected
+                  ? 'bg-blue-500 text-white shadow-lg'
+                  : theme === 'dark'
+                    ? 'bg-gray-700/50 text-gray-300 hover:bg-gray-700'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }
             `}
             whileHover={{ scale: 1.05 }}
@@ -467,12 +511,14 @@ const BodyTypeSelector: React.FC<{
               {language === 'en' ? bodyType.label : bodyType.labelBn}
             </span>
             {count > 0 && (
-              <span className={`
+              <span
+                className={`
                 absolute -top-1 -right-1 w-5 h-5
                 flex items-center justify-center
                 rounded-full text-xs font-bold
                 ${isSelected ? 'bg-white text-blue-500' : 'bg-blue-500 text-white'}
-              `}>
+              `}
+              >
                 {count}
               </span>
             )}
@@ -495,7 +541,7 @@ const ColorPickerFilter: React.FC<{
     <div className="flex flex-wrap gap-2">
       {COLOR_OPTIONS.map((color) => {
         const isSelected = selected.toLowerCase() === color.id;
-        
+
         return (
           <motion.button
             key={color.id}
@@ -503,11 +549,12 @@ const ColorPickerFilter: React.FC<{
             className={`
               relative w-8 h-8 rounded-full
               border-2 transition-all duration-200
-              ${isSelected 
-                ? 'border-blue-500 ring-2 ring-blue-400 ring-offset-2' 
-                : theme === 'dark' 
-                  ? 'border-gray-600 hover:border-gray-400' 
-                  : 'border-gray-300 hover:border-gray-400'
+              ${
+                isSelected
+                  ? 'border-blue-500 ring-2 ring-blue-400 ring-offset-2'
+                  : theme === 'dark'
+                    ? 'border-gray-600 hover:border-gray-400'
+                    : 'border-gray-300 hover:border-gray-400'
               }
             `}
             style={{ backgroundColor: color.hex }}
@@ -521,11 +568,11 @@ const ColorPickerFilter: React.FC<{
                 animate={{ scale: 1 }}
                 className="absolute inset-0 flex items-center justify-center"
               >
-                <div className={`w-3 h-3 rounded-full ${
-                  color.id === 'white' || color.id === 'silver' 
-                    ? 'bg-gray-800' 
-                    : 'bg-white'
-                }`} />
+                <div
+                  className={`w-3 h-3 rounded-full ${
+                    color.id === 'white' || color.id === 'silver' ? 'bg-gray-800' : 'bg-white'
+                  }`}
+                />
               </motion.div>
             )}
           </motion.button>
@@ -547,10 +594,12 @@ const CollapsibleSection: React.FC<{
   children: React.ReactNode;
 }> = ({ title, isOpen, onToggle, theme, badge, children }) => {
   return (
-    <div className={`
+    <div
+      className={`
       border-b last:border-b-0
       ${theme === 'dark' ? 'border-gray-700/50' : 'border-gray-200'}
-    `}>
+    `}
+    >
       <button
         onClick={onToggle}
         className={`
@@ -567,10 +616,7 @@ const CollapsibleSection: React.FC<{
             </span>
           )}
         </span>
-        <motion.div
-          animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="w-5 h-5" />
         </motion.div>
       </button>
@@ -583,9 +629,7 @@ const CollapsibleSection: React.FC<{
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <div className="pb-4">
-              {children}
-            </div>
+            <div className="pb-4">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -608,31 +652,38 @@ const ActiveFilterPills: React.FC<{
   if (filters.brand) activeFilters.push({ key: 'brand', label: filters.brand });
   if (filters.year) activeFilters.push({ key: 'year', label: filters.year });
   if (filters.fuelType) activeFilters.push({ key: 'fuelType', label: filters.fuelType });
-  if (filters.transmission) activeFilters.push({ key: 'transmission', label: filters.transmission });
+  if (filters.transmission)
+    activeFilters.push({ key: 'transmission', label: filters.transmission });
   if (filters.bodyType) activeFilters.push({ key: 'bodyType', label: filters.bodyType });
   if (filters.color) activeFilters.push({ key: 'color', label: filters.color });
   if (filters.minPrice > 0 || filters.maxPrice < PRICE_RANGE.max) {
-    activeFilters.push({ 
-      key: 'minPrice', 
-      label: `৳${(filters.minPrice / 1000000).toFixed(1)}M - ৳${(filters.maxPrice / 1000000).toFixed(1)}M` 
+    activeFilters.push({
+      key: 'minPrice',
+      label: `৳${(filters.minPrice / 1000000).toFixed(1)}M - ৳${(filters.maxPrice / 1000000).toFixed(1)}M`,
     });
   }
   filters.quickFilters.forEach((qf) => {
-    const filter = QUICK_FILTERS.find(f => f.id === qf);
+    const filter = QUICK_FILTERS.find((f) => f.id === qf);
     if (filter) {
-      activeFilters.push({ key: 'quickFilters', label: language === 'en' ? filter.label : filter.labelBn, value: qf });
+      activeFilters.push({
+        key: 'quickFilters',
+        label: language === 'en' ? filter.label : filter.labelBn,
+        value: qf,
+      });
     }
   });
 
   if (activeFilters.length === 0) return null;
 
   return (
-    <motion.div 
+    <motion.div
       className="flex flex-wrap items-center gap-2 mb-6"
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+      <span
+        className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+      >
         {language === 'en' ? 'Active Filters:' : 'সক্রিয় ফিল্টার:'}
       </span>
       {activeFilters.map((filter, index) => (
@@ -641,9 +692,10 @@ const ActiveFilterPills: React.FC<{
           onClick={() => onRemove(filter.key, filter.value)}
           className={`
             flex items-center gap-1 px-3 py-1 rounded-full text-sm
-            ${theme === 'dark' 
-              ? 'bg-blue-500/20 text-blue-400 hover:bg-primary/30' 
-              : 'bg-primary/10 text-primary hover:bg-primary/20'
+            ${
+              theme === 'dark'
+                ? 'bg-blue-500/20 text-blue-400 hover:bg-primary/30'
+                : 'bg-primary/10 text-primary hover:bg-primary/20'
             }
             transition-colors
           `}
@@ -659,10 +711,7 @@ const ActiveFilterPills: React.FC<{
         onClick={onClearAll}
         className={`
           flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium
-          ${theme === 'dark' 
-            ? 'text-red-400 hover:bg-red-500/20' 
-            : 'text-red-600 hover:bg-red-100'
-          }
+          ${theme === 'dark' ? 'text-red-400 hover:bg-red-500/20' : 'text-red-600 hover:bg-red-100'}
           transition-colors
         `}
       >
@@ -726,14 +775,19 @@ export const InventoryPage = () => {
     ];
     const missing = requiredFields.find((field) => !bookingForm[field]?.trim());
     if (missing) {
-      setBookingError('Please complete all booking fields before continuing.');
+      setBookingError(
+        label(
+          'Please complete all booking fields before continuing.',
+          'চালিয়ে যেতে অনুগ্রহ করে সব বুকিং ঘর পূরণ করুন।'
+        )
+      );
       return;
     }
     try {
       setIsSubmittingBooking(true);
       setBookingError(null);
       // For booking, use a fixed pre-order amount (e.g., 50000 BDT) or a vehicle-specific amount
-  const bookingAmount = 50000;
+      const bookingAmount = 50000;
       const { redirectUrl } = await appwritePaymentApi.initiatePayment({
         customer_name: bookingForm.customer_name.trim(),
         mobile: bookingForm.mobile.trim(),
@@ -760,27 +814,28 @@ export const InventoryPage = () => {
       });
       window.location.href = redirectUrl;
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not start payment. Please try again.';
+      const message =
+        error instanceof Error ? error.message : 'Could not start payment. Please try again.';
       setBookingError(message);
       setIsSubmittingBooking(false);
     }
   };
   const { t, language } = useLanguage();
+  const label = (en: string, bn: string) => (language === 'en' ? en : bn);
   const { theme } = useTheme();
   const headerRef = useRef<HTMLDivElement>(null);
-  
+
   // Scroll for parallax
   const { scrollY } = useScroll();
   const headerY = useTransform(scrollY, [0, 300], [0, 100]);
   const headerOpacity = useTransform(scrollY, [0, 200], [1, 0.8]);
 
   // State
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>([]);
+  const [vehicles] = useState<Vehicle[]>(ALL_VEHICLES);
+  const [filteredVehicles, setFilteredVehicles] = useState<Vehicle[]>(ALL_VEHICLES);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const [loading, setLoading] = useState(true);
-  
+
   // Filter sections open state
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
     brand: true,
@@ -821,6 +876,8 @@ export const InventoryPage = () => {
     setOpenVehicleId(null);
     const params = new URLSearchParams(searchParams);
     params.delete('open');
+    params.delete('model');
+    params.delete('color');
     const search = params.toString();
     const path = search ? `/inventory?${search}` : '/inventory';
     navigate(path, { replace: true });
@@ -839,106 +896,81 @@ export const InventoryPage = () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showDrawer, openVehicleId]);
 
-
-  // Fetch vehicles
+  // Handle deep links with explicit ?open=<id> taking precedence over personalizer params
   useEffect(() => {
-    setLoading(true);
-    setVehicles(ALL_VEHICLES);
-    setFilteredVehicles(ALL_VEHICLES);
-    setLoading(false);
-  }, []);
+    const openIdParam = searchParams.get('open');
+    const modelParam = searchParams.get('model');
+    const colorParam = searchParams.get('color');
+    const brandParam = searchParams.get('brand');
+    if (!openIdParam && !modelParam && !colorParam && !brandParam) return;
 
-  // If the URL contains ?open=<id>, open the drawer and scroll the item into view
-  useEffect(() => {
-    const id = searchParams.get('open');
-    if (!id) return;
+    const modelMatches = (id: string, value: string | null) =>
+      !value ||
+      vehicles
+        .find((v) => v.id === id)
+        ?.model.toLowerCase()
+        .includes(value.toLowerCase()) === true;
+    const colorMatches = (id: string, value: string | null) =>
+      !value ||
+      (vehicles.find((v) => v.id === id)?.color_exterior || '')
+        .toLowerCase()
+        .includes(value.toLowerCase());
 
-    // Wait until vehicles are loaded and mounted
-    const tryOpen = () => {
-      const found = vehicles.find((v) => v.id === id);
-      if (!found) return;
+    const canonicalBrand = brandParam
+      ? vehicles.find((v) => v.brand_name.toLowerCase() === brandParam.toLowerCase())?.brand_name
+      : undefined;
+    const hasModelMatch = modelParam
+      ? vehicles.some((v) => v.model.toLowerCase().includes(modelParam.toLowerCase()))
+      : true;
+    const hasColorMatch = colorParam
+      ? vehicles.some((v) =>
+          (v.color_exterior || '').toLowerCase().includes(colorParam.toLowerCase())
+        )
+      : true;
 
-      setOpenVehicleId(id);
-      setShowDrawer(true);
+    setFilters((prev) => ({
+      ...prev,
+      search: hasModelMatch ? modelParam || '' : prev.search,
+      color: hasColorMatch ? colorParam || '' : prev.color,
+      brand: canonicalBrand || (brandParam ? '' : prev.brand),
+    }));
 
-      // Scroll into view and focus the card
-      requestAnimationFrame(() => {
-        const el = vehicleRefs.current[id];
-        if (el && typeof el.scrollIntoView === 'function') {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          const focusable = el.querySelector('a,button,input,select,textarea');
-          if (focusable && (focusable as HTMLElement).focus) {
-            (focusable as HTMLElement).focus();
-          }
+    let targetId: string | undefined;
+    if (openIdParam && vehicles.some((v) => v.id === openIdParam)) {
+      targetId = openIdParam;
+    } else if (!openIdParam && (modelParam || colorParam)) {
+      targetId = vehicles.find(
+        (v) =>
+          modelMatches(v.id as string, modelParam) &&
+          colorMatches(v.id as string, colorParam) &&
+          (!canonicalBrand || v.brand_name === canonicalBrand)
+      )?.id;
+    }
+
+    if (!targetId) return;
+    setOpenVehicleId(targetId);
+    setShowDrawer(true);
+
+    requestAnimationFrame(() => {
+      const el = vehicleRefs.current[targetId as string];
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusable = el.querySelector('a,button,input,select,textarea');
+        if (focusable && (focusable as HTMLElement).focus) {
+          (focusable as HTMLElement).focus();
         }
-      });
-    };
-
-    // If vehicles not yet loaded, wait a tick and try again
-    if (vehicles.length === 0) {
-      const idTimeout = setTimeout(tryOpen, 250);
-      return () => clearTimeout(idTimeout);
-    }
-
-    tryOpen();
-   
-  }, [searchParams, vehicles]);
-
-  // If URL contains ?model=... or ?color=..., apply filters and focus first matching vehicle
-  useEffect(() => {
-    const modelQ = searchParams.get('model');
-    const colorQ = searchParams.get('color');
-    if (!modelQ && !colorQ) return;
-
-  const tryApply = () => {
-      // Apply as filters so existing filter logic will run
-      setFilters((prev) => ({
-        ...prev,
-        search: modelQ ? modelQ : prev.search,
-        color: colorQ ? colorQ : prev.color,
-      }));
-
-      // Find the first matching vehicle after vehicles loaded
-      const found = vehicles.find((v) => {
-        const modelMatch = modelQ ? v.model.toLowerCase().includes(modelQ.toLowerCase()) : true;
-        const colorMatch = colorQ ? (v.color_exterior || '').toLowerCase().includes(colorQ.toLowerCase()) : true;
-        return modelMatch && colorMatch;
-      });
-
-      if (found) {
-        setOpenVehicleId(found.id as string);
-        setShowDrawer(true);
-
-        requestAnimationFrame(() => {
-          const el = vehicleRefs.current[found.id as string];
-          if (el && typeof el.scrollIntoView === 'function') {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            const focusable = el.querySelector('a,button,input,select,textarea');
-            if (focusable && (focusable as HTMLElement).focus) {
-              (focusable as HTMLElement).focus();
-            }
-          }
-        });
       }
-    };
-
-    if (vehicles.length === 0) {
-      const t = setTimeout(tryApply, 250);
-      return () => clearTimeout(t);
-    }
-
-    tryApply();
-   
+    });
   }, [searchParams, vehicles]);
 
   // Also respond to router location.state.openId (navigate state) for immediate open without relying on URL change
   useEffect(() => {
     const state = (location.state || {}) as InventoryRouterState;
     const openId = state?.openId || state?.open || null;
-    if (!openId) return;
+    if (!openId || searchParams.get('open')) return;
 
     const tryOpen = () => {
       const found = vehicles.find((v) => v.id === openId);
@@ -962,8 +994,7 @@ export const InventoryPage = () => {
     }
 
     tryOpen();
-   
-  }, [location, vehicles]);
+  }, [location, searchParams, vehicles]);
 
   // Expose router state for use in the drawer (displayImage, selectedColor)
   const routerState = (location.state || {}) as InventoryRouterState;
@@ -971,44 +1002,66 @@ export const InventoryPage = () => {
   // Calculate counts for filters
   const filterCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    
+
     QUICK_FILTERS.forEach((qf) => {
       counts[qf.id] = vehicles.filter(qf.filter).length;
     });
-    
+
     BODY_TYPES.forEach((bt) => {
-      counts[bt.id] = vehicles.filter(v => v.body_type?.includes(bt.id)).length;
+      counts[bt.id] = vehicles.filter((v) => v.body_type?.includes(bt.id)).length;
     });
-    
+
     return counts;
   }, [vehicles]);
 
-// Small inline EMI calculator component (local to this file)
-const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
-  const [rate, setRate] = useState(9.5); // annual %
-  const [tenure, setTenure] = useState(60); // months
+  // Small inline EMI calculator component (local to this file)
+  const EMICalculator: React.FC<{ principal: number; language: 'en' | 'bn' }> = ({
+    principal,
+    language,
+  }) => {
+    const [rate, setRate] = useState(9.5); // annual %
+    const [tenure, setTenure] = useState(60); // months
 
-  const monthlyRate = rate / 100 / 12;
-  const n = tenure;
-  const P = principal;
-  let emi = 0;
-  if (P > 0 && monthlyRate > 0 && n > 0) {
-    const x = Math.pow(1 + monthlyRate, n);
-    emi = (P * monthlyRate * x) / (x - 1);
-  }
+    const monthlyRate = rate / 100 / 12;
+    const n = tenure;
+    const P = principal;
+    let emi = 0;
+    if (P > 0 && monthlyRate > 0 && n > 0) {
+      const x = Math.pow(1 + monthlyRate, n);
+      emi = (P * monthlyRate * x) / (x - 1);
+    }
 
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs">Rate (%)</label>
-        <label className="text-xs">Tenure (months)</label>
-        <input type="number" value={rate} onChange={(e) => setRate(Number(e.target.value))} className="p-2 rounded border" />
-        <input type="number" value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="p-2 rounded border" />
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs text-muted-foreground">
+            {language === 'en' ? 'Rate (%)' : 'হার (%)'}
+          </label>
+          <label className="text-xs text-muted-foreground">
+            {language === 'en' ? 'Tenure (months)' : 'মেয়াদ (মাস)'}
+          </label>
+          <input
+            type="number"
+            value={rate}
+            onChange={(e) => setRate(Number(e.target.value))}
+            className="rounded border border-input bg-background p-2 text-foreground"
+          />
+          <input
+            type="number"
+            value={tenure}
+            onChange={(e) => setTenure(Number(e.target.value))}
+            className="rounded border border-input bg-background p-2 text-foreground"
+          />
+        </div>
+        <div className="text-sm text-muted-foreground">
+          {language === 'en' ? 'Estimated EMI' : 'আনুমানিক ইএমআই'}:{' '}
+          <strong className="text-foreground">
+            {emi > 0 ? formatPrice(Math.round(emi), language) : '-'}
+          </strong>
+        </div>
       </div>
-      <div className="text-sm">Estimated EMI: <strong>{emi > 0 ? formatPrice(Math.round(emi), 'en') : '-'}</strong></div>
-    </div>
-  );
-};
+    );
+  };
 
   // Apply filters
   useEffect(() => {
@@ -1025,13 +1078,12 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
     }
 
     if (filters.brand) {
-      filtered = filtered.filter((v) => v.brand_name === filters.brand);
+      const brandLower = filters.brand.toLowerCase();
+      filtered = filtered.filter((v) => v.brand_name.toLowerCase() === brandLower);
     }
 
     if (filters.minPrice > 0 || filters.maxPrice < PRICE_RANGE.max) {
-      filtered = filtered.filter(
-        (v) => v.price >= filters.minPrice && v.price <= filters.maxPrice
-      );
+      filtered = filtered.filter((v) => v.price >= filters.minPrice && v.price <= filters.maxPrice);
     }
 
     if (filters.year) {
@@ -1051,7 +1103,7 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
     }
 
     if (filters.color) {
-      filtered = filtered.filter((v) => 
+      filtered = filtered.filter((v) =>
         v.color_exterior?.toLowerCase().includes(filters.color.toLowerCase())
       );
     }
@@ -1070,9 +1122,15 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
 
   // Derived data
   const brands = useMemo(() => [...new Set(vehicles.map((v) => v.brand_name))].sort(), [vehicles]);
-  const years = useMemo(() => [...new Set(vehicles.map((v) => v.year))].sort((a, b) => b - a), [vehicles]);
+  const years = useMemo(
+    () => [...new Set(vehicles.map((v) => v.year))].sort((a, b) => b - a),
+    [vehicles]
+  );
   const fuelTypes = useMemo(() => [...new Set(vehicles.map((v) => v.fuel_type))], [vehicles]);
-  const transmissions = useMemo(() => [...new Set(vehicles.map((v) => v.transmission))], [vehicles]);
+  const transmissions = useMemo(
+    () => [...new Set(vehicles.map((v) => v.transmission))],
+    [vehicles]
+  );
 
   // Handlers
   const toggleSection = (section: string) => {
@@ -1101,6 +1159,10 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
   };
 
   const resetFilters = () => {
+    const params = new URLSearchParams(searchParams);
+    ['brand', 'model', 'color', 'open'].forEach((key) => params.delete(key));
+    const search = params.toString();
+    navigate(search ? `/inventory?${search}` : '/inventory', { replace: true });
     setFilters({
       search: '',
       brand: '',
@@ -1118,7 +1180,7 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
   const isDark = theme === 'dark';
 
   return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} pt-20`}>
+    <div className="min-h-screen bg-background pt-20">
       {/* Booking Modal */}
       <AnimatePresence>
         {showBookingModal && (
@@ -1133,141 +1195,185 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Pre-order booking form"
-              onKeyDown={e => { if (e.key === 'Escape') closeBookingModal(); }}
+              aria-label={label('Pre-order booking form', 'অর্ডার বুকিং ফর্ম')}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') closeBookingModal();
+              }}
               initial={{ opacity: 0, y: 30, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className={`fixed inset-0 z-[61] m-auto flex w-[calc(100vw-1rem)] max-w-xl max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-2xl shadow-2xl sm:w-[92vw] sm:max-h-[92vh] ${isDark ? 'bg-gray-900 border border-gray-700' : 'bg-white border border-gray-200'}`}
+              className="fixed inset-0 z-[61] m-auto flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:max-h-[92vh] sm:w-[92vw]"
             >
-
-              <div className={`flex items-center justify-between px-6 py-4 border-b ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-                <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>Pre-Order / Booking</h3>
+              <div className="flex items-center justify-between border-b border-border px-6 py-4">
+                <h3 className="text-xl font-bold text-foreground">
+                  {label('Pre-Order / Booking', 'প্রি-অর্ডার / বুকিং')}
+                </h3>
                 <button
                   onClick={closeBookingModal}
                   disabled={isSubmittingBooking}
-                  className={`p-2 rounded-full min-w-[44px] min-h-[44px] flex items-center justify-center ${isDark ? 'hover:bg-gray-800' : 'hover:bg-gray-100'} disabled:opacity-50`}
-                  aria-label="Close booking form"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 hover:bg-muted disabled:opacity-50"
+                  aria-label={label('Close booking form', 'বুকিং ফর্ম বন্ধ করুন')}
                 >
-                  <span aria-hidden className={isDark ? 'text-gray-300 text-xl leading-none' : 'text-gray-700 text-xl leading-none'}>×</span>
+                  <span aria-hidden className="text-xl leading-none text-muted-foreground">
+                    ×
+                  </span>
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-x-2.5 gap-y-1 sm:gap-y-1.5">
                 <div className="sm:col-span-2 space-y-0">
-                  <label htmlFor="booking-name" className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Full Name</label>
+                  <label
+                    htmlFor="booking-name"
+                    className="block text-xs font-semibold leading-tight text-foreground"
+                  >
+                    {label('Full Name', 'পুরো নাম')}
+                  </label>
                   <input
                     id="booking-name"
                     value={bookingForm.customer_name}
-                    onChange={e => updateBookingField('customer_name', e.target.value)}
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder="Your full name"
+                    onChange={(e) => updateBookingField('customer_name', e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-1 text-sm leading-tight text-foreground"
+                    placeholder={label('Your full name', 'আপনার পুরো নাম')}
                   />
                 </div>
                 <div className="space-y-0">
-                  <label htmlFor="booking-mobile" className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Mobile</label>
+                  <label
+                    htmlFor="booking-mobile"
+                    className="block text-xs font-semibold leading-tight text-foreground"
+                  >
+                    {label('Mobile', 'মোবাইল')}
+                  </label>
                   <input
                     id="booking-mobile"
                     inputMode="tel"
                     value={bookingForm.mobile}
-                    onChange={e => updateBookingField('mobile', e.target.value)}
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                    onChange={(e) => updateBookingField('mobile', e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-1 text-sm leading-tight text-foreground"
                     placeholder="01XXXXXXXXX"
                   />
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>District</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('District', 'জেলা')}
+                  </label>
                   <input
                     value={bookingForm.district}
-                    onChange={e => updateBookingField('district', e.target.value)}
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder="Dhaka"
+                    onChange={(e) => updateBookingField('district', e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-1 text-sm leading-tight text-foreground"
+                    placeholder={label('Dhaka', 'ঢাকা')}
                   />
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Car Model</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Car Model', 'গাড়ির মডেল')}
+                  </label>
                   <input
                     value={selectedVehicle?.model || ''}
                     disabled
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight bg-gray-100 text-gray-500`}
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-1 text-sm leading-tight text-muted-foreground"
                   />
                   {selectedVehicle == null && (
-                    <div role="alert" className="text-xs text-red-600">No vehicle selected. Please close and try again.</div>
+                    <div role="alert" className="text-xs text-destructive">
+                      {label(
+                        'No vehicle selected. Please close and try again.',
+                        'কোনো গাড়ি নির্বাচন করা হয়নি। বন্ধ করে আবার চেষ্টা করুন।'
+                      )}
+                    </div>
                   )}
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Package</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Package', 'প্যাকেজ')}
+                  </label>
                   <input
-                    value={selectedVehicle?.package || 'Standard'}
+                    value={selectedVehicle?.package || label('Standard', 'স্ট্যান্ডার্ড')}
                     disabled
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight bg-gray-100 text-gray-500`}
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-1 text-sm leading-tight text-muted-foreground"
                   />
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Full Car Price</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Full Car Price', 'গাড়ির সম্পূর্ণ মূল্য')}
+                  </label>
                   <input
-                    value={selectedVehicle?.price ? formatPrice(selectedVehicle.price, language) : ''}
+                    value={
+                      selectedVehicle?.price ? formatPrice(selectedVehicle.price, language) : ''
+                    }
                     disabled
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight bg-gray-100 text-gray-500`}
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-1 text-sm leading-tight text-muted-foreground"
                   />
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Booking Money</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Booking Money', 'বুকিং টাকা')}
+                  </label>
                   <input
                     value={formatPrice(50000, language)}
                     disabled
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight bg-gray-100 text-gray-500`}
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-1 text-sm leading-tight text-muted-foreground"
                   />
                 </div>
                 <div className="space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Due Money</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Due Money', 'বাকি টাকা')}
+                  </label>
                   <input
-                    value={selectedVehicle?.price ? formatPrice(selectedVehicle.price - 50000, language) : ''}
+                    value={
+                      selectedVehicle?.price
+                        ? formatPrice(selectedVehicle.price - 50000, language)
+                        : ''
+                    }
                     disabled
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight bg-gray-100 text-gray-500`}
+                    className="w-full rounded-lg border border-border bg-muted px-3 py-1 text-sm leading-tight text-muted-foreground"
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Thana</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Thana', 'থানা')}
+                  </label>
                   <input
                     value={bookingForm.thana}
-                    onChange={e => updateBookingField('thana', e.target.value)}
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder="Mirpur"
+                    onChange={(e) => updateBookingField('thana', e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-1 text-sm leading-tight text-foreground"
+                    placeholder={label('Mirpur', 'মিরপুর')}
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-0">
-                  <label className={`block text-xs font-semibold leading-tight ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>Address</label>
+                  <label className="block text-xs font-semibold leading-tight text-foreground">
+                    {label('Address', 'ঠিকানা')}
+                  </label>
                   <textarea
                     rows={2}
                     value={bookingForm.address}
-                    onChange={e => updateBookingField('address', e.target.value)}
-                    className={`w-full px-3 py-1 rounded-lg border text-sm leading-tight ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder="House, road, area"
+                    onChange={(e) => updateBookingField('address', e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-1 text-sm leading-tight text-foreground"
+                    placeholder={label('House, road, area', 'বাড়ি, রাস্তা, এলাকা')}
                   />
                 </div>
                 {bookingError && (
-                  <div className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  <div className="sm:col-span-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {bookingError}
                   </div>
                 )}
               </div>
-              <div className={`sticky bottom-0 flex flex-col-reverse gap-3 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6 border-t ${isDark ? 'border-gray-700 bg-gray-900' : 'border-gray-200 bg-white'}`}>
+              <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-border bg-card px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6">
                 <button
                   onClick={closeBookingModal}
                   disabled={isSubmittingBooking}
-                  className={`w-full sm:w-auto px-4 py-2 rounded-lg ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-gray-100 text-gray-700'} disabled:opacity-50`}
+                  className="w-full rounded-lg bg-muted px-4 py-2 text-foreground disabled:opacity-50 sm:w-auto"
                 >
-                  Cancel
+                  {label('Cancel', 'বাতিল')}
                 </button>
                 <button
                   onClick={() => {
                     confirmAndInitiateBooking();
                   }}
                   disabled={isSubmittingBooking}
-                  className="w-full sm:w-auto px-5 py-2 rounded-lg bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white font-semibold disabled:opacity-70 inline-flex items-center justify-center gap-2"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-brand px-5 py-2 font-semibold text-primary-foreground disabled:opacity-70 sm:w-auto"
                 >
-                  {isSubmittingBooking ? 'Redirecting...' : 'Confirm & Pay Booking Money'}
+                  {isSubmittingBooking
+                    ? label('Redirecting...', 'পুনঃনির্দেশ করা হচ্ছে...')
+                    : label('Confirm & Pay Booking Money', 'নিশ্চিত করুন ও বুকিং টাকা পরিশোধ করুন')}
                 </button>
               </div>
             </motion.div>
@@ -1277,27 +1383,26 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
       {/* ========================================== */}
       {/* ENHANCED HEADER SECTION */}
       {/* ========================================== */}
-      <motion.div 
+      <motion.div
         ref={headerRef}
         className="relative overflow-hidden"
         style={{ y: headerY, opacity: headerOpacity }}
       >
         {/* Gradient Background */}
-        <div className={`
+        <div
+          className={`
           absolute inset-0
-          ${isDark 
-            ? 'bg-gradient-to-br from-gray-900 via-blue-900/30 to-gray-900' 
-            : 'bg-gradient-to-br from-blue-900 via-blue-800 to-gray-900'
+          ${
+            isDark
+              ? 'bg-gradient-to-br from-gray-900 via-blue-900/30 to-gray-900'
+              : 'bg-gradient-to-br from-blue-900 via-blue-800 to-gray-900'
           }
-        `} />
-        
+        `}
+        />
+
         {/* Floating Particles */}
         <div className="absolute inset-0 overflow-hidden">
-          <FloatingParticlesBackground 
-            theme={theme} 
-            particleCount={15} 
-            intensity="subtle" 
-          />
+          <FloatingParticlesBackground theme={theme} particleCount={15} intensity="subtle" />
         </div>
 
         {/* Animated Car Silhouettes */}
@@ -1305,14 +1410,14 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
           <motion.div
             className="absolute -left-20 bottom-0 opacity-10"
             animate={{ x: [0, 50, 0], y: [0, -10, 0] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
           >
             <Car className="w-64 h-64 text-white" />
           </motion.div>
           <motion.div
             className="absolute -right-10 bottom-10 opacity-10"
             animate={{ x: [0, -30, 0], y: [0, -15, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
           >
             <Truck className="w-48 h-48 text-white" />
           </motion.div>
@@ -1321,7 +1426,7 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
         {/* Content */}
         <div className="relative z-10 py-16 px-4">
           <div className="container mx-auto text-center">
-            <motion.h1 
+            <motion.h1
               className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold text-white mb-4"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1329,17 +1434,16 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
             >
               {t('nav.inventory')}
             </motion.h1>
-            
-            <motion.p 
+
+            <motion.p
               className="text-xl text-white/80 mb-8"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
             >
-              {language === 'en' 
-                ? `Explore ${filteredVehicles.length} premium vehicles` 
-                : `${filteredVehicles.length} টি প্রিমিয়াম গাড়ি অন্বেষণ করুন`
-              }
+              {language === 'en'
+                ? `Explore ${filteredVehicles.length} premium vehicles`
+                : `${filteredVehicles.length} টি প্রিমিয়াম গাড়ি অন্বেষণ করুন`}
             </motion.p>
 
             <AnimatedSearchBar
@@ -1361,8 +1465,15 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
 
         {/* Wave decoration */}
         <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 60" fill="none" className={`w-full ${isDark ? 'text-gray-900' : 'text-gray-50'}`}>
-            <path d="M0 60L60 55C120 50 240 40 360 35C480 30 600 30 720 32.5C840 35 960 40 1080 42.5C1200 45 1320 45 1380 45L1440 45V60H1380C1320 60 1200 60 1080 60C960 60 840 60 720 60C600 60 480 60 360 60C240 60 120 60 60 60H0Z" fill="currentColor"/>
+          <svg
+            viewBox="0 0 1440 60"
+            fill="none"
+            className={`w-full ${isDark ? 'text-gray-900' : 'text-gray-50'}`}
+          >
+            <path
+              d="M0 60L60 55C120 50 240 40 360 35C480 30 600 30 720 32.5C840 35 960 40 1080 42.5C1200 45 1320 45 1380 45L1440 45V60H1380C1320 60 1200 60 1080 60C960 60 840 60 720 60C600 60 480 60 360 60C240 60 120 60 60 60H0Z"
+              fill="currentColor"
+            />
           </svg>
         </div>
       </motion.div>
@@ -1383,7 +1494,7 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
           {/* ========================================== */}
           {/* GLASSMORPHISM FILTER PANEL */}
           {/* ========================================== */}
-          <motion.div 
+          <motion.div
             className="lg:w-1/4"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -1399,14 +1510,18 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
             >
               <Filter className="w-5 h-5" />
               {language === 'en' ? 'Filters' : 'ফিল্টার'}
-              <ChevronDown className={`w-5 h-5 transition-transform ${showMobileFilters ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`w-5 h-5 transition-transform ${showMobileFilters ? 'rotate-180' : ''}`}
+              />
             </button>
 
-            <div className={`
+            <div
+              className={`
               ${showMobileFilters ? 'block' : 'hidden lg:block'}
               ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}
               backdrop-blur-xl rounded-2xl shadow-xl border p-6 sticky top-24
-            `}>
+            `}
+            >
               <div className="flex items-center justify-between mb-6">
                 <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                   {language === 'en' ? 'Filters' : 'ফিল্টার'}
@@ -1437,7 +1552,9 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                 >
                   <option value="">{language === 'en' ? 'All Brands' : 'সব ব্র্যান্ড'}</option>
                   {brands.map((brand) => (
-                    <option key={brand} value={brand}>{brand}</option>
+                    <option key={brand} value={brand}>
+                      {brand}
+                    </option>
                   ))}
                 </select>
               </CollapsibleSection>
@@ -1452,7 +1569,9 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                   min={PRICE_RANGE.min}
                   max={PRICE_RANGE.max}
                   value={[filters.minPrice, filters.maxPrice]}
-                  onChange={(value) => setFilters({ ...filters, minPrice: value[0], maxPrice: value[1] })}
+                  onChange={(value) =>
+                    setFilters({ ...filters, minPrice: value[0], maxPrice: value[1] })
+                  }
                   theme={theme}
                   language={language}
                 />
@@ -1494,7 +1613,9 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
               >
                 <div className="space-y-4">
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <label
+                      className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                    >
                       {t('filter.year')}
                     </label>
                     <select
@@ -1508,13 +1629,17 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                     >
                       <option value="">{language === 'en' ? 'All Years' : 'সব বছর'}</option>
                       {years.map((year) => (
-                        <option key={year} value={year}>{year}</option>
+                        <option key={year} value={year}>
+                          {year}
+                        </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <label
+                      className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                    >
                       {t('filter.fuel')}
                     </label>
                     <select
@@ -1528,13 +1653,17 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                     >
                       <option value="">{language === 'en' ? 'All Types' : 'সব ধরন'}</option>
                       {fuelTypes.map((type) => (
-                        <option key={type} value={type}>{type}</option>
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <label
+                      className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                    >
                       {t('filter.transmission')}
                     </label>
                     <select
@@ -1548,7 +1677,9 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                     >
                       <option value="">{language === 'en' ? 'All Types' : 'সব ধরন'}</option>
                       {transmissions.map((type) => (
-                        <option key={type} value={type}>{type}</option>
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -1563,10 +1694,9 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
           <div className="lg:w-3/4">
             <div className="flex items-center justify-between mb-6">
               <div className={`${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                {language === 'en' 
-                  ? `Showing ${filteredVehicles.length} results` 
-                  : `${filteredVehicles.length} টি ফলাফল দেখানো হচ্ছে`
-                }
+                {language === 'en'
+                  ? `Showing ${filteredVehicles.length} results`
+                  : `${filteredVehicles.length} টি ফলাফল দেখানো হচ্ছে`}
               </div>
               <div className="flex items-center space-x-2">
                 <motion.button
@@ -1592,22 +1722,15 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
               </div>
             </div>
 
-            {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="rounded-xl overflow-hidden border border-gray-700 bg-gray-800 animate-pulse">
-                    <div className="h-48 bg-gray-700" />
-                    <div className="p-4 space-y-3"><div className="h-4 bg-gray-700 rounded w-3/4" /><div className="h-3 bg-gray-700 rounded w-1/2" /></div>
-                  </div>
-                ))}
-              </div>
-            ) : filteredVehicles.length === 0 ? (
-              <motion.div 
+            {filteredVehicles.length === 0 ? (
+              <motion.div
                 className="text-center py-20"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
               >
-                <Search className={`h-16 w-16 mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400'}`} />
+                <Search
+                  className={`h-16 w-16 mx-auto mb-4 ${isDark ? 'text-gray-600' : 'text-gray-400'}`}
+                />
                 <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
                   {language === 'en' ? 'No vehicles found' : 'কোনো গাড়ি পাওয়া যায়নি'}
                 </p>
@@ -1619,30 +1742,40 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                 </Button>
               </motion.div>
             ) : (
-              <motion.div 
-                className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-6' : 'space-y-6'}
+              <motion.div
+                className={
+                  viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-6' : 'space-y-6'
+                }
                 layout
               >
                 <AnimatePresence mode="popLayout">
                   {filteredVehicles.map((vehicle, index) => {
-                    const carouselImages = (vehicle.images && vehicle.images.length > 0)
-                      ? vehicle.images.map((rawImg) => {
-                          const img = rawImg as ImageRow;
-                          return {
-                            url: img.image_url || img.url || 'https://images.pexels.com/photos/3802508/pexels-photo-3802508.jpeg?auto=compress&cs=tinysrgb&w=800',
-                            alt: `${vehicle.brand_name} ${vehicle.model}`
-                          };
-                        })
-                      : [{
-                          url: 'https://images.pexels.com/photos/3802508/pexels-photo-3802508.jpeg?auto=compress&cs=tinysrgb&w=800',
-                          alt: `${vehicle.brand_name} ${vehicle.model}`
-                        }];
+                    const carouselImages =
+                      vehicle.images && vehicle.images.length > 0
+                        ? vehicle.images.map((rawImg) => {
+                            const img = rawImg as ImageRow;
+                            return {
+                              url:
+                                img.image_url ||
+                                img.url ||
+                                'https://images.pexels.com/photos/3802508/pexels-photo-3802508.jpeg?auto=compress&cs=tinysrgb&w=800',
+                              alt: `${vehicle.brand_name} ${vehicle.model}`,
+                            };
+                          })
+                        : [
+                            {
+                              url: 'https://images.pexels.com/photos/3802508/pexels-photo-3802508.jpeg?auto=compress&cs=tinysrgb&w=800',
+                              alt: `${vehicle.brand_name} ${vehicle.model}`,
+                            },
+                          ];
 
                     return (
                       <motion.div
                         key={vehicle.id}
                         // register DOM node so we can scrollTo / focus later when ?open=<id>
-                        ref={(el: HTMLDivElement | null) => { vehicleRefs.current[vehicle.id] = el; }}
+                        ref={(el: HTMLDivElement | null) => {
+                          vehicleRefs.current[vehicle.id] = el;
+                        }}
                         layout
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -1650,16 +1783,32 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         whileHover={{ y: -5 }}
                       >
-                        <Card hover className={`overflow-hidden ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}>
-                          <Link to={`/vehicle/${vehicle.id}`} className={viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : 'w-full'}>
-                            <div className={viewMode === 'list' ? 'w-full sm:w-2/5 shrink-0' : 'w-full'}>
+                        <Card
+                          hover
+                          className={`overflow-hidden ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} ${viewMode === 'list' ? 'flex flex-col sm:flex-row' : ''}`}
+                        >
+                          <Link
+                            to={`/vehicle/${vehicle.id}`}
+                            className={
+                              viewMode === 'list' ? 'flex flex-col sm:flex-row w-full' : 'w-full'
+                            }
+                          >
+                            <div
+                              className={
+                                viewMode === 'list' ? 'w-full sm:w-2/5 shrink-0' : 'w-full'
+                              }
+                            >
                               <div className="relative">
                                 <ImageCarousel
                                   images={carouselImages}
                                   autoPlay={false}
                                   showIndicators={true}
                                   showArrows={carouselImages.length > 1}
-                                  height={viewMode === 'list' ? 'h-40 sm:h-auto sm:aspect-[4/3]' : 'aspect-[4/3]'}
+                                  height={
+                                    viewMode === 'list'
+                                      ? 'h-40 sm:h-auto sm:aspect-[4/3]'
+                                      : 'aspect-[4/3]'
+                                  }
                                 />
                                 <div className="absolute top-3 left-3 flex gap-2">
                                   {vehicle.is_featured && (
@@ -1676,27 +1825,48 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                                 </div>
                               </div>
                             </div>
-                            <div className={`p-4 sm:p-6 ${viewMode === 'list' ? 'w-full sm:w-3/5' : 'w-full'}`}>
-                              <div className={`text-sm mb-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                            <div
+                              className={`p-4 sm:p-6 ${viewMode === 'list' ? 'w-full sm:w-3/5' : 'w-full'}`}
+                            >
+                              <div
+                                className={`text-sm mb-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                              >
                                 {t('vehicle.stock')}: {vehicle.stock_number}
                               </div>
-                              <h3 className={`font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'} ${viewMode === 'list' ? 'text-lg' : 'text-xl'}`}>
-                                {vehicle.brand_name} {vehicle.model} <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>({vehicle.year}/{vehicle.year + 1})</span>
+                              <h3
+                                className={`font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'} ${viewMode === 'list' ? 'text-lg' : 'text-xl'}`}
+                              >
+                                {vehicle.brand_name} {vehicle.model}{' '}
+                                <span
+                                  className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                                >
+                                  ({vehicle.year}/{vehicle.year + 1})
+                                </span>
                               </h3>
                               <div className="flex items-center justify-between mb-4">
                                 <div>
                                   <span className="text-2xl font-bold text-blue-500">
-                                    {vehicle.price && vehicle.price > 0 ? formatPrice(vehicle.price, language) : (language === 'en' ? 'Price on request' : 'মূল্য অনুরোধে')}
+                                    {vehicle.price && vehicle.price > 0
+                                      ? formatPrice(vehicle.price, language)
+                                      : language === 'en'
+                                        ? 'Price on request'
+                                        : 'মূল্য অনুরোধে'}
                                   </span>
                                   <div className="mt-1 px-2 py-1 bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded text-xs font-semibold text-amber-800 dark:text-amber-300 inline-block">
-                                    {language === 'en' ? 'Only Pre Order Price is Shown!' : 'শুধুমাত্র প্রি-অর্ডার মূল্য দেখানো হচ্ছে!'}
+                                    {language === 'en'
+                                      ? 'Only Pre Order Price is Shown!'
+                                      : 'শুধুমাত্র প্রি-অর্ডার মূল্য দেখানো হচ্ছে!'}
                                   </div>
                                 </div>
-                                <span className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                                <span
+                                  className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                                >
                                   {vehicle.mileage.toLocaleString()} km
                                 </span>
                               </div>
-                              <div className={`grid grid-cols-2 gap-2 text-sm mb-4 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
+                              <div
+                                className={`grid grid-cols-2 gap-2 text-sm mb-4 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
+                              >
                                 <div className="flex items-center gap-1">
                                   <Leaf className="w-4 h-4 text-green-500" />
                                   {vehicle.fuel_type}
@@ -1710,7 +1880,10 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                                   </div>
                                 )}
                               </div>
-                              <Button className="w-full mb-2" onClick={() => openBookingModal(vehicle)}>
+                              <Button
+                                className="w-full mb-2"
+                                onClick={() => openBookingModal(vehicle)}
+                              >
                                 {`Reserve Now (৳${formatPrice(50000, language)})`}
                               </Button>
                               <Link to={`/vehicle/${vehicle.id}`} className="w-full block">
@@ -1745,9 +1918,10 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
       </AnimatePresence>
       {/* Drawer / detail panel when ?open=<id> is present */}
       <AnimatePresence>
-        {showDrawer && openVehicleId && (
+        {showDrawer &&
+          openVehicleId &&
           (() => {
-            const vehicle = vehicles.find(v => v.id === openVehicleId);
+            const vehicle = vehicles.find((v) => v.id === openVehicleId);
             if (!vehicle) return null;
             return (
               <motion.aside
@@ -1758,16 +1932,25 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
                 transition={{ duration: 0.28 }}
                 role="dialog"
                 aria-modal="true"
-                aria-label={`${vehicle.brand_name} ${vehicle.model} details`}
-                className={`fixed top-0 right-0 h-full w-full sm:w-96 z-50 shadow-2xl p-6 ${isDark ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}
+                aria-label={`${vehicle.brand_name} ${vehicle.model} ${label('details', 'বিবরণ')}`}
+                className="fixed right-0 top-0 z-50 h-full w-full bg-card p-6 text-foreground shadow-2xl sm:w-96"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-lg font-bold">{vehicle.brand_name} {vehicle.model} <span className="text-sm text-gray-500">({vehicle.year}/{vehicle.year + 1})</span></h3>
-                    <div className="text-sm text-gray-400">{vehicle.stock_number}</div>
+                    <h3 className="text-lg font-bold">
+                      {vehicle.brand_name} {vehicle.model}{' '}
+                      <span className="text-sm text-muted-foreground">
+                        ({vehicle.year}/{vehicle.year + 1})
+                      </span>
+                    </h3>
+                    <div className="text-sm text-muted-foreground">{vehicle.stock_number}</div>
                   </div>
                   <div className="ml-auto flex items-center gap-2">
-                    <Button onClick={closeVehicleDrawer} aria-label="Close vehicle details" className="rounded-full p-2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center">
+                    <Button
+                      onClick={closeVehicleDrawer}
+                      aria-label={label('Close vehicle details', 'বাহনের বিবরণ বন্ধ করুন')}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2"
+                    >
                       <X className="w-4 h-4" />
                     </Button>
                   </div>
@@ -1775,73 +1958,120 @@ const EMICalculator: React.FC<{ principal: number }> = ({ principal }) => {
 
                 <div className="mt-4 space-y-4 overflow-auto h-[calc(100dvh-120px)]">
                   {/* Image / small carousel */}
-                        <div className="w-full h-56 bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 rounded-lg overflow-hidden">
-                          {/* Prefer displayImage from router state when present (user clicked a color on landing) */}
-                          {routerState?.displayImage && routerState.openId === vehicle.id ? (
-                            <img src={encodeURI(routerState.displayImage)} alt={`${vehicle.brand_name} ${vehicle.model}`} className="w-full h-full object-contain" />
-                          ) : vehicle.images && vehicle.images.length > 0 ? (
-                            <img src={encodeURI((vehicle.images[0] as ImageRow).image_url || (vehicle.images[0] as ImageRow).url || '')} alt={`${vehicle.brand_name} ${vehicle.model}`} className="w-full h-full object-contain bg-gray-100 dark:bg-gray-900" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400">No image</div>
-                          )}
-                        </div>
+                  <div className="h-56 w-full overflow-hidden rounded-lg bg-gradient-surface">
+                    {/* Prefer displayImage from router state when present (user clicked a color on landing) */}
+                    {routerState?.displayImage && routerState.openId === vehicle.id ? (
+                      <img
+                        src={encodeURI(routerState.displayImage)}
+                        alt={`${vehicle.brand_name} ${vehicle.model}`}
+                        className="w-full h-full object-contain"
+                      />
+                    ) : vehicle.images && vehicle.images.length > 0 ? (
+                      <img
+                        src={encodeURI(
+                          (vehicle.images[0] as ImageRow).image_url ||
+                            (vehicle.images[0] as ImageRow).url ||
+                            ''
+                        )}
+                        alt={`${vehicle.brand_name} ${vehicle.model}`}
+                        className="h-full w-full bg-muted object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        {label('No image', 'কোনো ছবি নেই')}
+                      </div>
+                    )}
+                  </div>
 
                   <div className="space-y-2">
                     <div>
-                      <div className="text-2xl font-bold text-blue-500">{vehicle.price && vehicle.price > 0 ? formatPrice(vehicle.price, language) : (language === 'en' ? 'Price on request' : 'মূল্য অনুরোধে')}</div>
-                      <div className="mt-2 px-3 py-1 bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded text-xs font-semibold text-amber-800 dark:text-amber-300 inline-block">
-                        {language === 'en' ? 'Only Pre Order Price is Shown!' : 'শুধুমাত্র প্রি-অর্ডার মূল্য দেখানো হচ্ছে!'}
+                      <div className="text-2xl font-bold text-primary">
+                        {vehicle.price && vehicle.price > 0
+                          ? formatPrice(vehicle.price, language)
+                          : label('Price on request', 'মূল্য অনুরোধে')}
+                      </div>
+                      <div className="mt-2 inline-block rounded border border-amber/30 bg-amber/10 px-3 py-1 text-xs font-semibold text-amber">
+                        {language === 'en'
+                          ? 'Only Pre Order Price is Shown!'
+                          : 'শুধুমাত্র প্রি-অর্ডার মূল্য দেখানো হচ্ছে!'}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-400">{vehicle.year}/{vehicle.year + 1} Model • {vehicle.mileage.toLocaleString()} km</div>
-                    <div className="text-sm">Fuel: {vehicle.fuel_type} • Transmission: {vehicle.transmission}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {vehicle.year}/{vehicle.year + 1} {label('Model', 'মডেল')} •{' '}
+                      {vehicle.mileage.toLocaleString()} km
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {label('Fuel', 'জ্বালানি')}: {vehicle.fuel_type} •{' '}
+                      {label('Transmission', 'ট্রান্সমিশন')}: {vehicle.transmission}
+                    </div>
                     {vehicle.color_exterior && (
-                      <div className="text-sm">Color: {vehicle.color_exterior}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {label('Color', 'রঙ')}: {vehicle.color_exterior}
+                      </div>
                     )}
                   </div>
 
                   <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <Button onClick={() => openBookingModal(vehicle)} className="w-full">Reserve Now (৳50,000)</Button>
-                    <Button onClick={() => navigate('/contact')} className="w-full">Contact Us</Button>
+                    <Button onClick={() => openBookingModal(vehicle)} className="w-full">
+                      {label('Reserve Now (৳50,000)', 'এখনই সংরক্ষণ করুন (৳৫০,০০০)')}
+                    </Button>
+                    <Button onClick={() => navigate('/contact')} className="w-full">
+                      {label('Contact Us', 'আমাদের সাথে যোগাযোগ')}
+                    </Button>
                     <a
-                      href={`https://wa.me/8801760401605?text=${encodeURIComponent(`I'm interested in ${vehicle.brand_name} ${vehicle.model} (Stock #: ${vehicle.stock_number})`)}`}
+                      href={`https://wa.me/8801760401605?text=${encodeURIComponent(label(`I'm interested in ${vehicle.brand_name} ${vehicle.model} (Stock #: ${vehicle.stock_number})`, `আমি ${vehicle.brand_name} ${vehicle.model} (স্টক #: ${vehicle.stock_number}) নিয়ে আগ্রহী`))}`}
                       target="_blank"
                       rel="noreferrer"
                       className="w-full"
                     >
-                      <Button className="w-full">WhatsApp</Button>
+                      <Button className="w-full">{label('WhatsApp', 'হোয়াটসঅ্যাপ')}</Button>
                     </a>
                   </div>
 
                   {/* EMI Calculator */}
-                  <div className="pt-4 border-t pt-4">
-                    <h4 className="font-semibold mb-2">Calculate EMI</h4>
-                    <EMICalculator principal={vehicle.price || 0} />
+                  <div className="border-t pt-4">
+                    <h4 className="mb-2 font-semibold">
+                      {label('Calculate EMI', 'ইএমআই হিসাব করুন')}
+                    </h4>
+                    <EMICalculator principal={vehicle.price || 0} language={language} />
                   </div>
 
                   {/* Description */}
-                  {vehicle.description_en && (
+                  {(vehicle.description_en || vehicle.description_bn) && (
                     <div className="pt-4">
-                      <h4 className="font-semibold mb-2">Description</h4>
-                      <p className="text-sm text-gray-600 dark:text-gray-300">{vehicle.description_en}</p>
+                      <h4 className="mb-2 font-semibold">{label('Description', 'বর্ণনা')}</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {language === 'bn'
+                          ? vehicle.description_bn || vehicle.description_en
+                          : vehicle.description_en || vehicle.description_bn}
+                      </p>
                     </div>
                   )}
 
                   {/* Specifications */}
                   <div className="pt-4">
-                    <h4 className="font-semibold mb-2">Specifications</h4>
-                    <div className="grid grid-cols-2 gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <div>Engine: {vehicle.engine_capacity}</div>
-                      <div>Condition: {vehicle.condition}</div>
-                      <div>Body Type: {vehicle.body_type}</div>
-                      <div>Interior: {vehicle.color_interior}</div>
+                    <h4 className="mb-2 font-semibold">
+                      {label('Specifications', 'স্পেসিফিকেশন')}
+                    </h4>
+                    <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
+                      <div>
+                        {label('Engine', 'ইঞ্জিন')}: {vehicle.engine_capacity}
+                      </div>
+                      <div>
+                        {label('Condition', 'অবস্থা')}: {vehicle.condition}
+                      </div>
+                      <div>
+                        {label('Body Type', 'বডি টাইপ')}: {vehicle.body_type}
+                      </div>
+                      <div>
+                        {label('Interior', 'ইন্টেরিয়র')}: {vehicle.color_interior}
+                      </div>
                     </div>
                   </div>
                 </div>
               </motion.aside>
             );
-          })()
-        )}
+          })()}
       </AnimatePresence>
     </div>
   );

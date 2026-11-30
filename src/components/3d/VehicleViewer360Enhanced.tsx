@@ -1,13 +1,13 @@
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ChevronDown, 
-  ZoomIn, 
-  ZoomOut, 
-  Maximize2, 
-  Minimize2, 
-  RotateCcw, 
-  Pause, 
+import {
+  ChevronDown,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Pause,
   Play,
   Car,
   Sofa,
@@ -17,11 +17,16 @@ import {
   Info,
   ChevronLeft,
   ChevronRight,
-  Sparkles
+  Sparkles,
 } from 'lucide-react';
 import { EnhancedHotspotPanel, EnhancedHotspot } from './EnhancedHotspotPanel';
 import { VehicleColorCustomizer } from './VehicleColorCustomizer';
-import { getVehicleCategory, getVehicleTheme, getViewerGradient, getAccentColor } from '../../utils/vehicleTheming';
+import {
+  getVehicleCategory,
+  getVehicleTheme,
+  getViewerGradient,
+  getAccentColor,
+} from '../../utils/vehicleTheming';
 
 // ============================================
 // VEHICLE DATA - All 14 vehicles with multiple angles
@@ -35,20 +40,55 @@ const vehicleData = [
     price: '৳ 75,00,000',
     type: 'Premium SUV',
     // Multiple angle images (simulated 360° - using same image rotated for demo)
-    exteriorImages: [
-      'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200',
-    ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    exteriorImages: ['/images/pexels/35515996.webp'],
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Pearl White', hex: '#F5F5F5', image: 'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200' },
-      { name: 'Black Metallic', hex: '#1a1a1a', image: 'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200' },
-      { name: 'Red Mica', hex: '#9F0013', image: 'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Pearl White',
+        hex: '#F5F5F5',
+        image: '/images/pexels/35515996.webp',
+      },
+      {
+        name: 'Black Metallic',
+        hex: '#1a1a1a',
+        image: '/images/pexels/35515996.webp',
+      },
+      {
+        name: 'Red Mica',
+        hex: '#9F0013',
+        image: '/images/pexels/35515996.webp',
+      },
     ],
     hotspots: [
-      { id: 1, x: 15, y: 45, label: 'LED Headlights', description: 'Adaptive LED headlights with automatic high beam' },
-      { id: 2, x: 50, y: 70, label: 'Panoramic Roof', description: 'Full-length panoramic glass roof with UV protection' },
-      { id: 3, x: 85, y: 50, label: 'LED Taillights', description: 'Signature LED taillights with sequential turn signals' },
-      { id: 4, x: 25, y: 85, label: '19" Alloy Wheels', description: 'Premium 19-inch machined alloy wheels' },
+      {
+        id: 1,
+        x: 15,
+        y: 45,
+        label: 'LED Headlights',
+        description: 'Adaptive LED headlights with automatic high beam',
+      },
+      {
+        id: 2,
+        x: 50,
+        y: 70,
+        label: 'Panoramic Roof',
+        description: 'Full-length panoramic glass roof with UV protection',
+      },
+      {
+        id: 3,
+        x: 85,
+        y: 50,
+        label: 'LED Taillights',
+        description: 'Signature LED taillights with sequential turn signals',
+      },
+      {
+        id: 4,
+        x: 25,
+        y: 85,
+        label: '19" Alloy Wheels',
+        description: 'Premium 19-inch machined alloy wheels',
+      },
     ],
     specs: { engine: '2.5L Hybrid', hp: '218 HP', transmission: 'CVT', fuel: 'Hybrid' },
   },
@@ -59,13 +99,20 @@ const vehicleData = [
     year: 2024,
     price: '৳ 45,50,000',
     type: 'Compact Crossover',
-    exteriorImages: [
-      'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png',
-    ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    exteriorImages: ['https://images.pexels.com/photos/36344639/pexels-photo-36344639.png'],
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Steel Blue', hex: '#4682B4', image: 'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png' },
-      { name: 'White Pearl', hex: '#F8F8FF', image: 'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png' },
+      {
+        name: 'Steel Blue',
+        hex: '#4682B4',
+        image: 'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png',
+      },
+      {
+        name: 'White Pearl',
+        hex: '#F8F8FF',
+        image: 'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png',
+      },
     ],
     hotspots: [
       { id: 1, x: 20, y: 40, label: 'Bi-Beam LED', description: 'Bi-Beam LED headlights with DRL' },
@@ -81,17 +128,30 @@ const vehicleData = [
     year: 2024,
     price: '৳ 70,00,000',
     type: 'Premium Sedan',
-    exteriorImages: [
-      'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png',
-    ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    exteriorImages: ['https://images.pexels.com/photos/36344647/pexels-photo-36344647.png'],
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Black Metallic', hex: '#1a1a1a', image: 'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png' },
-      { name: 'Silver', hex: '#C0C0C0', image: 'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png' },
+      {
+        name: 'Black Metallic',
+        hex: '#1a1a1a',
+        image: 'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png',
+      },
+      {
+        name: 'Silver',
+        hex: '#C0C0C0',
+        image: 'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png',
+      },
     ],
     hotspots: [
       { id: 1, x: 18, y: 42, label: 'Matrix LED', description: 'Adaptive Matrix LED headlights' },
-      { id: 2, x: 50, y: 30, label: 'Heads-Up Display', description: '12.3" color heads-up display' },
+      {
+        id: 2,
+        x: 50,
+        y: 30,
+        label: 'Heads-Up Display',
+        description: '12.3" color heads-up display',
+      },
       { id: 3, x: 75, y: 55, label: 'Dual Exhaust', description: 'Sport dual exhaust system' },
     ],
     specs: { engine: '2.5L Hybrid', hp: '225 HP', transmission: 'Automatic', fuel: 'Hybrid' },
@@ -103,13 +163,20 @@ const vehicleData = [
     year: 2024,
     price: '৳ 85,00,000',
     type: 'Premium SUV',
-    exteriorImages: [
-      'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png',
-    ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    exteriorImages: ['https://images.pexels.com/photos/36344640/pexels-photo-36344640.png'],
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Black Pearl', hex: '#0a0a0a', image: 'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png' },
-      { name: 'White', hex: '#FFFFFF', image: 'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png' },
+      {
+        name: 'Black Pearl',
+        hex: '#0a0a0a',
+        image: 'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png',
+      },
+      {
+        name: 'White',
+        hex: '#FFFFFF',
+        image: 'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png',
+      },
     ],
     hotspots: [
       { id: 1, x: 15, y: 40, label: 'LED Headlamps', description: 'Quad-LED projector headlamps' },
@@ -129,12 +196,24 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Silver Pearl', hex: '#C0C0C0', image: 'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Silver Pearl',
+        hex: '#C0C0C0',
+        image:
+          'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
-      { id: 1, x: 20, y: 45, label: 'Halogen Lights', description: 'Multi-reflector halogen headlights' },
+      {
+        id: 1,
+        x: 20,
+        y: 45,
+        label: 'Halogen Lights',
+        description: 'Multi-reflector halogen headlights',
+      },
       { id: 2, x: 50, y: 40, label: 'Chrome Grille', description: 'Premium chrome front grille' },
     ],
     specs: { engine: '1.5L Hybrid', hp: '109 HP', transmission: 'CVT', fuel: 'Hybrid' },
@@ -149,13 +228,31 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35516440/pexels-photo-35516440.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'White Pearl', hex: '#F8F8FF', image: 'https://images.pexels.com/photos/35516440/pexels-photo-35516440.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'White Pearl',
+        hex: '#F8F8FF',
+        image:
+          'https://images.pexels.com/photos/35516440/pexels-photo-35516440.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
-      { id: 1, x: 45, y: 50, label: 'Sliding Door', description: 'Power sliding doors with auto-close' },
-      { id: 2, x: 50, y: 30, label: '8 Seats', description: '8-seater configuration with captain seats' },
+      {
+        id: 1,
+        x: 45,
+        y: 50,
+        label: 'Sliding Door',
+        description: 'Power sliding doors with auto-close',
+      },
+      {
+        id: 2,
+        x: 50,
+        y: 30,
+        label: '8 Seats',
+        description: '8-seater configuration with captain seats',
+      },
     ],
     specs: { engine: '1.8L Hybrid', hp: '98 HP', transmission: 'CVT', fuel: 'Hybrid' },
   },
@@ -169,13 +266,30 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Red Metallic', hex: '#B22222', image: 'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200' },
-      { name: 'Blue', hex: '#4169E1', image: 'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Red Metallic',
+        hex: '#B22222',
+        image:
+          'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200',
+      },
+      {
+        name: 'Blue',
+        hex: '#4169E1',
+        image:
+          'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
-      { id: 1, x: 18, y: 42, label: 'Sequential LED', description: 'Sequential turn signal LED lights' },
+      {
+        id: 1,
+        x: 18,
+        y: 42,
+        label: 'Sequential LED',
+        description: 'Sequential turn signal LED lights',
+      },
       { id: 2, x: 50, y: 35, label: 'Coupe Roof', description: 'Sporty coupe-like roofline' },
       { id: 3, x: 82, y: 45, label: 'Hidden Handles', description: 'Concealed rear door handles' },
     ],
@@ -191,9 +305,15 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35516543/pexels-photo-35516543.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Pearl Blue', hex: '#4169E1', image: 'https://images.pexels.com/photos/35516543/pexels-photo-35516543.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Pearl Blue',
+        hex: '#4169E1',
+        image:
+          'https://images.pexels.com/photos/35516543/pexels-photo-35516543.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
       { id: 1, x: 20, y: 40, label: 'LED Package', description: 'Full LED lighting package' },
@@ -211,12 +331,24 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35515952/pexels-photo-35515952.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Silver', hex: '#C0C0C0', image: 'https://images.pexels.com/photos/35515952/pexels-photo-35515952.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Silver',
+        hex: '#C0C0C0',
+        image:
+          'https://images.pexels.com/photos/35515952/pexels-photo-35515952.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
-      { id: 1, x: 22, y: 45, label: 'Projector Lights', description: 'Projector headlights with LED DRL' },
+      {
+        id: 1,
+        x: 22,
+        y: 45,
+        label: 'Projector Lights',
+        description: 'Projector headlights with LED DRL',
+      },
     ],
     specs: { engine: '1.3L Hybrid', hp: '95 HP', transmission: 'CVT', fuel: 'Hybrid' },
   },
@@ -230,9 +362,15 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35516335/pexels-photo-35516335.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Pearl White', hex: '#F8F8FF', image: 'https://images.pexels.com/photos/35516335/pexels-photo-35516335.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Pearl White',
+        hex: '#F8F8FF',
+        image:
+          'https://images.pexels.com/photos/35516335/pexels-photo-35516335.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
       { id: 1, x: 18, y: 38, label: 'Aero Design', description: 'Aerodynamic front bumper design' },
@@ -247,16 +385,31 @@ const vehicleData = [
     year: 2023,
     price: '৳ 42,00,000',
     type: 'Sedan',
-    exteriorImages: [
-      'https://images.pexels.com/photos/35515950/pexels-photo-35515950.png?auto=compress&cs=tinysrgb&w=1200',
-    ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    exteriorImages: ['/images/pexels/35515950.webp'],
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Crystal Gray', hex: '#708090', image: 'https://images.pexels.com/photos/35515950/pexels-photo-35515950.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Crystal Gray',
+        hex: '#708090',
+        image: '/images/pexels/35515950.webp',
+      },
     ],
     hotspots: [
-      { id: 1, x: 20, y: 42, label: 'LED Headlights', description: 'Full LED headlights with auto-leveling' },
-      { id: 2, x: 50, y: 32, label: 'Honda Sensing', description: 'Full Honda Sensing safety suite' },
+      {
+        id: 1,
+        x: 20,
+        y: 42,
+        label: 'LED Headlights',
+        description: 'Full LED headlights with auto-leveling',
+      },
+      {
+        id: 2,
+        x: 50,
+        y: 32,
+        label: 'Honda Sensing',
+        description: 'Full Honda Sensing safety suite',
+      },
     ],
     specs: { engine: '1.5L Hybrid', hp: '151 HP', transmission: 'CVT', fuel: 'Hybrid' },
   },
@@ -270,14 +423,26 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/35516542/pexels-photo-35516542.png?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Pearl White', hex: '#F8F8FF', image: 'https://images.pexels.com/photos/35516542/pexels-photo-35516542.png?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Pearl White',
+        hex: '#F8F8FF',
+        image:
+          'https://images.pexels.com/photos/35516542/pexels-photo-35516542.png?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
       { id: 1, x: 15, y: 40, label: 'Triple Beam LED', description: 'Triple-beam LED headlights' },
       { id: 2, x: 50, y: 28, label: 'Mark Levinson', description: 'Mark Levinson premium audio' },
-      { id: 3, x: 80, y: 48, label: 'Spindle Grille', description: 'Signature Lexus spindle grille' },
+      {
+        id: 3,
+        x: 80,
+        y: 48,
+        label: 'Spindle Grille',
+        description: 'Signature Lexus spindle grille',
+      },
     ],
     specs: { engine: '2.5L Hybrid', hp: '215 HP', transmission: 'CVT', fuel: 'Hybrid' },
   },
@@ -291,10 +456,21 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Blue', hex: '#4169E1', image: 'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200' },
-      { name: 'Red', hex: '#DC143C', image: 'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Blue',
+        hex: '#4169E1',
+        image:
+          'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      },
+      {
+        name: 'Red',
+        hex: '#DC143C',
+        image:
+          'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
       { id: 1, x: 18, y: 40, label: 'LED Headlights', description: 'Jewel-eye LED headlights' },
@@ -313,14 +489,31 @@ const vehicleData = [
     exteriorImages: [
       'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200',
     ],
-    interiorImage: 'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    interiorImage:
+      'https://images.pexels.com/photos/1104768/pexels-photo-1104768.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
-      { name: 'Black', hex: '#1a1a1a', image: 'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200' },
-      { name: 'White', hex: '#FFFFFF', image: 'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+      {
+        name: 'Black',
+        hex: '#1a1a1a',
+        image:
+          'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      },
+      {
+        name: 'White',
+        hex: '#FFFFFF',
+        image:
+          'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      },
     ],
     hotspots: [
       { id: 1, x: 18, y: 42, label: 'LED Headlights', description: 'Auto-dimming LED headlights' },
-      { id: 2, x: 50, y: 30, label: 'Roof Rails', description: 'Silver roof rails with 75kg capacity' },
+      {
+        id: 2,
+        x: 50,
+        y: 30,
+        label: 'Roof Rails',
+        description: 'Silver roof rails with 75kg capacity',
+      },
       { id: 3, x: 80, y: 50, label: 'Power Tailgate', description: 'Hands-free power tailgate' },
     ],
     specs: { engine: '1.5L Turbo', hp: '190 HP', transmission: 'CVT', fuel: 'Petrol' },
@@ -334,8 +527,8 @@ interface VehicleViewer360Props {
   initialVehicleId?: string;
 }
 
-export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({ 
-  initialVehicleId = 'harrier' 
+export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
+  initialVehicleId = 'harrier',
 }) => {
   // State
   const [selectedVehicleId, setSelectedVehicleId] = useState(initialVehicleId);
@@ -354,7 +547,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
   const [compareDropdownOpen, setCompareDropdownOpen] = useState(false);
   const [showColorCustomizer, setShowColorCustomizer] = useState(false);
   const [selectedHotspotPanel, setSelectedHotspotPanel] = useState<EnhancedHotspot | null>(null);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const lastX = useRef(0);
@@ -363,8 +556,10 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
   const ticking = useRef(false);
 
   // Get selected vehicle
-  const selectedVehicle = vehicleData.find(v => v.id === selectedVehicleId) || vehicleData[0];
-  const compareVehicle = compareVehicleId ? vehicleData.find(v => v.id === compareVehicleId) : null;
+  const selectedVehicle = vehicleData.find((v) => v.id === selectedVehicleId) || vehicleData[0];
+  const compareVehicle = compareVehicleId
+    ? vehicleData.find((v) => v.id === compareVehicleId)
+    : null;
 
   // Compute vehicle category and theme
   const vehicleCategory = useMemo(() => {
@@ -400,7 +595,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
   useEffect(() => {
     if (isAutoRotate && viewMode === 'exterior') {
       const animate = () => {
-        setRotation(prev => (prev + 0.3) % 360);
+        setRotation((prev) => (prev + 0.3) % 360);
         animationRef.current = requestAnimationFrame(animate);
       };
       animationRef.current = requestAnimationFrame(animate);
@@ -445,7 +640,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
         }
         const clientX = lastPointerX.current;
         const delta = clientX - lastX.current;
-        setRotation(prev => prev + delta * 0.5);
+        setRotation((prev) => prev + delta * 0.5);
         lastX.current = clientX;
         ticking.current = false;
       });
@@ -474,7 +669,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
         }
         const clientX = lastPointerX.current;
         const delta = clientX - lastX.current;
-        setRotation(prev => prev + delta * 0.5);
+        setRotation((prev) => prev + delta * 0.5);
         lastX.current = clientX;
         ticking.current = false;
       });
@@ -482,8 +677,8 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
   }, []);
 
   // Zoom handlers
-  const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.2, 2.5));
-  const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.2, 0.5));
+  const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.2, 2.5));
+  const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.2, 0.5));
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
     if (e.deltaY < 0) handleZoomIn();
@@ -503,14 +698,14 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
   // Keyboard controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') setRotation(prev => prev - 15);
-      if (e.key === 'ArrowRight') setRotation(prev => prev + 15);
+      if (e.key === 'ArrowLeft') setRotation((prev) => prev - 15);
+      if (e.key === 'ArrowRight') setRotation((prev) => prev + 15);
       if (e.key === '+' || e.key === '=') handleZoomIn();
       if (e.key === '-') handleZoomOut();
       if (e.key === 'Escape' && isFullscreen) toggleFullscreen();
       if (e.key === ' ') {
         e.preventDefault();
-        setIsAutoRotate(prev => !prev);
+        setIsAutoRotate((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -539,7 +734,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
       {/* Main image with rotation */}
       <motion.div
         className="w-full h-full flex items-center justify-center overflow-visible cursor-grab active:cursor-grabbing"
-        style={{ 
+        style={{
           perspective: '1200px',
         }}
         onMouseDown={handleMouseDown}
@@ -591,10 +786,12 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                     label: hotspot.label,
                     description: hotspot.description,
                     videoUrl: undefined,
-                    specs: ('specs' in hotspot ? (hotspot as { specs?: Record<string, string | number> }).specs : undefined) || {
-                      'Material': 'Premium aluminum alloy',
-                      'Weight': 'Reduced vs standard',
-                      'Durability': 'Weather resistant',
+                    specs: ('specs' in hotspot
+                      ? (hotspot as { specs?: Record<string, string | number> }).specs
+                      : undefined) || {
+                      Material: 'Premium aluminum alloy',
+                      Weight: 'Reduced vs standard',
+                      Durability: 'Weather resistant',
                     },
                   });
                 }}
@@ -658,10 +855,10 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
       }`}
     >
       {/* Header - Dynamic Theme */}
-      <div 
+      <div
         className="p-4 md:p-6 text-white"
         style={{
-          background: `linear-gradient(135deg, ${accentColor}dd 0%, ${accentColor}99 50%, ${accentColor}66 100%)`
+          background: `linear-gradient(135deg, ${accentColor}dd 0%, ${accentColor}99 50%, ${accentColor}66 100%)`,
         }}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -676,7 +873,9 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                   <Car className="w-5 h-5" />
                   <span className="font-semibold truncate">{selectedVehicle.name}</span>
                 </span>
-                <ChevronDown className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`}
+                />
               </button>
 
               {/* Dropdown */}
@@ -699,14 +898,18 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                           selectedVehicleId === vehicle.id ? 'bg-blue-50 dark:bg-blue-900/30' : ''
                         }`}
                       >
-                        <img 
-                          src={vehicle.exteriorImages[0]} 
+                        <img
+                          src={vehicle.exteriorImages[0]}
                           alt={vehicle.name}
                           className="w-16 h-10 object-cover rounded-lg"
                         />
                         <div className="text-left flex-1">
-                          <p className="font-semibold text-gray-900 dark:text-white text-sm">{vehicle.name}</p>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">{vehicle.brand} • {vehicle.price}</p>
+                          <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                            {vehicle.name}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {vehicle.brand} • {vehicle.price}
+                          </p>
                         </div>
                         {selectedVehicleId === vehicle.id && (
                           <div className="w-2 h-2 bg-blue-500 rounded-full" />
@@ -854,7 +1057,10 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
 
           {/* Reset */}
           <button
-            onClick={() => { setRotation(0); setZoom(1); }}
+            onClick={() => {
+              setRotation(0);
+              setZoom(1);
+            }}
             className="p-2 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"
             title="Reset view"
           >
@@ -912,7 +1118,9 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                   className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-amber-600 dark:border-red-700 px-4 py-2 rounded-lg text-gray-900 dark:text-white min-w-[200px] justify-between"
                 >
                   <span>{compareVehicle?.name || 'Select vehicle...'}</span>
-                  <ChevronDown className={`w-4 h-4 transition-transform ${compareDropdownOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${compareDropdownOpen ? 'rotate-180' : ''}`}
+                  />
                 </button>
 
                 {/* Compare dropdown */}
@@ -925,7 +1133,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                       className="absolute top-full right-0 mt-2 w-72 bg-white dark:bg-gray-800 rounded-xl shadow-2xl z-50 max-h-60 overflow-auto border border-gray-200 dark:border-gray-700"
                     >
                       {vehicleData
-                        .filter(v => v.id !== selectedVehicleId)
+                        .filter((v) => v.id !== selectedVehicleId)
                         .map((vehicle) => (
                           <button
                             key={vehicle.id}
@@ -937,14 +1145,18 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                               compareVehicleId === vehicle.id ? 'bg-red-50 dark:bg-red-900/30' : ''
                             }`}
                           >
-                            <img 
-                              src={vehicle.exteriorImages[0]} 
+                            <img
+                              src={vehicle.exteriorImages[0]}
                               alt={vehicle.name}
                               className="w-14 h-9 object-cover rounded-lg"
                             />
                             <div className="text-left flex-1">
-                              <p className="font-semibold text-gray-900 dark:text-white text-sm">{vehicle.name}</p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400">{vehicle.price}</p>
+                              <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                                {vehicle.name}
+                              </p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">
+                                {vehicle.price}
+                              </p>
                             </div>
                           </button>
                         ))}
@@ -953,7 +1165,10 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                 </AnimatePresence>
               </div>
               <button
-                onClick={() => { setIsCompareMode(false); setCompareVehicleId(null); }}
+                onClick={() => {
+                  setIsCompareMode(false);
+                  setCompareVehicleId(null);
+                }}
                 className="p-1.5 text-[#D6001C] dark:text-amber-600 hover:bg-red-100 dark:hover:bg-red-800 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -964,12 +1179,12 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
       </AnimatePresence>
 
       {/* Main Viewer Area - Dynamic Theme Background */}
-      <div 
+      <div
         className={`relative flex-1 overflow-visible ${
           isFullscreen ? 'h-[calc(100vh-200px)]' : 'h-[400px] md:h-[500px] lg:h-[600px]'
         }`}
         style={{
-          background: viewerGradient
+          background: viewerGradient,
         }}
       >
         {showColorCustomizer && (
@@ -1009,12 +1224,12 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
             </div>
 
             {/* Rotation indicator - Theme-aware */}
-            <div 
+            <div
               className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full shadow-xl border backdrop-blur-sm"
               style={{
                 backgroundColor: theme.cardBgLight,
                 borderColor: theme.borderColor,
-                boxShadow: `0 8px 24px ${theme.shadowColor}`
+                boxShadow: `0 8px 24px ${theme.shadowColor}`,
               }}
             >
               <ChevronLeft className="w-4 h-4" style={{ color: accentColor }} />
@@ -1027,13 +1242,13 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
             {/* Keyboard hints - Theme-aware */}
             <div className="absolute bottom-4 right-4 hidden md:flex gap-2">
               {['← → Rotate', '+/- Zoom', 'Space Auto'].map((hint, idx) => (
-                <span 
+                <span
                   key={idx}
                   className="px-3 py-1.5 text-xs font-medium rounded-lg backdrop-blur-sm border"
                   style={{
                     backgroundColor: theme.cardBgLight,
                     borderColor: theme.borderColor,
-                    color: accentColor
+                    color: accentColor,
                   }}
                 >
                   {hint}
@@ -1045,11 +1260,11 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
       </div>
 
       {/* Footer with specs - Enhanced card patterns */}
-      <div 
+      <div
         className="border-t p-4 md:p-6"
         style={{
           backgroundColor: theme.cardBgLight,
-          borderColor: theme.borderColor
+          borderColor: theme.borderColor,
         }}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -1060,7 +1275,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
               { label: 'Type', value: selectedVehicle.type, icon: '🚗' },
               { label: 'Engine', value: selectedVehicle.specs.engine, icon: '⚙️' },
               { label: 'Power', value: selectedVehicle.specs.hp, icon: '⚡' },
-              { label: 'Transmission', value: selectedVehicle.specs.transmission, icon: '🔧' }
+              { label: 'Transmission', value: selectedVehicle.specs.transmission, icon: '🔧' },
             ].map((spec, idx) => (
               <motion.div
                 key={idx}
@@ -1069,7 +1284,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
                 style={{
                   backgroundColor: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.6)',
                   borderColor: theme.borderColor,
-                  boxShadow: `0 4px 12px ${theme.shadowColor}`
+                  boxShadow: `0 4px 12px ${theme.shadowColor}`,
                 }}
               >
                 <p className="text-lg mb-1">{spec.icon}</p>
@@ -1092,7 +1307,7 @@ export const VehicleViewer360Enhanced: React.FC<VehicleViewer360Props> = ({
               backgroundColor: accentColor,
               color: isDarkMode ? '#000' : '#fff',
               borderColor: accentColor,
-              boxShadow: `0 8px 20px ${accentColor}40`
+              boxShadow: `0 8px 20px ${accentColor}40`,
             }}
           >
             <Sparkles className="w-4 h-4" />

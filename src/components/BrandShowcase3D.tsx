@@ -1,149 +1,120 @@
 ﻿import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { ALL_VEHICLES } from '../data/allVehicles';
+import { useLanguage } from '../contexts/LanguageContext';
 
-interface BrandSpotlight {
-  name: string;
-  headline: string;
-  description: string;
-  ctaText: string;
-  ctaLink: string;
-  image: string;
-  vehicleCount?: number;
-}
-
-const BRAND_SPOTLIGHTS: BrandSpotlight[] = [
+const BRAND_SPOTLIGHTS = [
   {
     name: 'TOYOTA',
-    headline: 'ENGINEERED FOR EVERY JOURNEY',
-    description: 'Explore the world of Toyota. From sophisticated SUVs to intelligent hybrid vehicles, discover a collection designed around performance, comfort and reliability.',
-    ctaText: 'EXPLORE TOYOTA',
-    ctaLink: '/toyota',
-    image: '/toyota-showcase.jpg',
-    vehicleCount: 47,
+    slug: 'toyota',
+    headline: { en: 'Built for every journey', bn: 'প্রতিটি যাত্রার জন্য তৈরি' },
+    description: {
+      en: 'Explore the Toyota vehicles currently listed in our catalogue, from SUVs to hybrids.',
+      bn: 'আমাদের বর্তমান ক্যাটালগে থাকা টয়োটা বাহনগুলো দেখুন, SUV থেকে হাইব্রিড পর্যন্ত।',
+    },
   },
   {
     name: 'HONDA',
-    headline: 'PRECISION IN EVERY DETAIL',
-    description: 'Discover Honda\'s distinctive approach to automotive engineering, contemporary styling and everyday driving excellence.',
-    ctaText: 'EXPLORE HONDA',
-    ctaLink: '/honda',
-    image: '/honda-showcase.jpg',
-    vehicleCount: 38,
+    slug: 'honda',
+    headline: { en: 'Precision in every detail', bn: 'প্রতিটি বিবরণে নিখুঁততা' },
+    description: {
+      en: 'Discover Honda vehicles listed by Auto Spark BD with full specifications and pricing.',
+      bn: 'অটো স্পার্ক বিডি তালিকাভুক্ত হোন্ডা বাহনগুলো বিস্তারিত বিবরণ ও মূল্য সহ দেখুন।',
+    },
   },
   {
     name: 'NISSAN',
-    headline: 'MOVE WITH CONFIDENCE',
-    description: 'Explore Nissan\'s innovative automotive collection, combining distinctive design, intelligent technology and everyday versatility.',
-    ctaText: 'EXPLORE NISSAN',
-    ctaLink: '/nissan',
-    image: '/nissan-showcase.jpg',
-    vehicleCount: 31,
+    slug: 'nissan',
+    headline: { en: 'Confidence on every road', bn: 'প্রতিটি রাস্তায় আত্মবিশ্বাস' },
+    description: {
+      en: 'Browse the Nissan models available in our current vehicle catalogue.',
+      bn: 'আমাদের বর্তমান বাহন ক্যাটালগে উপলব্ধ নিসান মডেলগুলো দেখুন।',
+    },
   },
-];
+] as const;
+
+const brandImage = (slug: string) => {
+  const vehicles = ALL_VEHICLES.filter((vehicle) => vehicle.brand_name.toLowerCase() === slug);
+  const image = vehicles.flatMap((vehicle) => vehicle.images ?? []).find((item) => item.is_primary);
+  return image?.image_url || vehicles[0]?.images?.[0]?.image_url || '/hero/hero-poster.webp';
+};
 
 export default function BrandShowcase3D() {
-  return (
-    <section
-      className="relative overflow-hidden py-24 sm:py-32 lg:py-40 bg-black/90"
-    >
-      <div className="pointer-events-none absolute inset-0" />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <div className="max-w-7xl mx-auto">
+  const { language } = useLanguage();
 
-          {/* Section header */}
-          <div className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-6 text-[var(--champagne,#C6A779)] bg-[var(--champagne,#C6A779)/10]">
-              Premium Showcase
-            </span>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-display font-bold tracking-tight text-white leading-tourjani mb-4">
-              Premium Japanese Automobiles
+  return (
+    <section className="relative overflow-hidden border-y border-border bg-card py-20 sm:py-28">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-12 max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
+              {language === 'en' ? 'Brand spotlight' : 'ব্র্যান্ড স্পটলাইট'}
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+              {language === 'en'
+                ? 'Japanese vehicles we list'
+                : 'আমরা যে জাপানি বাহন তালিকাভুক্ত করি'}
             </h2>
-            <p className="text-white/60 text-lg max-w-2xl mx-auto leading-relaxed">
-              Leading exclusive car showroom in North Bengal, offering premium vehicles and expert service.
+            <p className="mt-4 text-base leading-7 text-muted-foreground">
+              {language === 'en'
+                ? 'Select a make to see the current models and their full details.'
+                : 'বর্তমান মডেল ও তাদের বিস্তারিত বিবরণ দেখতে একটি ব্র্যান্ড বেছে নিন।'}
             </p>
           </div>
 
-          {/* Brand spotlights grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-
+          <div className="grid gap-6 md:grid-cols-3">
             {BRAND_SPOTLIGHTS.map((spotlight) => {
-              const isToyota = spotlight.name === 'TOYOTA';
-              const isHonda = spotlight.name === 'HONDA';
+              const count = ALL_VEHICLES.filter(
+                (vehicle) => vehicle.brand_name.toLowerCase() === spotlight.slug
+              ).length;
 
               return (
                 <article
-                  key={spotlight.name}
-                  className="group rounded-3xl overflow-hidden bg-[var(--card,#15171B)] border border-[var(--border,#353A42)] hover:border-[var(--champagne,#C6A779)] hover:shadow-[0_25px_50px_rgba(214,0,28,0.2)] transition-all duration-700 transform hover:translate-y-[-4px] hover:scale-[1.02]"
+                  key={spotlight.slug}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-background transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl"
                 >
-                  {/* Image header with 3D parallax effect */}
-                  <div
-                    className="aspect-[4/3] relative overflow-hidden rounded-3xl group-hover:opacity-80 transition-opacity"
-                  >
+                  <div className="aspect-[4/3] overflow-hidden bg-muted">
                     <img
-                      src={spotlight.image}
+                      src={brandImage(spotlight.slug)}
                       alt={spotlight.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 group-hover:ease-out"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      loading="lazy"
+                      decoding="async"
                     />
-                    {/* Brand accent overlay */}
-                    <div
-                      className={`absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500 ${
-                        isToyota
-                          ? 'from-red-600 to-red-500'
-                        : isHonda
-                          ? 'from-green-600 to-green-500'
-                          : 'from-blue-600 to-blue-500'
-                      }`}
-                    />
-                    {/* Status badge */}
-                    <div
-                      className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--card,#15171B)/80] backdrop-blur-sm border border-[var(--border,#353A42)]"
-                    >
-                      <span className={`w-2 h-2 rounded-full bg-${spotlight.name.toLowerCase()}-600`} />
-                      <span className="text-xs font-semibold uppercase tracking-wider text-[var(--champagne,#C6A779)]">
-                        {spotlight.vehicleCount || 0}+ Vehicles
-                      </span>
-                    </div>
                   </div>
-
-                  {/* Content */}
-                  <div className="p-6 sm:p-7">
-                    {/* Brand badge */}
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className={`w-2 h-2 rounded-full bg-${spotlight.name.toLowerCase()}-600 opacity-80`} />
-                      <span className="text-sm font-semibold uppercase tracking-wider text-[var(--champagne,#C6A779)]">
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground">
                         {spotlight.name}
-                      </span>
+                      </p>
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        {language === 'en' ? `${count} listed` : `${count} টি তালিকাভুক্ত`}
+                      </p>
                     </div>
-
-                    <h3 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold leading-tight mb-3 text-white">
-                      {spotlight.headline}
+                    <h3 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
+                      {spotlight.headline[language]}
                     </h3>
-                    <p className="text-white/60 sm:text-white/70 lg:text-white/75 leading-relaxed mb-6">
-                      {spotlight.description}
+                    <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+                      {spotlight.description[language]}
                     </p>
-
-                    {/* CTA */}
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <Link
-                        to={spotlight.ctaLink}
-                        className={`inline-flex items-center justify-center rounded-full px-5 py-2.5 font-semibold text-white transition-all duration-300 bg-[var(--champagne,#C6A779)] border border-white/10 hover:border-[var(--champagne,#C6A779)] hover:bg-white/10`}
-                      >
-                        {spotlight.ctaText}
-                        <ArrowRight className="h-4 w-4 ml-2" />
-                      </Link>
-                    </div>
+                    <Link
+                      to={`/brands/${spotlight.slug}`}
+                      className="mt-6 inline-flex items-center justify-between rounded-lg border border-border px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span>
+                        {language === 'en'
+                          ? `Explore ${spotlight.name}`
+                          : `${spotlight.name} দেখুন`}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </Link>
                   </div>
                 </article>
               );
             })}
           </div>
-
         </div>
       </div>
-
-      {/* Decorative glass orbs */}
-      <div className="absolute -top-4 -right-4 w-64 h-64 rounded-full bg-[var(--champagne,#C6A779)/5] backdrop-blur-xl opacity-30 blur-xl" />
-      <div className="absolute -bottom-8 -left-4 w-48 h-48 rounded-full bg-[var(--champagne,#C6A779)/5] backdrop-blur-xl opacity-20 blur-xl" />
     </section>
   );
 }

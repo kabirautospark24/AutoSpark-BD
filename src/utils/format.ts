@@ -15,7 +15,7 @@ export const formatNumber = (num: number, language: 'en' | 'bn' = 'en'): string 
     return num
       .toString()
       .split('')
-      .map(digit => (digit >= '0' && digit <= '9' ? bengaliDigits[parseInt(digit)] : digit))
+      .map((digit) => (digit >= '0' && digit <= '9' ? bengaliDigits[parseInt(digit)] : digit))
       .join('');
   }
   return num.toLocaleString('en-US');
@@ -44,11 +44,7 @@ export const generateOrderNumber = (): string => {
   return `ASB${timestamp}${random}`;
 };
 
-export const calculateEMI = (
-  principal: number,
-  annualRate: number,
-  years: number
-): number => {
+export const calculateEMI = (principal: number, annualRate: number, years: number): number => {
   const monthlyRate = annualRate / 12 / 100;
   const months = years * 12;
   const emi =

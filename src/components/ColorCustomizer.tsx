@@ -26,7 +26,9 @@ export const ColorCustomizer = ({
 
   return (
     <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-50'}`}>
-      <h4 className={`text-sm font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+      <h4
+        className={`text-sm font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+      >
         {language === 'en' ? 'Choose Color' : 'রঙ নির্বাচন করুন'}
       </h4>
 
@@ -44,9 +46,7 @@ export const ColorCustomizer = ({
             {/* Color swatch */}
             <motion.div
               className={`absolute inset-0 border-2 ${
-                selectedColor?.hex === color.hex
-                  ? 'border-white shadow-lg'
-                  : 'border-transparent'
+                selectedColor?.hex === color.hex ? 'border-white shadow-lg' : 'border-transparent'
               }`}
               style={{ backgroundColor: color.hex }}
               animate={{
@@ -105,8 +105,11 @@ export const ColorCustomizer = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <p className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
-            {language === 'en' ? 'Selected:' : 'নির্বাচিত:'} <span className="ml-1">{selectedColor.name}</span>
+          <p
+            className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}
+          >
+            {language === 'en' ? 'Selected:' : 'নির্বাচিত:'}{' '}
+            <span className="ml-1">{selectedColor.name}</span>
           </p>
           <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {selectedColor.rgb}

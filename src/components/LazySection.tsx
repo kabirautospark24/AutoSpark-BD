@@ -68,11 +68,9 @@ export function LazySection({
       style={isVisible ? undefined : { minHeight, background: 'inherit' }}
     >
       {isVisible ? (
-        <Suspense fallback={fallback ?? <SectionLoader />}>
-          {children}
-        </Suspense>
+        <Suspense fallback={fallback ?? <SectionLoader />}>{children}</Suspense>
       ) : (
-        fallback ?? null
+        (fallback ?? null)
       )}
     </div>
   );

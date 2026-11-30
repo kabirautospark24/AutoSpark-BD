@@ -5,20 +5,35 @@ const links = (text: string) =>
   segmentMessage(text).filter((s): s is { href: string; label: string } => 'href' in s);
 
 const textRuns = (text: string) =>
-  segmentMessage(text).filter((s): s is { value: string } => 'value' in s).map((s) => s.value).join('');
+  segmentMessage(text)
+    .filter((s): s is { value: string } => 'value' in s)
+    .map((s) => s.value)
+    .join('');
 
 describe('SparkPilot WhatsApp handoff links', () => {
   it('makes the expert number a one-tap wa.me link (wa.me stays plain, no double button)', () => {
-    const segs = segmentMessage('I do not have that yet — an expert can confirm. WhatsApp: +880 1760-401605 (wa.me/8801760401605).');
+    const segs = segmentMessage(
+      'I do not have that yet — an expert can confirm. WhatsApp: +880 1760-401605 (wa.me/8801760401605).'
+    );
     const wa = segs.filter((s): s is { href: string; label: string } => 'href' in s);
     expect(wa).toHaveLength(1);
     expect(wa[0].href).toBe('https://wa.me/8801760401605');
     expect(wa[0].label).toBe('+880 1760-401605');
-    expect(textRuns('I do not have that yet — an expert can confirm. WhatsApp: +880 1760-401605 (wa.me/8801760401605).')).toContain('wa.me/8801760401605');
+    expect(
+      textRuns(
+        'I do not have that yet — an expert can confirm. WhatsApp: +880 1760-401605 (wa.me/8801760401605).'
+      )
+    ).toContain('wa.me/8801760401605');
   });
 
   it('normalizes every written form of the expert number', () => {
-    for (const n of ['+880 1760-401605', '8801760401605', '01760401605', '880 1760 401605', '00880 1760 401605']) {
+    for (const n of [
+      '+880 1760-401605',
+      '8801760401605',
+      '01760401605',
+      '880 1760 401605',
+      '00880 1760 401605',
+    ]) {
       expect(links(`Call ${n} today`)[0]?.href).toBe('https://wa.me/8801760401605');
     }
   });

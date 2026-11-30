@@ -27,28 +27,17 @@ interface FilterPanelProps {
   language: string;
 }
 
-export const FilterPanel = ({
-  filters,
-  onFilterChange,
-  theme,
-  language,
-}: FilterPanelProps) => {
+export const FilterPanel = ({ filters, onFilterChange, theme, language }: FilterPanelProps) => {
   const [expandedFilters, setExpandedFilters] = useState<string[]>([]);
   const [activeFilters, setActiveFilters] = useState<FilterState>({});
 
   const toggleExpand = (filterId: string) => {
     setExpandedFilters((prev) =>
-      prev.includes(filterId)
-        ? prev.filter((id) => id !== filterId)
-        : [...prev, filterId]
+      prev.includes(filterId) ? prev.filter((id) => id !== filterId) : [...prev, filterId]
     );
   };
 
-  const handleFilterSelect = (
-    filterType: string,
-    value: string,
-    isChecked: boolean
-  ) => {
+  const handleFilterSelect = (filterType: string, value: string, isChecked: boolean) => {
     if (filterType === 'priceRange') return;
     const filterKey = filterType as Exclude<keyof FilterState, 'priceRange'>;
     const newFilters = { ...activeFilters };
@@ -71,8 +60,8 @@ export const FilterPanel = ({
   const borderColor = theme === 'dark' ? 'border-gray-800' : 'border-gray-200';
   const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
 
-  const hasActiveFilters = Object.values(activeFilters).some(
-    (v) => Array.isArray(v) ? v.length > 0 : v
+  const hasActiveFilters = Object.values(activeFilters).some((v) =>
+    Array.isArray(v) ? v.length > 0 : v
   );
 
   return (
@@ -107,9 +96,7 @@ export const FilterPanel = ({
             items={filters.vehicleType}
             expanded={expandedFilters.includes('vehicleType')}
             onToggle={() => toggleExpand('vehicleType')}
-            onSelect={(value, checked) =>
-              handleFilterSelect('vehicleType', value, checked)
-            }
+            onSelect={(value, checked) => handleFilterSelect('vehicleType', value, checked)}
             selectedItems={activeFilters.vehicleType || []}
             theme={theme}
           />
@@ -124,9 +111,7 @@ export const FilterPanel = ({
             items={filters.fuelType}
             expanded={expandedFilters.includes('fuelType')}
             onToggle={() => toggleExpand('fuelType')}
-            onSelect={(value, checked) =>
-              handleFilterSelect('fuelType', value, checked)
-            }
+            onSelect={(value, checked) => handleFilterSelect('fuelType', value, checked)}
             selectedItems={activeFilters.fuelType || []}
             theme={theme}
           />
@@ -141,9 +126,7 @@ export const FilterPanel = ({
             items={filters.transmission}
             expanded={expandedFilters.includes('transmission')}
             onToggle={() => toggleExpand('transmission')}
-            onSelect={(value, checked) =>
-              handleFilterSelect('transmission', value, checked)
-            }
+            onSelect={(value, checked) => handleFilterSelect('transmission', value, checked)}
             selectedItems={activeFilters.transmission || []}
             theme={theme}
           />
@@ -190,10 +173,7 @@ const FilterSection = ({
         className={`w-full flex items-center justify-between ${hoverBg} p-2 rounded transition-colors`}
       >
         <span className={`font-medium ${textColor}`}>{title}</span>
-        <motion.div
-          animate={{ rotate: expanded ? 180 : 0 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown size={18} className={secondaryText} />
         </motion.div>
       </button>

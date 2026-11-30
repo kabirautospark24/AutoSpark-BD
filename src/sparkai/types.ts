@@ -22,8 +22,7 @@ export interface QuickAction {
 }
 
 export type ConversationIntent =
-  | 'find-car' | 'explore' | 'compare' | 'budget'
-  | 'preorder' | 'service' | 'expert' | 'general';
+  'find-car' | 'explore' | 'compare' | 'budget' | 'preorder' | 'service' | 'expert' | 'general';
 
 export interface Conversation {
   id: string;

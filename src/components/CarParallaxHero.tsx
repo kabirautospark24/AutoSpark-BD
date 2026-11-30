@@ -5,7 +5,7 @@ import './CarParallaxHero.css';
 // Premium Collection Featured Vehicles Images
 const premiumCarImages = [
   'https://images.pexels.com/photos/36318402/pexels-photo-36318402.png?auto=compress&cs=tinysrgb&w=400&fm=webp', // Toyota Prado
-  'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=400&fm=webp', // Toyota Harrier
+  '/images/pexels/35515996.webp', // Toyota Harrier
   'https://images.pexels.com/photos/35509198/pexels-photo-35509198.png?auto=compress&cs=tinysrgb&w=400&fm=webp', // Toyota Crown
   'https://images.pexels.com/photos/36319317/pexels-photo-36319317.png?auto=compress&cs=tinysrgb&w=400&fm=webp', // Toyota Yaris
   'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=400&fm=webp', // Toyota Premio
@@ -45,7 +45,14 @@ export const CarParallaxHero: React.FC = () => {
           src={src}
           alt={`Premium Car layer ${idx + 1}`}
           className="car-layer"
-          style={{ zIndex: 10 - idx, position: 'absolute', width: '100%', pointerEvents: 'none', borderRadius: '1.5rem', boxShadow: '0 8px 32px rgba(0,0,0,0.18)' }}
+          style={{
+            zIndex: 10 - idx,
+            position: 'absolute',
+            width: '100%',
+            pointerEvents: 'none',
+            borderRadius: '1.5rem',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+          }}
         />
       ))}
       <div className="hero-content">

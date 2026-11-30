@@ -57,23 +57,20 @@ export const EnhancedFlipCard = ({
         setRipples([...ripples, newRipple]);
 
         setTimeout(() => {
-          setRipples(prev => prev.filter(r => r.id !== newRipple.id));
+          setRipples((prev) => prev.filter((r) => r.id !== newRipple.id));
         }, 600);
       }
     }
   };
 
-  const bgColor = theme === 'dark'
-    ? 'from-gray-800 to-gray-900'
-    : 'from-white to-gray-50';
+  const bgColor = theme === 'dark' ? 'from-gray-800 to-gray-900' : 'from-white to-gray-50';
 
-  const borderColor = theme === 'dark'
-    ? 'border-gray-700'
-    : 'border-gray-200';
+  const borderColor = theme === 'dark' ? 'border-gray-700' : 'border-gray-200';
 
-  const glowColor = theme === 'dark'
-    ? 'shadow-[0_0_30px_rgba(59,130,246,0.5)]'
-    : 'shadow-[0_0_30px_rgba(59,130,246,0.3)]';
+  const glowColor =
+    theme === 'dark'
+      ? 'shadow-[0_0_30px_rgba(59,130,246,0.5)]'
+      : 'shadow-[0_0_30px_rgba(59,130,246,0.3)]';
 
   const transition = shouldReduceMotion
     ? { duration: 0.01 }
@@ -139,20 +136,12 @@ export const EnhancedFlipCard = ({
           {/* Video preview overlay - optional */}
           {videoUrl && !isFlipped && (
             <div className="absolute inset-0 rounded-2xl overflow-hidden opacity-0 group-hover:opacity-20 transition-opacity">
-              <video
-                src={videoUrl}
-                className="w-full h-full object-cover"
-                muted
-                autoPlay
-                loop
-              />
+              <video src={videoUrl} className="w-full h-full object-cover" muted autoPlay loop />
             </div>
           )}
 
           {/* Content */}
-          <div className="relative z-10 h-full overflow-hidden">
-            {frontContent}
-          </div>
+          <div className="relative z-10 h-full overflow-hidden">{frontContent}</div>
 
           {/* Hover indicator */}
           {!shouldReduceMotion && (
@@ -182,9 +171,7 @@ export const EnhancedFlipCard = ({
           }}
           transition={{ duration: shouldReduceMotion ? 0.01 : 0.3 }}
         >
-          <div className="h-full overflow-y-auto">
-            {backContent}
-          </div>
+          <div className="h-full overflow-y-auto">{backContent}</div>
         </motion.div>
       </motion.div>
 

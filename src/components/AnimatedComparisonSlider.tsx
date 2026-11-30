@@ -183,11 +183,7 @@ export const AnimatedComparisonSlider = ({
           viewport={{ once: true }}
         >
           {/* Premium Image (Base) */}
-          <img
-            src={premiumImage}
-            alt={premiumModel}
-            className="w-full h-full object-cover"
-          />
+          <img src={premiumImage} alt={premiumModel} className="w-full h-full object-cover" />
 
           {/* Standard Image (Overlay) */}
           <div
@@ -252,11 +248,13 @@ export const AnimatedComparisonSlider = ({
 
           {/* Gradient overlays */}
           <div className="absolute inset-0 pointer-events-none">
-            <div className={`absolute inset-0 bg-gradient-to-r ${
-              theme === 'dark'
-                ? 'from-gray-900/50 via-transparent to-gray-900/50'
-                : 'from-white/30 via-transparent to-white/30'
-            }`} />
+            <div
+              className={`absolute inset-0 bg-gradient-to-r ${
+                theme === 'dark'
+                  ? 'from-gray-900/50 via-transparent to-gray-900/50'
+                  : 'from-white/30 via-transparent to-white/30'
+              }`}
+            />
           </div>
         </motion.div>
 
@@ -308,13 +306,13 @@ export const AnimatedComparisonSlider = ({
               <motion.div
                 key={idx}
                 className={`p-4 rounded-lg transition-all ${
-                  (spec.highlight || isDifferent)
+                  spec.highlight || isDifferent
                     ? theme === 'dark'
                       ? 'bg-blue-900/30 border border-blue-500/50'
                       : 'bg-blue-50 border border-blue-200'
                     : theme === 'dark'
-                    ? 'bg-gray-800/30'
-                    : 'bg-gray-50'
+                      ? 'bg-gray-800/30'
+                      : 'bg-gray-50'
                 }`}
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -323,9 +321,7 @@ export const AnimatedComparisonSlider = ({
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-1">
-                    <p className={`text-sm font-semibold ${secondaryText} mb-2`}>
-                      {spec.label}
-                    </p>
+                    <p className={`text-sm font-semibold ${secondaryText} mb-2`}>{spec.label}</p>
                     <div className="grid grid-cols-2 gap-4">
                       {/* Standard */}
                       <div className={`text-sm font-mono ${textColor}`}>
@@ -339,19 +335,21 @@ export const AnimatedComparisonSlider = ({
 
                       {/* Premium */}
                       <div>
-                        <span className={`text-xs ${
-                          spec.isNew
-                            ? 'text-green-500 font-bold'
-                            : secondaryText
-                        } block mb-1`}>
+                        <span
+                          className={`text-xs ${
+                            spec.isNew ? 'text-green-500 font-bold' : secondaryText
+                          } block mb-1`}
+                        >
                           {language === 'en' ? 'Premium' : 'প্রিমিয়াম'}
                           {spec.isNew && ` ✨ ${language === 'en' ? 'NEW' : 'নতুন'}`}
                         </span>
-                        <span className={`${
-                          isDifferent || spec.isNew
-                            ? 'font-bold text-primary dark:text-blue-400'
-                            : ''
-                        }`}>
+                        <span
+                          className={`${
+                            isDifferent || spec.isNew
+                              ? 'font-bold text-primary dark:text-blue-400'
+                              : ''
+                          }`}
+                        >
                           {spec.premium}
                         </span>
                       </div>

@@ -16,7 +16,10 @@ import './lib/env'; // A-05: validate env early
 // The controller adds `.is-revealed` only to content already in/near view and
 // to sections as they scroll into view. If the controller never mounts, the
 // reduced-motion fallback and the CSS safety rules keep content visible.
-if (typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (
+  typeof window !== 'undefined' &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
   document.documentElement.classList.add('motion-ready');
 }
 
@@ -27,7 +30,8 @@ if (typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion
 // outside Suspense) trigger ONE hard reload per session, then show the
 // ErrorBoundary instead of looping.
 if (typeof window !== 'undefined') {
-  const CHUNK_RE = /loading chunk|failed to fetch dynamically imported module|importing a module script failed|chunkloaderror/i;
+  const CHUNK_RE =
+    /loading chunk|failed to fetch dynamically imported module|importing a module script failed|chunkloaderror/i;
   const shouldAutoReload = (message: string) => {
     if (!CHUNK_RE.test(message)) return false;
     try {
@@ -46,14 +50,18 @@ if (typeof window !== 'undefined') {
       /* ignore */
     }
   });
-  window.addEventListener('error', (event) => {
-    try {
-      const msg = event.message || '';
-      if (shouldAutoReload(msg)) window.location.reload();
-    } catch {
-      /* ignore */
-    }
-  }, true);
+  window.addEventListener(
+    'error',
+    (event) => {
+      try {
+        const msg = event.message || '';
+        if (shouldAutoReload(msg)) window.location.reload();
+      } catch {
+        /* ignore */
+      }
+    },
+    true
+  );
 }
 
 createRoot(document.getElementById('root')!).render(
@@ -128,7 +136,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
           }
         });
       })
-      .catch(() => {/* SW registration failed, non-critical */});
+      .catch(() => {
+        /* SW registration failed, non-critical */
+      });
   });
 }
 
@@ -164,7 +174,9 @@ function showUpdateAvailable(registration: ServiceWorkerRegistration) {
           if (registration.waiting) {
             registration.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
-        } catch (_e) { /* ignore */ }
+        } catch (_e) {
+          /* ignore */
+        }
       });
       dismissBtn?.addEventListener('click', () => {
         banner?.remove();
@@ -182,13 +194,20 @@ function showUpdateAvailable(registration: ServiceWorkerRegistration) {
 if ('serviceWorker' in navigator && !import.meta.env.PROD) {
   window.addEventListener('load', () => {
     try {
-      navigator.serviceWorker.getRegistrations()
+      navigator.serviceWorker
+        .getRegistrations()
         .then((registrations) => {
           registrations.forEach((reg) => {
-            try { reg.unregister(); } catch (_e) { /* ignore */ }
+            try {
+              reg.unregister();
+            } catch (_e) {
+              /* ignore */
+            }
           });
         })
-        .catch(() => {/* ignore */});
+        .catch(() => {
+          /* ignore */
+        });
     } catch (_err) {
       // Ignore: best effort only
     }
@@ -218,7 +237,9 @@ window.addEventListener('load', () => {
 // click handlers in the same gesture to play audio as expected).
 const enableAudioOnUserGesture = () => {
   try {
-    import('./utils/AudioManager').then(mod => mod.AudioManager.allowUserGesture()).catch(() => {});
+    import('./utils/AudioManager')
+      .then((mod) => mod.AudioManager.allowUserGesture())
+      .catch(() => {});
   } catch (_e) {
     /* ignore */
   }
@@ -232,20 +253,22 @@ window.addEventListener('touchstart', enableAudioOnUserGesture, { once: true, pa
 // when scroll-like events occur.
 const silenceOnScrollLike = () => {
   try {
-    import('./utils/AudioManager').then(mod => mod.AudioManager.stopAll()).catch(() => {});
+    import('./utils/AudioManager').then((mod) => mod.AudioManager.stopAll()).catch(() => {});
   } catch (_e) {
     /* ignore */
   }
 
   try {
     const medias = Array.from(document.querySelectorAll<HTMLMediaElement>('audio, video'));
-    medias.forEach(m => {
+    medias.forEach((m) => {
       try {
         if (!m.paused) {
           m.pause();
           m.currentTime = 0;
         }
-      } catch (_) { /* ignore media that can't be controlled */ }
+      } catch (_) {
+        /* ignore media that can't be controlled */
+      }
     });
   } catch (_) {
     /* ignore */
@@ -257,6 +280,9 @@ let scrollSilenceTicking = false;
 const throttledSilence = () => {
   if (scrollSilenceTicking) return;
   scrollSilenceTicking = true;
-  requestAnimationFrame(() => { silenceOnScrollLike(); scrollSilenceTicking = false; });
+  requestAnimationFrame(() => {
+    silenceOnScrollLike();
+    scrollSilenceTicking = false;
+  });
 };
 window.addEventListener('scroll', throttledSilence, { passive: true });

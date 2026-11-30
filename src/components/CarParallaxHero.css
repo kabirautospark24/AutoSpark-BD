@@ -27,9 +27,9 @@
   color: #fff;
   text-align: center;
   padding: 2rem;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0, 0, 0, 0.3);
   border-radius: 1rem;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 600px) {
@@ -55,14 +55,17 @@
 /* Snap-enabled transitions: applied only when track has .carousel-snap to avoid
    per-frame transition overhead during continuous rAF animations. */
 .carousel-track.carousel-snap .carousel-slide {
-  transition: transform 360ms cubic-bezier(0.22,1,0.36,1), opacity 360ms cubic-bezier(0.22,1,0.36,1);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .carousel-track.carousel-snap .carousel-image {
-  transition: transform 360ms cubic-bezier(0.22,1,0.36,1);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Force GPU compositing for slides and images for smoother animation */
-.carousel-slide, .carousel-image {
+.carousel-slide,
+.carousel-image {
   will-change: transform, opacity;
   backface-visibility: hidden;
 }

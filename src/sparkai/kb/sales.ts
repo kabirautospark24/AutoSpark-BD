@@ -55,25 +55,68 @@ const KM = '10k-50k KM';
 
 export const CAR_MODELS: KbCarModel[] = [
   {
-    name: 'Toyota Axio', make: 'Toyota', body: 'Sedan', variants: 'EX', cc: 1500, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Toyota Axio',
+    make: 'Toyota',
+    body: 'Sedan',
+    variants: 'EX',
+    cc: 1500,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
-      { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '27.5/28', mileage: KM },
+      {
+        availability: R,
+        type: 'Non-Hybrid',
+        years: Y,
+        grade: G,
+        priceLakh: '27.5/28',
+        mileage: KM,
+      },
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '26/26.5', mileage: KM },
-      { availability: P, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '25.5/26', mileage: KM },
+      {
+        availability: P,
+        type: 'Non-Hybrid',
+        years: Y,
+        grade: G,
+        priceLakh: '25.5/26',
+        mileage: KM,
+      },
       { availability: P, type: 'Hybrid', years: Y, grade: G, priceLakh: '24.50/25', mileage: KM },
     ],
   },
   {
-    name: 'Toyota Fielder', make: 'Toyota', body: 'Wagon', variants: 'EX', cc: 1500, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Toyota Fielder',
+    make: 'Toyota',
+    body: 'Wagon',
+    variants: 'EX',
+    cc: 1500,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
-      { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '27.5/28', mileage: KM },
+      {
+        availability: R,
+        type: 'Non-Hybrid',
+        years: Y,
+        grade: G,
+        priceLakh: '27.5/28',
+        mileage: KM,
+      },
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '26/26.5', mileage: KM },
-      { availability: P, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '25.5/26', mileage: KM },
+      {
+        availability: P,
+        type: 'Non-Hybrid',
+        years: Y,
+        grade: G,
+        priceLakh: '25.5/26',
+        mileage: KM,
+      },
       { availability: P, type: 'Hybrid', years: Y, grade: G, priceLakh: '24.50/25', mileage: KM },
     ],
   },
   {
-    name: 'Toyota Premio', make: 'Toyota', body: 'Sedan', variants: 'F, FL, FL Black, FL Base, FEX', cc: 1500, fuel: 'Non-Hybrid',
+    name: 'Toyota Premio',
+    make: 'Toyota',
+    body: 'Sedan',
+    variants: 'F, FL, FL Black, FL Base, FEX',
+    cc: 1500,
+    fuel: 'Non-Hybrid',
     unavailable: ['Hybrid'],
     offers: [
       { availability: R, type: 'G+/FEX', years: Y, grade: G, priceLakh: '53/57', mileage: KM },
@@ -83,7 +126,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Allion', make: 'Toyota', body: 'Sedan', variants: 'A15, A15-G, A15-Plus', cc: 1500, fuel: 'Non-Hybrid',
+    name: 'Toyota Allion',
+    make: 'Toyota',
+    body: 'Sedan',
+    variants: 'A15, A15-G, A15-Plus',
+    cc: 1500,
+    fuel: 'Non-Hybrid',
     unavailable: ['Hybrid'],
     offers: [
       { availability: R, type: 'G+/FEX', years: Y, grade: G, priceLakh: '53/57', mileage: KM },
@@ -93,7 +141,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Aqua', make: 'Toyota', body: 'Hatchback', variants: 'L, S, G', cc: 1500, fuel: 'Hybrid',
+    name: 'Toyota Aqua',
+    make: 'Toyota',
+    body: 'Hatchback',
+    variants: 'L, S, G',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '25/27', mileage: KM },
@@ -101,15 +154,39 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota C-HR', make: 'Toyota', body: 'SUV / Crossover', variants: 'G mode Naro, GR Sport', cc: 1800, fuel: 'Hybrid',
+    name: 'Toyota C-HR',
+    make: 'Toyota',
+    body: 'SUV / Crossover',
+    variants: 'G mode Naro, GR Sport',
+    cc: 1800,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
-      { availability: R, type: 'Hybrid (G-LED)', years: Y, grade: G, priceLakh: '33/34.50', mileage: KM },
-      { availability: P, type: 'Hybrid (G-LED)', years: Y, grade: G, priceLakh: '32.50', mileage: KM },
+      {
+        availability: R,
+        type: 'Hybrid (G-LED)',
+        years: Y,
+        grade: G,
+        priceLakh: '33/34.50',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'Hybrid (G-LED)',
+        years: Y,
+        grade: G,
+        priceLakh: '32.50',
+        mileage: KM,
+      },
     ],
   },
   {
-    name: 'Nissan X-Trail', make: 'Nissan', body: 'SUV', variants: 'S, SV, SL, TL', cc: 2000, fuel: 'Hybrid',
+    name: 'Nissan X-Trail',
+    make: 'Nissan',
+    body: 'SUV',
+    variants: 'S, SV, SL, TL',
+    cc: 2000,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '36.50', mileage: KM },
@@ -117,7 +194,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Mazda Axela', make: 'Mazda', body: 'Hatchback', variants: '-', cc: 1800, fuel: 'Non-Hybrid',
+    name: 'Mazda Axela',
+    make: 'Mazda',
+    body: 'Hatchback',
+    variants: '-',
+    cc: 1800,
+    fuel: 'Non-Hybrid',
     unavailable: ['Hybrid'],
     offers: [
       { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '36.50', mileage: KM },
@@ -125,7 +207,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Honda CR-V', make: 'Honda', body: 'SUV', variants: 'EX-L', cc: 2000, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Honda CR-V',
+    make: 'Honda',
+    body: 'SUV',
+    variants: 'EX-L',
+    cc: 2000,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
       { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '52.50', mileage: KM },
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '48.50', mileage: KM },
@@ -134,7 +221,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Corolla Cross', make: 'Toyota', body: 'SUV / Crossover', variants: 'Z-Leather', cc: 1800, fuel: 'Hybrid',
+    name: 'Toyota Corolla Cross',
+    make: 'Toyota',
+    body: 'SUV / Crossover',
+    variants: 'Z-Leather',
+    cc: 1800,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hard Top', years: Y, grade: G, priceLakh: '40.50', mileage: KM },
@@ -144,7 +236,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Harrier', make: 'Toyota', body: 'SUV', variants: 'Z', cc: 2000, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Toyota Harrier',
+    make: 'Toyota',
+    body: 'SUV',
+    variants: 'Z',
+    cc: 2000,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
       { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '69', mileage: KM },
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '65.50', mileage: KM },
@@ -153,7 +250,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Sienta', make: 'Toyota', body: 'MPV', variants: 'G Cuero', cc: 1500, fuel: 'Hybrid',
+    name: 'Toyota Sienta',
+    make: 'Toyota',
+    body: 'MPV',
+    variants: 'G Cuero',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '', mileage: KM },
@@ -161,65 +263,307 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Noah', make: 'Toyota', body: 'MPV', variants: 'X, G, HG, SZ', cc: 1800, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Toyota Noah',
+    make: 'Toyota',
+    body: 'MPV',
+    variants: 'X, G, HG, SZ',
+    cc: 1800,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
-      { availability: R, type: 'X (Non-Hybrid)', years: Y, grade: G, priceLakh: '38.5/39', mileage: KM },
+      {
+        availability: R,
+        type: 'X (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '38.5/39',
+        mileage: KM,
+      },
       { availability: R, type: 'X (Hybrid)', years: Y, grade: G, priceLakh: '35/36', mileage: KM },
-      { availability: P, type: 'X (Non-Hybrid)', years: Y, grade: G, priceLakh: '36.5/37', mileage: KM },
-      { availability: P, type: 'X (Hybrid)', years: Y, grade: G, priceLakh: '34.50/35', mileage: KM },
-      { availability: R, type: 'G (Non-Hybrid)', years: Y, grade: G, priceLakh: '39.50/40', mileage: KM },
-      { availability: R, type: 'G (Hybrid)', years: Y, grade: G, priceLakh: '35.60/36.50', mileage: KM },
-      { availability: P, type: 'G (Non-Hybrid)', years: Y, grade: G, priceLakh: '37.50/38', mileage: KM },
-      { availability: P, type: 'G (Hybrid)', years: Y, grade: G, priceLakh: '35.50/36', mileage: KM },
-      { availability: R, type: 'HG (Non-Hybrid)', years: Y, grade: G, priceLakh: '39.50/40', mileage: KM },
-      { availability: R, type: 'HG (Hybrid)', years: Y, grade: G, priceLakh: '38.50/39', mileage: KM },
-      { availability: P, type: 'HG (Non-Hybrid)', years: Y, grade: G, priceLakh: '38.50/39.50', mileage: KM },
-      { availability: P, type: 'HG (Hybrid)', years: Y, grade: G, priceLakh: '37.50/38', mileage: KM },
-      { availability: R, type: 'SZ (Non-Hybrid)', years: Y, grade: G, priceLakh: '44.50/45', mileage: KM },
-      { availability: R, type: 'SZ (Hybrid)', years: Y, grade: G, priceLakh: '42.50/43', mileage: KM },
-      { availability: P, type: 'SZ (Non-Hybrid)', years: Y, grade: G, priceLakh: '42.50/43', mileage: KM },
-      { availability: P, type: 'SZ (Hybrid)', years: Y, grade: G, priceLakh: '40.50/42', mileage: KM },
+      {
+        availability: P,
+        type: 'X (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '36.5/37',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'X (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '34.50/35',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'G (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '39.50/40',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'G (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '35.60/36.50',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'G (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '37.50/38',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'G (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '35.50/36',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'HG (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '39.50/40',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'HG (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '38.50/39',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'HG (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '38.50/39.50',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'HG (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '37.50/38',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'SZ (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '44.50/45',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'SZ (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '42.50/43',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'SZ (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '42.50/43',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'SZ (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '40.50/42',
+        mileage: KM,
+      },
     ],
   },
   {
-    name: 'Toyota Esquire', make: 'Toyota', body: 'MPV', variants: 'Gi, Gi Premium', cc: 1800, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Toyota Esquire',
+    make: 'Toyota',
+    body: 'MPV',
+    variants: 'Gi, Gi Premium',
+    cc: 1800,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
-      { availability: R, type: 'Gi (Non-Hybrid)', years: Y, grade: G, priceLakh: '37.50/38', mileage: KM },
-      { availability: R, type: 'Gi (Hybrid)', years: Y, grade: G, priceLakh: '36.5/37', mileage: KM },
-      { availability: P, type: 'Gi (Non-Hybrid)', years: Y, grade: G, priceLakh: '39.5/40', mileage: KM },
-      { availability: P, type: 'Gi (Hybrid)', years: Y, grade: G, priceLakh: '38.5/39', mileage: KM },
-      { availability: R, type: 'Gi Premium (Non-Hybrid)', years: Y, grade: G, priceLakh: '41.50/42', mileage: KM },
-      { availability: R, type: 'Gi Premium (Hybrid)', years: Y, grade: G, priceLakh: '40.50/41', mileage: KM },
-      { availability: P, type: 'Gi Premium (Non-Hybrid)', years: Y, grade: G, priceLakh: '45.50/46', mileage: KM },
-      { availability: P, type: 'Gi Premium (Hybrid)', years: Y, grade: G, priceLakh: '43.50/44', mileage: KM },
+      {
+        availability: R,
+        type: 'Gi (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '37.50/38',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'Gi (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '36.5/37',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'Gi (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '39.5/40',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'Gi (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '38.5/39',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'Gi Premium (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '41.50/42',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'Gi Premium (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '40.50/41',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'Gi Premium (Non-Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '45.50/46',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'Gi Premium (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '43.50/44',
+        mileage: KM,
+      },
     ],
   },
   {
-    name: 'Honda Grace', make: 'Honda', body: 'Sedan', variants: 'DX, LX, EX', cc: 1500, fuel: 'Hybrid',
+    name: 'Honda Grace',
+    make: 'Honda',
+    body: 'Sedan',
+    variants: 'DX, LX, EX',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'DX (Hybrid)', years: Y, grade: G, priceLakh: '29/30', mileage: KM },
       { availability: R, type: 'LX (Hybrid)', years: Y, grade: G, priceLakh: '31/32', mileage: KM },
       { availability: R, type: 'EX (Hybrid)', years: Y, grade: G, priceLakh: '32/33', mileage: KM },
       { availability: P, type: 'DX (Hybrid)', years: Y, grade: G, priceLakh: '24/25', mileage: KM },
-      { availability: P, type: 'LX (Hybrid)', years: Y, grade: G, priceLakh: '26.5/27', mileage: KM },
-      { availability: P, type: 'EX (Hybrid)', years: Y, grade: G, priceLakh: '27.50/28', mileage: KM },
+      {
+        availability: P,
+        type: 'LX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '26.5/27',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'EX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '27.50/28',
+        mileage: KM,
+      },
     ],
   },
   {
-    name: 'Honda Civic', make: 'Honda', body: 'Sedan', variants: 'DX, LX, EX', cc: 1500, fuel: 'Hybrid',
+    name: 'Honda Civic',
+    make: 'Honda',
+    body: 'Sedan',
+    variants: 'DX, LX, EX',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
-      { availability: R, type: 'DX (Hybrid)', years: Y, grade: G, priceLakh: '34.5/35', mileage: KM },
-      { availability: R, type: 'LX (Hybrid)', years: Y, grade: G, priceLakh: '35.5/36', mileage: KM },
-      { availability: R, type: 'EX (Hybrid)', years: Y, grade: G, priceLakh: '36.5/37', mileage: KM },
-      { availability: P, type: 'DX (Hybrid)', years: Y, grade: G, priceLakh: '31.5/32', mileage: KM },
-      { availability: P, type: 'LX (Hybrid)', years: Y, grade: G, priceLakh: '32.5/33', mileage: KM },
-      { availability: P, type: 'EX (Hybrid)', years: Y, grade: G, priceLakh: '33.5/36', mileage: KM },
+      {
+        availability: R,
+        type: 'DX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '34.5/35',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'LX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '35.5/36',
+        mileage: KM,
+      },
+      {
+        availability: R,
+        type: 'EX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '36.5/37',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'DX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '31.5/32',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'LX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '32.5/33',
+        mileage: KM,
+      },
+      {
+        availability: P,
+        type: 'EX (Hybrid)',
+        years: Y,
+        grade: G,
+        priceLakh: '33.5/36',
+        mileage: KM,
+      },
     ],
   },
   {
-    name: 'Toyota Yaris Cross', make: 'Toyota', body: 'SUV / Crossover', variants: 'X, G, Z (P-B)', cc: 1500, fuel: 'Hybrid',
+    name: 'Toyota Yaris Cross',
+    make: 'Toyota',
+    body: 'SUV / Crossover',
+    variants: 'X, G, Z (P-B)',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '34.50', mileage: KM },
@@ -227,7 +571,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Honda Vezel', make: 'Honda', body: 'SUV / Crossover', variants: 'X, Z, RS', cc: 1500, fuel: 'Hybrid & Non-Hybrid',
+    name: 'Honda Vezel',
+    make: 'Honda',
+    body: 'SUV / Crossover',
+    variants: 'X, Z, RS',
+    cc: 1500,
+    fuel: 'Hybrid & Non-Hybrid',
     offers: [
       { availability: R, type: 'Non-Hybrid', years: Y, grade: G, priceLakh: '43/44', mileage: KM },
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '41.50/42', mileage: KM },
@@ -236,7 +585,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Prius', make: 'Toyota', body: 'Hatchback', variants: 'S, S Touring, S Safety Plus, A Touring, A Touring Premium Selection', cc: 1800, fuel: 'Hybrid',
+    name: 'Toyota Prius',
+    make: 'Toyota',
+    body: 'Hatchback',
+    variants: 'S, S Touring, S Safety Plus, A Touring, A Touring Premium Selection',
+    cc: 1800,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'Hybrid', years: Y, grade: G, priceLakh: '41.50', mileage: KM },
@@ -244,7 +598,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Honda Insight', make: 'Honda', body: 'Sedan', variants: 'EX, LX', cc: 1500, fuel: 'Hybrid',
+    name: 'Honda Insight',
+    make: 'Honda',
+    body: 'Sedan',
+    variants: 'EX, LX',
+    cc: 1500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'EX', years: Y, grade: G, priceLakh: '40.50/41', mileage: KM },
@@ -254,7 +613,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Lexus NX', make: 'Lexus', body: 'SUV', variants: 'F-200, R-300, EX-300', cc: 2500, fuel: 'Hybrid',
+    name: 'Lexus NX',
+    make: 'Lexus',
+    body: 'SUV',
+    variants: 'F-200, R-300, EX-300',
+    cc: 2500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'F-200', years: Y, grade: G, priceLakh: '', mileage: KM },
@@ -266,7 +630,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Land Cruiser Prado', make: 'Toyota', body: 'SUV', variants: 'TX, TXL', cc: 2500, fuel: 'Non-Hybrid',
+    name: 'Toyota Land Cruiser Prado',
+    make: 'Toyota',
+    body: 'SUV',
+    variants: 'TX, TXL',
+    cc: 2500,
+    fuel: 'Non-Hybrid',
     unavailable: ['Hybrid'],
     offers: [
       { availability: R, type: 'TX', years: Y, grade: G, priceLakh: '138', mileage: KM },
@@ -276,7 +645,12 @@ export const CAR_MODELS: KbCarModel[] = [
     ],
   },
   {
-    name: 'Toyota Crown', make: 'Toyota', body: 'Sedan', variants: 'RS Limited, RS Advance', cc: 2500, fuel: 'Hybrid',
+    name: 'Toyota Crown',
+    make: 'Toyota',
+    body: 'Sedan',
+    variants: 'RS Limited, RS Advance',
+    cc: 2500,
+    fuel: 'Hybrid',
     unavailable: ['Non-Hybrid'],
     offers: [
       { availability: R, type: 'RS', years: Y, grade: G, priceLakh: '75/76', mileage: KM },
@@ -317,29 +691,37 @@ function priceLabel(o: KbOffer): string {
 function lineupText(): string {
   const lines: string[] = [];
   for (const m of CAR_MODELS) {
-    lines.push(`## ${m.name} | ${m.variants !== '-' ? `variants ${m.variants}, ` : ''}${m.cc} cc | ${m.fuel} | ${m.body}`);
+    lines.push(
+      `## ${m.name} | ${m.variants !== '-' ? `variants ${m.variants}, ` : ''}${m.cc} cc | ${m.fuel} | ${m.body}`
+    );
     for (const o of m.offers) {
       lines.push(
-        `- ${o.availability} · ${o.type} · Years ${o.years} · Grade ${o.grade} · ${priceLabel(o)} · Mileage ${o.mileage}`,
+        `- ${o.availability} · ${o.type} · Years ${o.years} · Grade ${o.grade} · ${priceLabel(o)} · Mileage ${o.mileage}`
       );
     }
-    if (m.unavailable?.length) lines.push(`- Not available: ${m.unavailable.join(', ')} (do not offer these)`);
+    if (m.unavailable?.length)
+      lines.push(`- Not available: ${m.unavailable.join(', ')} (do not offer these)`);
   }
   return lines.join('\n');
 }
 
 function priceIndexText(): string {
   const fuelTag = (m: KbCarModel) =>
-    m.fuel.includes('Hybrid') && m.fuel.includes('Non') ? '' : m.fuel === 'Hybrid' ? ', Hybrid' : ', Non-Hybrid';
-  const priced = CAR_MODELS
-    .filter(hasListedPrice)
+    m.fuel.includes('Hybrid') && m.fuel.includes('Non')
+      ? ''
+      : m.fuel === 'Hybrid'
+        ? ', Hybrid'
+        : ', Non-Hybrid';
+  const priced = CAR_MODELS.filter(hasListedPrice)
     .sort((a, b) => entryPriceLakh(a) - entryPriceLakh(b))
     .map((m) => `৳${entryPriceLakh(m)} lakh → ${m.name} (${m.body}${fuelTag(m)})`)
     .join('\n');
   const onRequest = CAR_MODELS.filter((m) => !hasListedPrice(m))
     .map((m) => `${m.name} (${m.body}) , price not listed , ${EXPERT}`)
     .join('\n');
-  return [priced, onRequest ? `\n[PRICE NOT LISTED , expert confirms]\n${onRequest}` : ''].join('\n');
+  return [priced, onRequest ? `\n[PRICE NOT LISTED , expert confirms]\n${onRequest}` : ''].join(
+    '\n'
+  );
 }
 
 /** Flatten the sales KB into a single system-prompt-ready text block. */

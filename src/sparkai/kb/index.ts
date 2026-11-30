@@ -20,8 +20,7 @@ const SERVICES_RE =
 const SALES_STRONG_RE =
   /buy|purchase|budget|suggest|recommend|lakh|lac\b|hybrid|petrol|sedan|suv|mpv|hatchback|wagon|7.?seat|toyota|honda|nissan|mazda|suzuki|lexus|axio|aqua|noah|vezel|grace|prius|fielder|premio|allion|sienta|esquire|harrier|civic|insight|axela|x-?trail|c-hr|corolla|yaris|crown|prado|pre.?order|preorder|auction|import|japan|financ|loan|emi|installment|down.?payment|test.?drive|ready stock|inventory|কিনা|কিনতে|বাজেট|হাইব্রিড|প্রি-?অর্ডার|আমদানি|লোন|কিস্তি|টেস্ট/i;
 // Generic commercial words: sales only when no service terms present.
-const SALES_RE =
-  /price|cost|charge|quote|buy|purchase|car|vehicle|গাড়ি|দাম/i;
+const SALES_RE = /price|cost|charge|quote|buy|purchase|car|vehicle|গাড়ি|দাম/i;
 
 /**
  * Route the conversation to the right knowledge base(s).
@@ -29,7 +28,10 @@ const SALES_RE =
  * - Strong sales signal → sales KB.
  * - Generic commercial wording or unclear → sales; greeting/other → both.
  */
-export function detectKbTopic(input: string, history: ChatMessage[] = []): Exclude<KbTopic, 'none'> {
+export function detectKbTopic(
+  input: string,
+  history: ChatMessage[] = []
+): Exclude<KbTopic, 'none'> {
   const recent = [...history.slice(-4).map((m) => m.text), input].join('\n');
   const services = SERVICES_RE.test(recent);
   const salesStrong = SALES_STRONG_RE.test(recent);
@@ -47,7 +49,8 @@ export function detectKbTopic(input: string, history: ChatMessage[] = []): Exclu
  */
 export function resolveKbTopic(input: string, history: ChatMessage[] = []): KbTopic {
   const recent = [...history.slice(-4).map((m) => m.text), input].join('\n');
-  if (!SERVICES_RE.test(recent) && !SALES_STRONG_RE.test(recent) && !SALES_RE.test(recent)) return 'none';
+  if (!SERVICES_RE.test(recent) && !SALES_STRONG_RE.test(recent) && !SALES_RE.test(recent))
+    return 'none';
   return detectKbTopic(input, history);
 }
 

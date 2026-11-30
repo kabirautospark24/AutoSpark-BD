@@ -36,11 +36,7 @@ export const ParallaxLayer: React.FC<ParallaxLayerProps> = ({
   );
 
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={{ x, y, ...style }}
-    >
+    <motion.div ref={ref} className={className} style={{ x, y, ...style }}>
       {children}
     </motion.div>
   );

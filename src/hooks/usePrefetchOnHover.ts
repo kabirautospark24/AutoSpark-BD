@@ -32,16 +32,19 @@ export default function usePrefetchOnHover(pageUrl: string, apiUrl?: string) {
     // Intersection Observer: prefetch when element comes into view
     let io: IntersectionObserver | null = null;
     try {
-      io = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            onEnter();
-            if (io && el) {
-              io.unobserve(el);
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              onEnter();
+              if (io && el) {
+                io.unobserve(el);
+              }
             }
           }
-        }
-      }, { rootMargin: '200px', threshold: 0.01 });
+        },
+        { rootMargin: '200px', threshold: 0.01 }
+      );
 
       io.observe(el);
     } catch {

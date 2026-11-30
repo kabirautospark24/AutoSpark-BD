@@ -1,12 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Save,
-  Share2,
-  RotateCcw,
-  Eye,
-  Palette,
-} from 'lucide-react';
+import { Save, Share2, RotateCcw, Eye, Palette } from 'lucide-react';
 
 export interface ColorOption {
   name: string;
@@ -54,7 +48,7 @@ const defaultWheelColors: ColorOption[] = [
 ];
 
 export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
-  vehicleImage = 'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200',
+  vehicleImage = '/images/pexels/35515996.webp',
   onColorChange,
   isDarkTheme = false,
 }) => {
@@ -90,10 +84,7 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
       timestamp: new Date().toISOString(),
       colors: selectedColors,
     };
-    localStorage.setItem(
-      `color-config-${Date.now()}`,
-      JSON.stringify(config)
-    );
+    localStorage.setItem(`color-config-${Date.now()}`, JSON.stringify(config));
     setShowSaved(true);
     setTimeout(() => setShowSaved(false), 2000);
   };
@@ -135,14 +126,18 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
     const num = parseInt(hex.replace('#', ''), 16);
     const amt = Math.round(2.55 * percent);
     const R = Math.min(255, (num >> 16) + amt);
-    const G = Math.min(255, (num >> 8 & 0x00FF) + amt);
-    const B = Math.min(255, (num & 0x0000FF) + amt);
+    const G = Math.min(255, ((num >> 8) & 0x00ff) + amt);
+    const B = Math.min(255, (num & 0x0000ff) + amt);
     return '#' + (0x1000000 + (R << 16) + (G << 8) + B).toString(16).slice(1);
   };
 
   return (
-    <div className={`rounded-xl p-6 ${isDarkTheme ? 'bg-slate-800/50' : 'bg-white/50'} backdrop-blur-sm`}>
-      <h2 className={`text-2xl font-bold mb-6 flex items-center gap-2 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+    <div
+      className={`rounded-xl p-6 ${isDarkTheme ? 'bg-slate-800/50' : 'bg-white/50'} backdrop-blur-sm`}
+    >
+      <h2
+        className={`text-2xl font-bold mb-6 flex items-center gap-2 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}
+      >
         <Palette size={28} className="text-blue-500" />
         Color Customizer
       </h2>
@@ -174,7 +169,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
               <div className="absolute bottom-4 left-4 right-4 flex gap-2">
                 <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md rounded-lg px-3 py-2 text-white text-sm">
                   <Eye size={16} />
-                  {selectedColors.finish.charAt(0).toUpperCase() + selectedColors.finish.slice(1)} Finish
+                  {selectedColors.finish.charAt(0).toUpperCase() +
+                    selectedColors.finish.slice(1)}{' '}
+                  Finish
                 </div>
               </div>
             </div>
@@ -182,7 +179,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
             {/* Color Swatches Display */}
             <div className="grid grid-cols-3 gap-3">
               <div className={`rounded-lg p-3 ${isDarkTheme ? 'bg-slate-800' : 'bg-white'}`}>
-                <p className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p
+                  className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}
+                >
                   EXTERIOR
                 </p>
                 <div
@@ -190,13 +189,17 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                   style={{ backgroundColor: selectedColors.exterior.hex }}
                   title={selectedColors.exterior.name}
                 />
-                <p className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                <p
+                  className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                >
                   {selectedColors.exterior.name}
                 </p>
               </div>
 
               <div className={`rounded-lg p-3 ${isDarkTheme ? 'bg-slate-800' : 'bg-white'}`}>
-                <p className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p
+                  className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}
+                >
                   INTERIOR
                 </p>
                 <div
@@ -204,13 +207,17 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                   style={{ backgroundColor: selectedColors.interior.hex }}
                   title={selectedColors.interior.name}
                 />
-                <p className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                <p
+                  className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                >
                   {selectedColors.interior.name}
                 </p>
               </div>
 
               <div className={`rounded-lg p-3 ${isDarkTheme ? 'bg-slate-800' : 'bg-white'}`}>
-                <p className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}>
+                <p
+                  className={`text-xs font-bold mb-2 ${isDarkTheme ? 'text-slate-400' : 'text-slate-600'}`}
+                >
                   WHEELS
                 </p>
                 <div
@@ -218,7 +225,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                   style={{ backgroundColor: selectedColors.wheels.hex }}
                   title={selectedColors.wheels.name}
                 />
-                <p className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                <p
+                  className={`text-xs mt-2 font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                >
                   {selectedColors.wheels.name}
                 </p>
               </div>
@@ -230,7 +239,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
         <div className="space-y-6">
           {/* Exterior Colors */}
           <div>
-            <h3 className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+            <h3
+              className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}
+            >
               Exterior Color
             </h3>
             <div className="grid grid-cols-3 gap-3">
@@ -246,8 +257,8 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                         ? 'ring-2 ring-blue-500 bg-blue-500/20'
                         : 'ring-2 ring-blue-500 bg-blue-100'
                       : isDarkTheme
-                      ? 'hover:bg-slate-700/50'
-                      : 'hover:bg-gray-100'
+                        ? 'hover:bg-slate-700/50'
+                        : 'hover:bg-gray-100'
                   }`}
                   title={color.name}
                 >
@@ -255,7 +266,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                     className="w-full h-10 rounded mb-2 shadow border-2 border-white/50"
                     style={{ backgroundColor: color.hex }}
                   />
-                  <span className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                  <span
+                    className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                  >
                     {color.name}
                   </span>
                 </motion.button>
@@ -265,7 +278,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
 
           {/* Interior Colors */}
           <div>
-            <h3 className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+            <h3
+              className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}
+            >
               Interior Color
             </h3>
             <div className="grid grid-cols-3 gap-3">
@@ -281,8 +296,8 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                         ? 'ring-2 ring-blue-500 bg-blue-500/20'
                         : 'ring-2 ring-blue-500 bg-blue-100'
                       : isDarkTheme
-                      ? 'hover:bg-slate-700/50'
-                      : 'hover:bg-gray-100'
+                        ? 'hover:bg-slate-700/50'
+                        : 'hover:bg-gray-100'
                   }`}
                   title={color.name}
                 >
@@ -290,7 +305,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                     className="w-full h-10 rounded mb-2 shadow border-2 border-white/50"
                     style={{ backgroundColor: color.hex }}
                   />
-                  <span className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                  <span
+                    className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                  >
                     {color.name}
                   </span>
                 </motion.button>
@@ -300,7 +317,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
 
           {/* Wheel Colors */}
           <div>
-            <h3 className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+            <h3
+              className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}
+            >
               Wheel Color
             </h3>
             <div className="grid grid-cols-3 gap-3">
@@ -316,8 +335,8 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                         ? 'ring-2 ring-blue-500 bg-blue-500/20'
                         : 'ring-2 ring-blue-500 bg-blue-100'
                       : isDarkTheme
-                      ? 'hover:bg-slate-700/50'
-                      : 'hover:bg-gray-100'
+                        ? 'hover:bg-slate-700/50'
+                        : 'hover:bg-gray-100'
                   }`}
                   title={color.name}
                 >
@@ -325,7 +344,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                     className="w-full h-10 rounded mb-2 shadow border-2 border-white/50"
                     style={{ backgroundColor: color.hex }}
                   />
-                  <span className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}>
+                  <span
+                    className={`text-xs font-medium ${isDarkTheme ? 'text-slate-300' : 'text-slate-700'}`}
+                  >
                     {color.name}
                   </span>
                 </motion.button>
@@ -335,7 +356,9 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
 
           {/* Finish Selection */}
           <div>
-            <h3 className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}>
+            <h3
+              className={`text-lg font-bold mb-3 ${isDarkTheme ? 'text-white' : 'text-slate-900'}`}
+            >
               Paint Finish
             </h3>
             <div className="grid grid-cols-3 gap-3">
@@ -351,8 +374,8 @@ export const VehicleColorCustomizer: React.FC<VehicleColorCustomizerProps> = ({
                         ? 'bg-primary text-white ring-2 ring-blue-400'
                         : 'bg-primary text-white ring-2 ring-blue-400'
                       : isDarkTheme
-                      ? 'bg-slate-700 text-slate-200 hover:bg-slate-600'
-                      : 'bg-gray-200 text-slate-700 hover:bg-gray-300'
+                        ? 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                        : 'bg-gray-200 text-slate-700 hover:bg-gray-300'
                   } capitalize transition-colors`}
                 >
                   {finish}

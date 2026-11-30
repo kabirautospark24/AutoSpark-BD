@@ -61,9 +61,11 @@ export const AnimatedFormInput = ({
       transition={{ duration: 0.3 }}
     >
       {/* Label */}
-      <label className={`block text-sm font-semibold mb-2 ${
-        theme === 'dark' ? 'text-gray-200' : 'text-gray-700'
-      }`}>
+      <label
+        className={`block text-sm font-semibold mb-2 ${
+          theme === 'dark' ? 'text-gray-200' : 'text-gray-700'
+        }`}
+      >
         {label}
       </label>
 
@@ -77,10 +79,13 @@ export const AnimatedFormInput = ({
           className={`w-full px-4 py-3 border-2 rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-offset-0 ${
             config.bgColor
           } ${config.borderColor} ${
-            validationState === 'validating' ? 'focus:ring-blue-400' :
-            validationState === 'valid' ? 'focus:ring-green-400' :
-            validationState === 'invalid' ? 'focus:ring-red-400' :
-            'focus:ring-gray-400'
+            validationState === 'validating'
+              ? 'focus:ring-blue-400'
+              : validationState === 'valid'
+                ? 'focus:ring-green-400'
+                : validationState === 'invalid'
+                  ? 'focus:ring-red-400'
+                  : 'focus:ring-gray-400'
           } ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
         />
 
@@ -162,7 +167,7 @@ export const validatePhone = (phone: string): ValidationState => {
 };
 
 export const validateRequired = (value: string): ValidationState => {
-  return value.trim().length > 0 ? 'valid' : (value ? 'invalid' : 'idle');
+  return value.trim().length > 0 ? 'valid' : value ? 'invalid' : 'idle';
 };
 
 // Async placeholder for form validation

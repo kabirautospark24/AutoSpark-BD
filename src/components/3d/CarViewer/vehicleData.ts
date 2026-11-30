@@ -1,16 +1,22 @@
 /**
  * Vehicle Data Configuration
- * 
+ *
  * This file contains all vehicle configurations for the 3D viewer.
  * Each vehicle includes model paths, available colors, specs, and animation settings.
- * 
+ *
  * To add a new vehicle:
  * 1. Add the GLB model to /public/models/
  * 2. Add a fallback image to /public/images/vehicles/
  * 3. Add the configuration below following the VehicleModelData interface
  */
 
-import { VehicleModelData, CarColor, LightingPreset, CameraSettings, ControlsSettings } from './types';
+import {
+  VehicleModelData,
+  CarColor,
+  LightingPreset,
+  CameraSettings,
+  ControlsSettings,
+} from './types';
 
 // ============================================
 // SHARED COLOR PALETTES
@@ -21,32 +27,32 @@ export const COMMON_COLORS: Record<string, CarColor> = {
   pearlWhite: { name: 'Pearl White', hex: '#F5F5F5', metalness: 0.3, roughness: 0.4 },
   superWhite: { name: 'Super White', hex: '#FFFFFF', metalness: 0.1, roughness: 0.5 },
   platinumWhite: { name: 'Platinum White Pearl', hex: '#E8E8E8', metalness: 0.4, roughness: 0.35 },
-  
+
   // Black variants
   attitudeBlack: { name: 'Attitude Black', hex: '#1A1A1A', metalness: 0.5, roughness: 0.3 },
   midnightBlack: { name: 'Midnight Black', hex: '#0D0D0D', metalness: 0.6, roughness: 0.25 },
-  
+
   // Silver/Gray variants
   silverMetallic: { name: 'Silver Metallic', hex: '#C0C0C0', metalness: 0.7, roughness: 0.3 },
   celestialSilver: { name: 'Celestial Silver', hex: '#A9A9A9', metalness: 0.6, roughness: 0.35 },
   graphiteGray: { name: 'Graphite Gray', hex: '#4A4A4A', metalness: 0.5, roughness: 0.4 },
-  
+
   // Red variants
   emotionalRed: { name: 'Emotional Red', hex: '#8B0000', metalness: 0.4, roughness: 0.35 },
   sensualRed: { name: 'Sensual Red Mica', hex: '#B22222', metalness: 0.5, roughness: 0.3 },
   rallyeRed: { name: 'Rallye Red', hex: '#DC143C', metalness: 0.3, roughness: 0.4 },
-  
+
   // Blue variants
   blueprintBlue: { name: 'Blueprint', hex: '#1E3A5F', metalness: 0.5, roughness: 0.35 },
   sparklingSea: { name: 'Sparkling Sea Blue', hex: '#4682B4', metalness: 0.6, roughness: 0.3 },
   aegeanBlue: { name: 'Aegean Blue', hex: '#1E90FF', metalness: 0.4, roughness: 0.4 },
-  
+
   // Green variants
   darkEmerald: { name: 'Dark Emerald', hex: '#004D40', metalness: 0.5, roughness: 0.35 },
-  
+
   // Brown/Bronze variants
   bronzeMetallic: { name: 'Bronze Metallic', hex: '#8B4513', metalness: 0.6, roughness: 0.35 },
-  
+
   // Special colors
   champagne: { name: 'Champagne', hex: '#D4AF37', metalness: 0.5, roughness: 0.4 },
 };
@@ -68,7 +74,7 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 74,00,000 (Pre-Order Price)',
     modelPath: '/models/toyota-harrier.glb',
     placeholderPath: '/models/placeholders/suv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35515996/pexels-photo-35515996.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage: '/images/pexels/35515996.webp',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -107,7 +113,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 43,50,000 (Pre-Order Price)',
     modelPath: '/models/toyota-corolla-cross.glb',
     placeholderPath: '/models/placeholders/crossover-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/36344639/pexels-photo-36344639.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.superWhite,
       COMMON_COLORS.attitudeBlack,
@@ -145,7 +152,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 77,00,000 (Pre-Order Price)',
     modelPath: '/models/toyota-crown.glb',
     placeholderPath: '/models/placeholders/sedan-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/36344647/pexels-photo-36344647.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.midnightBlack,
       COMMON_COLORS.pearlWhite,
@@ -183,7 +191,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 1,40,00,000 (Pre-Order Price)',
     modelPath: '/models/toyota-prado.glb',
     placeholderPath: '/models/placeholders/suv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/36344640/pexels-photo-36344640.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -221,7 +230,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 29,50,000 (Pre-Order Price)',
     modelPath: '/models/toyota-yaris-cross.glb',
     placeholderPath: '/models/placeholders/crossover-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35516543/pexels-photo-35516543.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/35516543/pexels-photo-35516543.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -259,7 +269,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 33,00,000 (Pre-Order Price)',
     modelPath: '/models/toyota-chr.glb',
     placeholderPath: '/models/placeholders/crossover-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/35515951/pexels-photo-35515951.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.sensualRed,
       COMMON_COLORS.attitudeBlack,
@@ -297,7 +308,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 29,50,000 (Pre-Order Price)',
     modelPath: '/models/toyota-noah.glb',
     placeholderPath: '/models/placeholders/mpv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35516440/pexels-photo-35516440.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/35516440/pexels-photo-35516440.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -338,7 +350,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 35,50,000 (Pre-Order Price)',
     modelPath: '/models/honda-civic.glb',
     placeholderPath: '/models/placeholders/sedan-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/17653852/pexels-photo-17653852.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -376,7 +389,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 95,90,000 (Pre-Order Price)',
     modelPath: '/models/honda-crv.glb',
     placeholderPath: '/models/placeholders/suv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/13885915/pexels-photo-13885915.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.platinumWhite,
       COMMON_COLORS.midnightBlack,
@@ -414,7 +428,7 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 48,00,000 (Pre-Order Price)',
     modelPath: '/models/honda-vezel.glb',
     placeholderPath: '/models/placeholders/crossover-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35515950/pexels-photo-35515950.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage: '/images/pexels/35515950.webp',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -456,7 +470,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 22,00,000 (Pre-Order Price)',
     modelPath: '/models/toyota-axio.glb',
     placeholderPath: '/models/placeholders/sedan-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35515952/pexels-photo-35515952.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/35515952/pexels-photo-35515952.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.silverMetallic,
@@ -493,7 +508,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 43,30,000 (Pre-Order Price)',
     modelPath: '/models/toyota-premio.glb',
     placeholderPath: '/models/placeholders/sedan-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/35516334/pexels-photo-35516334.png?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.silverMetallic,
@@ -530,7 +546,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 95,00,000',
     modelPath: '/models/mitsubishi-pajero.glb',
     placeholderPath: '/models/placeholders/suv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/116675/pexels-photo-116675.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/116675/pexels-photo-116675.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.attitudeBlack,
@@ -567,7 +584,8 @@ export const VEHICLES: VehicleModelData[] = [
     price: '৳ 35,50,000 (Pre-Order Price)',
     modelPath: '/models/nissan-xtrail.glb',
     placeholderPath: '/models/placeholders/suv-placeholder.glb',
-    fallbackImage: 'https://images.pexels.com/photos/1035108/pexels-photo-1035108.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    fallbackImage:
+      'https://images.pexels.com/photos/1035108/pexels-photo-1035108.jpeg?auto=compress&cs=tinysrgb&w=1200',
     colors: [
       COMMON_COLORS.pearlWhite,
       COMMON_COLORS.midnightBlack,
@@ -679,28 +697,30 @@ export const DEFAULT_CONTROLS_SETTINGS: ControlsSettings = {
  * Get vehicle data by ID
  */
 export const getVehicleById = (id: string): VehicleModelData | undefined => {
-  return VEHICLES.find(v => v.id === id);
+  return VEHICLES.find((v) => v.id === id);
 };
 
 /**
  * Get vehicles by brand
  */
 export const getVehiclesByBrand = (brand: VehicleModelData['brand']): VehicleModelData[] => {
-  return VEHICLES.filter(v => v.brand === brand);
+  return VEHICLES.filter((v) => v.brand === brand);
 };
 
 /**
  * Get vehicles by category
  */
-export const getVehiclesByCategory = (category: VehicleModelData['category']): VehicleModelData[] => {
-  return VEHICLES.filter(v => v.category === category);
+export const getVehiclesByCategory = (
+  category: VehicleModelData['category']
+): VehicleModelData[] => {
+  return VEHICLES.filter((v) => v.category === category);
 };
 
 /**
  * Get all vehicle IDs
  */
 export const getAllVehicleIds = (): string[] => {
-  return VEHICLES.map(v => v.id);
+  return VEHICLES.map((v) => v.id);
 };
 
 /**

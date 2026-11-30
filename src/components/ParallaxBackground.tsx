@@ -87,11 +87,7 @@ export const ParallaxBackground = ({ theme }: ParallaxBackgroundProps) => {
           repeatType: 'reverse',
         }}
       >
-        <svg
-          className="w-64 h-64 text-primary"
-          viewBox="0 0 400 200"
-          fill="currentColor"
-        >
+        <svg className="w-64 h-64 text-primary" viewBox="0 0 400 200" fill="currentColor">
           {/* Simplified car silhouette */}
           <path d="M80 120 L100 80 L150 70 L200 75 L250 70 L280 90 L320 120 Q320 140 300 140 L100 140 Q80 140 80 120 Z" />
           <circle cx="130" cy="145" r="15" />
@@ -114,11 +110,7 @@ export const ParallaxBackground = ({ theme }: ParallaxBackgroundProps) => {
           delay: 1,
         }}
       >
-        <svg
-          className="w-72 h-72 text-[#D6001C]"
-          viewBox="0 0 400 200"
-          fill="currentColor"
-        >
+        <svg className="w-72 h-72 text-[#D6001C]" viewBox="0 0 400 200" fill="currentColor">
           {/* Simplified SUV silhouette */}
           <path d="M70 130 L90 70 L160 60 L220 65 L280 85 L330 135 Q335 155 310 155 L90 155 Q70 155 70 130 Z" />
           <circle cx="120" cy="160" r="18" />
@@ -141,11 +133,7 @@ export const ParallaxBackground = ({ theme }: ParallaxBackgroundProps) => {
           delay: 2,
         }}
       >
-        <svg
-          className="w-80 h-80 text-[#0061EB]"
-          viewBox="0 0 400 200"
-          fill="currentColor"
-        >
+        <svg className="w-80 h-80 text-[#0061EB]" viewBox="0 0 400 200" fill="currentColor">
           {/* Simplified sedan silhouette */}
           <path d="M75 125 L95 85 L140 75 L210 80 L270 75 L315 100 L325 125 Q325 145 305 145 L95 145 Q75 145 75 125 Z" />
           <circle cx="125" cy="150" r="16" />

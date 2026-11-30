@@ -104,8 +104,18 @@ class ErrorBoundaryInner extends React.Component<Props, State> {
                 : 'An unexpected error occurred while loading the app. You can try reloading the page to fetch the latest files from the network.'}
             </p>
             <div className="flex gap-3 justify-center">
-              <button onClick={this.handleReload} className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-white font-semibold">Reload</button>
-              <button onClick={this.handleRetry} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-white">Try again</button>
+              <button
+                onClick={this.handleReload}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded text-white font-semibold"
+              >
+                Reload
+              </button>
+              <button
+                onClick={this.handleRetry}
+                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-white"
+              >
+                Try again
+              </button>
             </div>
             <details className="mt-4 text-xs text-gray-400 text-left">
               <summary>Technical details</summary>

@@ -85,24 +85,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCartItems((prev) => prev.filter((i) => i.id !== itemId));
       return;
     }
-    setCartItems((prev) =>
-      prev.map((i) => (i.id === itemId ? { ...i, quantity } : i))
-    );
+    setCartItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, quantity } : i)));
   }, []);
 
   const clearCart = useCallback(() => {
     setCartItems([]);
   }, []);
 
-  const value: CartContextType = useMemo(() => ({
-    cartItems,
-    cartTotal,
-    itemCount,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  }), [cartItems, cartTotal, itemCount, addToCart, removeFromCart, updateQuantity, clearCart]);
+  const value: CartContextType = useMemo(
+    () => ({
+      cartItems,
+      cartTotal,
+      itemCount,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+    }),
+    [cartItems, cartTotal, itemCount, addToCart, removeFromCart, updateQuantity, clearCart]
+  );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

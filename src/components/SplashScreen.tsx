@@ -11,24 +11,21 @@ interface SplashScreenProps {
 
 /**
  * SplashScreen Component
- * 
+ *
  * Premium loading animation with:
  * - Animated logo reveal
  * - Particle effects
  * - Progress bar
  * - Smooth fade out transition
  */
-export const SplashScreen: React.FC<SplashScreenProps> = memo(({
-  onComplete,
-  duration = 1800
-}) => {
+export const SplashScreen: React.FC<SplashScreenProps> = memo(({ onComplete, duration = 1800 }) => {
   const [isVisible, setIsVisible] = useState(true);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     // Animate progress
     const progressInterval = setInterval(() => {
-      setProgress(prev => {
+      setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(progressInterval);
           return 100;
@@ -57,10 +54,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
         <motion.div
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-black overflow-hidden"
           initial={{ opacity: 1 }}
-          exit={{ 
+          exit={{
             opacity: 0,
             scale: 1.1,
-            filter: 'blur(10px)'
+            filter: 'blur(10px)',
           }}
           transition={{ duration: 0.5, ease: 'easeInOut' }}
         >
@@ -68,14 +65,14 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
           <motion.div
             className="absolute inset-0"
             style={{
-              background: 'radial-gradient(circle at center, #1a0a0a 0%, #0a0a0a 50%, #000 100%)'
+              background: 'radial-gradient(circle at center, #1a0a0a 0%, #0a0a0a 50%, #000 100%)',
             }}
             animate={{
               background: [
                 'radial-gradient(circle at center, #1a0a0a 0%, #0a0a0a 50%, #000 100%)',
                 'radial-gradient(circle at center, #200000 0%, #0a0a0a 50%, #000 100%)',
-                'radial-gradient(circle at center, #1a0a0a 0%, #0a0a0a 50%, #000 100%)'
-              ]
+                'radial-gradient(circle at center, #1a0a0a 0%, #0a0a0a 50%, #000 100%)',
+              ],
             }}
             transition={{ duration: 3, repeat: Infinity }}
           />
@@ -94,13 +91,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
                   y: [0, -100, 0],
                   x: [0, Math.random() * 50 - 25, 0],
                   opacity: [0, 1, 0],
-                  scale: [0, 1.5, 0]
+                  scale: [0, 1.5, 0],
                 }}
                 transition={{
                   duration: 3 + Math.random() * 2,
                   repeat: Infinity,
                   delay: Math.random() * 2,
-                  ease: 'easeInOut'
+                  ease: 'easeInOut',
                 }}
               />
             ))}
@@ -114,16 +111,16 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
                 className="absolute top-1/2 left-1/2 w-[1px] h-[200%] bg-gradient-to-b from-transparent via-[#D6001C]/10 to-transparent"
                 style={{
                   transformOrigin: 'center center',
-                  rotate: `${i * 30}deg`
+                  rotate: `${i * 30}deg`,
                 }}
                 animate={{
                   opacity: [0.1, 0.3, 0.1],
-                  scaleY: [0.8, 1.2, 0.8]
+                  scaleY: [0.8, 1.2, 0.8],
                 }}
                 transition={{
                   duration: 2,
                   repeat: Infinity,
-                  delay: i * 0.2
+                  delay: i * 0.2,
                 }}
               />
             ))}
@@ -144,29 +141,27 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
                 style={{
                   background: 'radial-gradient(circle, rgba(214, 0, 28, 0.4) 0%, transparent 70%)',
                   filter: 'blur(30px)',
-                  transform: 'scale(2)'
+                  transform: 'scale(2)',
                 }}
                 animate={{
                   opacity: [0.5, 1, 0.5],
-                  scale: [1.8, 2.2, 1.8]
+                  scale: [1.8, 2.2, 1.8],
                 }}
                 transition={{ duration: 2, repeat: Infinity }}
               />
-              
+
               {/* Logo Image - Larger for better visibility */}
-              <motion.div
-                className="relative w-40 h-40 md:w-52 md:h-52 flex items-center justify-center"
-              >
+              <motion.div className="relative w-40 h-40 md:w-52 md:h-52 flex items-center justify-center">
                 <motion.img
                   src={logoPath}
                   alt="Auto Spark BD"
                   className="w-full h-full object-contain drop-shadow-2xl"
                   initial={{ opacity: 0, scale: 0.3, rotate: -180 }}
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ 
-                    duration: 1.2, 
+                  transition={{
+                    duration: 1.2,
                     ease: [0.16, 1, 0.3, 1],
-                    delay: 0.3 
+                    delay: 0.3,
                   }}
                 />
               </motion.div>
@@ -182,7 +177,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
               <motion.h1
                 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-[#F03A4A] via-white to-[#D6001C] bg-clip-text text-transparent"
                 animate={{
-                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
                 }}
                 transition={{ duration: 3, repeat: Infinity }}
                 style={{ backgroundSize: '200% 200%' }}
@@ -226,7 +221,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
                   transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
                 />
               </div>
-              
+
               {/* Loading text */}
               <motion.div
                 className="mt-3 flex items-center justify-center gap-2"
@@ -234,9 +229,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = memo(({
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
                 <span className="text-xs text-gray-500 tracking-wider">LOADING</span>
-                <motion.span
-                  className="flex gap-1"
-                >
+                <motion.span className="flex gap-1">
                   {[0, 1, 2].map((i) => (
                     <motion.span
                       key={i}

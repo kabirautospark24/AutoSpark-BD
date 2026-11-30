@@ -2,20 +2,43 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Plus, Send, Copy, RotateCcw, Square, Menu, X, Sun, Moon,
-  Car, GitCompareArrows, Ship, Wallet, Wrench, Headset, Sparkles, Trash2, Check,
-  ArrowLeft, SlidersHorizontal, ChevronDown,
+  Plus,
+  Send,
+  Copy,
+  RotateCcw,
+  Square,
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Car,
+  GitCompareArrows,
+  Ship,
+  Wallet,
+  Wrench,
+  Headset,
+  Sparkles,
+  Trash2,
+  Check,
+  ArrowLeft,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { ChatMessage, Conversation, ConversationIntent, DemoVehicle } from '../types';
+import {
+  useSparkPilotCopy,
+  LocalizedWelcomeCard,
+  SparkPilotStatusBadge,
+  type SparkPilotCopy,
+} from './SparkPilotWidget';
 import { pickVehicles } from '../data/demo';
 import { CATALOG_MAKES } from '../data/catalog';
 import { respond, isAbortError } from '../services/ai';
 import { useVisualViewport } from '../hooks/useVisualViewport';
 import { SPARKPILOT_CONFIG } from '../config';
 import { SparkPilotLogo, SparkMark } from './Logo';
-import { SButton, Card, DemoBadge, useDark, RevealText } from './ui';
-import { WelcomeCard } from './WelcomeCard';
+import { SButton, Card, useDark, RevealText } from './ui';
 import { VehicleCard, VehicleComparison, ExpertHandoff } from './Vehicles';
 import { BudgetPlanner } from './Finance';
 import { LeadForm } from './LeadForm';
@@ -23,49 +46,84 @@ import { LeadForm } from './LeadForm';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => Date.now();
 
-const GREETING: ChatMessage = {
-  id: 'greet', role: 'assistant', createdAt: now(), kind: 'welcome',
-  text: "Hi, I'm SparkPilot. I know everything about AutoSpark car sales and car services. What would you like to know?",
-};
-
-function newConversation(): Conversation {
-  return { id: uid(), title: 'New conversation', createdAt: now(), messages: [{ ...GREETING, id: uid() }], preferences: {} };
+function newConversation(copy: SparkPilotCopy): Conversation {
+  const greeting: ChatMessage = {
+    id: 'greet',
+    role: 'assistant',
+    createdAt: now(),
+    kind: 'welcome',
+    text: copy.greeting,
+  };
+  return {
+    id: uid(),
+    title: copy.newConversation,
+    createdAt: now(),
+    messages: [{ ...greeting, id: uid() }],
+    preferences: {},
+  };
 }
 
-const NAV = [
-  { icon: Plus, label: 'New conversation', act: 'new' },
-  { icon: Car, label: 'Explore vehicles', act: 'explore' },
-  { icon: GitCompareArrows, label: 'Compare cars', act: 'compare' },
-  { icon: Ship, label: 'Japan pre-order', act: 'preorder' },
-  { icon: Wallet, label: 'Financing assistance', act: 'budget' },
-  { icon: Wrench, label: 'Service center', act: 'service' },
-  { icon: Headset, label: 'Contact an expert', act: 'expert' },
-] as const;
-
-function intentMessage(intent: ConversationIntent): string {
+function intentMessage(intent: ConversationIntent, copy: SparkPilotCopy): string {
   switch (intent) {
-    case 'explore': return 'Show me Japanese cars under 30 lakh.';
-    case 'compare': return 'Compare the Axio Hybrid vs Honda Vezel for me.';
-    case 'budget': return 'Help me estimate my budget around 25 lakh.';
-    case 'preorder': return 'I want to pre-order a car from Japan.';
-    case 'service': return 'I need a hybrid battery health check / service.';
-    case 'expert': return 'I would like to talk to an AutoSpark expert.';
-    default: return 'I need a family car within my budget.';
+    case 'explore':
+      return copy.intentExplore;
+    case 'compare':
+      return copy.intentCompare;
+    case 'budget':
+      return copy.intentBudget;
+    case 'preorder':
+      return copy.intentPreorder;
+    case 'service':
+      return copy.intentService;
+    case 'expert':
+      return copy.intentExpert;
+    default:
+      return copy.intentDefault;
   }
 }
 
 export function SparkPilotApp() {
   const { theme, toggleTheme } = useTheme();
+  const copy = useSparkPilotCopy();
   const dark = useDark();
+  const nav = [
+    { icon: Plus, label: copy.navNew, act: 'new' },
+    { icon: Car, label: copy.navExplore, act: 'explore' },
+    { icon: GitCompareArrows, label: copy.navCompare, act: 'compare' },
+    { icon: Ship, label: copy.navPreorder, act: 'preorder' },
+    { icon: Wallet, label: copy.navBudget, act: 'budget' },
+    { icon: Wrench, label: copy.navService, act: 'service' },
+    { icon: Headset, label: copy.navExpert, act: 'expert' },
+  ] as const;
+  const tabs = [
+    { id: 'discover', label: copy.tabDiscover },
+    { id: 'compare', label: copy.tabCompare },
+    { id: 'budget', label: copy.tabBudget },
+    { id: 'expert', label: copy.tabExpert },
+  ] as const;
   const [convs, setConvs] = useState<Conversation[]>(() => {
     try {
       const raw = sessionStorage.getItem('sparkai-convs');
       if (raw) {
         const p = JSON.parse(raw);
-        if (Array.isArray(p) && p.length && p.every((c) => c && typeof c.id === 'string' && Array.isArray(c.messages))) return p;
+        if (
+          Array.isArray(p) &&
+          p.length &&
+          p.every((c) => c && typeof c.id === 'string' && Array.isArray(c.messages))
+        ) {
+          return (p as Conversation[]).map((c) => ({
+            ...c,
+            title: c.title === 'New conversation' ? copy.newConversation : c.title,
+            messages: c.messages.map((m) =>
+              m.kind === 'welcome' ? { ...m, text: copy.greeting } : m
+            ),
+          }));
+        }
       }
-    } catch { /* session-only */ }
-    return [newConversation()];
+    } catch {
+      /* session-only */
+    }
+    return [newConversation(copy)];
   });
   const [activeId, setActiveId] = useState(() => convs[0]?.id);
   const [input, setInput] = useState('');
@@ -75,7 +133,11 @@ export function SparkPilotApp() {
   const [sidebar, setSidebar] = useState(false);
   const [tools, setTools] = useState(false); // mobile discovery/tools bottom sheet
   const [copied, setCopied] = useState<string | null>(null);
-  const [filters, setFilters] = useState<{ maxBudgetLakh?: number; hybrid?: boolean; make?: string }>({});
+  const [filters, setFilters] = useState<{
+    maxBudgetLakh?: number;
+    hybrid?: boolean;
+    make?: string;
+  }>({});
   const [preorderStep, setPreorderStep] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [aiLive, setAiLive] = useState<boolean | null>(null);
@@ -89,21 +151,31 @@ export function SparkPilotApp() {
   const vv = useVisualViewport(true);
 
   const conv = convs.find((c) => c.id === activeId) ?? convs[0];
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    try { sessionStorage.setItem('sparkai-convs', JSON.stringify(convs.slice(0, 8))); } catch { /* non-sensitive only; never lead PII */ }
+    try {
+      sessionStorage.setItem('sparkai-convs', JSON.stringify(convs.slice(0, 8)));
+    } catch {
+      /* non-sensitive only; never lead PII */
+    }
   }, [convs]);
 
   useEffect(() => {
-    if (stickRef.current && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    if (stickRef.current && listRef.current)
+      listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [conv?.messages.length, busy]);
 
   // Escape closes mobile overlays; locks background scroll while open
   useEffect(() => {
     if (!sidebar && !tools) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setSidebar(false); setTools(false); }
+      if (e.key === 'Escape') {
+        setSidebar(false);
+        setTools(false);
+      }
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -117,7 +189,10 @@ export function SparkPilotApp() {
   // Return focus to the tools trigger when its sheet closes (not on first mount)
   const toolsWasOpen = useRef(false);
   useEffect(() => {
-    if (tools) { toolsWasOpen.current = true; return; }
+    if (tools) {
+      toolsWasOpen.current = true;
+      return;
+    }
     if (toolsWasOpen.current && toolsRef.current) {
       toolsWasOpen.current = false;
       toolsRef.current.focus({ preventScroll: true });
@@ -132,40 +207,80 @@ export function SparkPilotApp() {
    * send() optionally takes a UI base + AI history so Retry can re-run a
    * failed turn without duplicating messages (stale-closure free).
    */
-  const send = useCallback(async (text: string, opts?: { uiBase?: ChatMessage[]; aiHistory?: ChatMessage[] }) => {
-    const clean = text.trim();
-    if (!clean || busy || !conv) return;
-    setBusy(true);
-    const userMsg: ChatMessage = { id: uid(), role: 'user', text: clean, createdAt: now(), status: 'sent' };
-    const base = opts?.uiBase ?? conv.messages;
-    patch(conv.id, (c) => ({
-      ...c,
-      title: c.messages.length <= 1 ? clean.slice(0, 42) : c.title,
-      messages: [...base, userMsg],
-    }));
-    setInput('');
-    if (inputRef.current) inputRef.current.style.height = 'auto';
-abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      const r = await respond(opts?.aiHistory ?? conv.messages, clean, conv.preferences, { signal: controller.signal });
-      setAiLive(r.isLive !== false);
-      const asst: ChatMessage = { id: uid(), role: 'assistant', text: r.text, createdAt: now(), status: 'sent', vehicles: r.vehicles };
-      patch(conv.id, (c) => ({ ...c, preferences: { ...c.preferences, ...r.prefs }, messages: [...c.messages, asst] }));
-      if (r.followUp === 'compare' && r.vehicles?.length) setCompare(r.vehicles.slice(0, 2));
-      if (r.followUp === 'lead' || r.intent === 'expert' || r.followUp === 'preorder' || r.followUp === 'service') setPanel('expert');
-      if (r.intent === 'budget') setPanel('budget');
-    } catch (e) {
-      // User pressed Stop: don't surface a failure; the turn just ends.
-      if (!isAbortError(e)) {
-        patch(conv.id, (c) => ({ ...c, messages: [...c.messages, { id: uid(), role: 'assistant', text: 'Something went wrong reaching SparkPilot. Please retry. Nothing was submitted.', createdAt: now(), status: 'failed' }] }));
+  const send = useCallback(
+    async (text: string, opts?: { uiBase?: ChatMessage[]; aiHistory?: ChatMessage[] }) => {
+      const clean = text.trim();
+      if (!clean || busy || !conv) return;
+      setBusy(true);
+      const userMsg: ChatMessage = {
+        id: uid(),
+        role: 'user',
+        text: clean,
+        createdAt: now(),
+        status: 'sent',
+      };
+      const base = opts?.uiBase ?? conv.messages;
+      patch(conv.id, (c) => ({
+        ...c,
+        title: c.messages.length <= 1 ? clean.slice(0, 42) : c.title,
+        messages: [...base, userMsg],
+      }));
+      setInput('');
+      if (inputRef.current) inputRef.current.style.height = 'auto';
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      try {
+        const r = await respond(opts?.aiHistory ?? conv.messages, clean, conv.preferences, {
+          signal: controller.signal,
+        });
+        setAiLive(r.isLive !== false);
+        const asst: ChatMessage = {
+          id: uid(),
+          role: 'assistant',
+          text: r.text,
+          createdAt: now(),
+          status: 'sent',
+          vehicles: r.vehicles,
+        };
+        patch(conv.id, (c) => ({
+          ...c,
+          preferences: { ...c.preferences, ...r.prefs },
+          messages: [...c.messages, asst],
+        }));
+        if (r.followUp === 'compare' && r.vehicles?.length) setCompare(r.vehicles.slice(0, 2));
+        if (
+          r.followUp === 'lead' ||
+          r.intent === 'expert' ||
+          r.followUp === 'preorder' ||
+          r.followUp === 'service'
+        )
+          setPanel('expert');
+        if (r.intent === 'budget') setPanel('budget');
+      } catch (e) {
+        // User pressed Stop: don't surface a failure; the turn just ends.
+        if (!isAbortError(e)) {
+          patch(conv.id, (c) => ({
+            ...c,
+            messages: [
+              ...c.messages,
+              {
+                id: uid(),
+                role: 'assistant',
+                text: copy.errorApp,
+                createdAt: now(),
+                status: 'failed',
+              },
+            ],
+          }));
+        }
+      } finally {
+        setBusy(false);
+        abortRef.current = null;
       }
-    } finally {
-      setBusy(false);
-      abortRef.current = null;
-    }
-  }, [busy, conv, patch]);
+    },
+    [busy, conv, patch, copy.errorApp]
+  );
 
   /** Real Stop: aborts the in-flight request, no phantom reply afterwards. */
   const stop = useCallback(() => {
@@ -180,8 +295,16 @@ abortRef.current?.abort();
     if (idx < 0) return;
     const prior = conv.messages.slice(0, idx);
     let lastUserIdx = -1;
-    for (let i = prior.length - 1; i >= 0; i--) { if (prior[i].role === 'user') { lastUserIdx = i; break; } }
-    if (lastUserIdx < 0) { patch(conv.id, (c) => ({ ...c, messages: c.messages.filter((x) => x.id !== m.id) })); return; }
+    for (let i = prior.length - 1; i >= 0; i--) {
+      if (prior[i].role === 'user') {
+        lastUserIdx = i;
+        break;
+      }
+    }
+    if (lastUserIdx < 0) {
+      patch(conv.id, (c) => ({ ...c, messages: c.messages.filter((x) => x.id !== m.id) }));
+      return;
+    }
     const lastUser = prior[lastUserIdx];
     // Drop the failed reply + its triggering prompt, then re-run the turn fresh.
     const uiBase = prior.filter((_, i) => i !== lastUserIdx);
@@ -193,7 +316,7 @@ abortRef.current?.abort();
     const fromChat = conv.messages.flatMap((m) => m.vehicles ?? []);
     // Fallback: one best offer per model across the full KB catalog.
     const base = fromChat.length ? fromChat : pickVehicles({}, 12);
-const seen = new Set<string>();
+    const seen = new Set<string>();
     return base.filter((v) => {
       if (seen.has(v.id)) return false;
       seen.add(v.id);
@@ -204,41 +327,81 @@ const seen = new Set<string>();
     });
   }, [conv.messages, filters]);
 
-  const askVehicle = (v: DemoVehicle) => send(`Tell me more about the ${v.model} ${v.year} ${v.variant}.`);
-  const expertVehicle = (v: DemoVehicle) => { setPanel('expert'); setToast(`Expert panel opened for ${v.model}.`); setTimeout(() => setToast(null), 2500); };
+  const askVehicle = (v: DemoVehicle) =>
+    send(copy.tellMore(v.model, `${v.year} ${v.variant}`.trim()));
+  const expertVehicle = (v: DemoVehicle) => {
+    setPanel('expert');
+    setToast(copy.expertPanelOpened(v.model));
+    setTimeout(() => setToast(null), 2500);
+  };
 
-  const shell = dark ? 'bg-[#070C18] text-slate-100' : 'bg-slate-100 text-slate-900';
-  const panelBg = dark ? 'bg-[#0B1322]/95 border-white/10' : 'bg-white border-slate-200';
-  const hairline = { borderColor: dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.08)' };
+  const shell = dark ? 'bg-background text-foreground' : 'bg-muted text-foreground';
+  const panelBg = 'border-border bg-card/95';
+  const hairline = { borderColor: 'rgb(var(--border) / 1)' };
 
   const sidebarBody = (
     <div className="flex flex-col h-full min-h-0 gap-4">
       <SparkPilotLogo dark={dark} />
-      <SButton onClick={() => { const n = newConversation(); setConvs((p) => [n, ...p]); setActiveId(n.id); setSidebar(false); }}>
-        <Plus className="w-4 h-4" /> New conversation
+      <SButton
+        onClick={() => {
+          const n = newConversation(copy);
+          setConvs((p) => [n, ...p]);
+          setActiveId(n.id);
+          setSidebar(false);
+        }}
+      >
+        <Plus className="w-4 h-4" /> {copy.navNew}
       </SButton>
-      <nav aria-label="SparkPilot sections" className="space-y-1">
-        {NAV.map((n) => (
+      <nav aria-label={copy.sectionsNav} className="space-y-1">
+        {nav.map((n) => (
           <button
             key={n.act}
-            onClick={() => { if (n.act === 'new') { const c = newConversation(); setConvs((p) => [c, ...p]); setActiveId(c.id); } else { void send(intentMessage(n.act as ConversationIntent)); if (n.act === 'compare') setPanel('compare'); } setSidebar(false); }}
-            className={`w-full flex items-center gap-3 px-3.5 rounded-xl min-h-[44px] text-sm font-medium transition ${dark ? 'hover:bg-white/5' : 'hover:bg-slate-100'}`}
+            onClick={() => {
+              if (n.act === 'new') {
+                const c = newConversation(copy);
+                setConvs((p) => [c, ...p]);
+                setActiveId(c.id);
+              } else {
+                void send(intentMessage(n.act as ConversationIntent, copy));
+                if (n.act === 'compare') setPanel('compare');
+              }
+              setSidebar(false);
+            }}
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition hover:bg-muted"
           >
-            <n.icon className="w-4 h-4 text-cyan-500" /> {n.label}
+            <n.icon className="h-4 w-4 text-primary" /> {n.label}
           </button>
         ))}
       </nav>
-      <div className="mt-auto space-y-3 min-h-0">
-        <p className="text-xs font-bold uppercase tracking-wider opacity-50 px-1">History (session only)</p>
-        <div className="space-y-1 max-h-44 overflow-y-auto" role="list">
+      <div className="mt-auto min-h-0 space-y-3">
+        <p className="px-1 text-xs font-bold uppercase tracking-wider opacity-50">{copy.history}</p>
+        <div className="max-h-44 space-y-1 overflow-y-auto" role="list">
           {convs.map((c) => (
-            <div key={c.id} role="listitem" className={`group flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${c.id === activeId ? 'bg-cyan-500/15 font-semibold' : ''}`}>
-              <button onClick={() => { setActiveId(c.id); setSidebar(false); }} className="flex-1 text-left truncate min-h-[40px]">{c.title}</button>
+            <div
+              key={c.id}
+              role="listitem"
+              className={`group flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${c.id === activeId ? 'bg-primary/15 font-semibold' : ''}`}
+            >
+              <button
+                onClick={() => {
+                  setActiveId(c.id);
+                  setSidebar(false);
+                }}
+                className="min-h-[40px] flex-1 truncate text-left"
+              >
+                {c.title}
+              </button>
               {convs.length > 1 && (
                 <button
-                  aria-label={`Delete ${c.title}`}
-                  onClick={() => { setConvs((p) => { const rest = p.filter((x) => x.id !== c.id); if (c.id === activeId) setActiveId(rest[0]?.id ?? ''); return rest.length ? rest : [newConversation()]; }); }}
-                  className="p-2 min-w-[36px] min-h-[36px] opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                  aria-label={copy.deleteConversation(c.title)}
+                  onClick={() => {
+                    setConvs((p) => {
+                      const rest = p.filter((x) => x.id !== c.id);
+                      if (c.id === activeId) setActiveId(rest[0]?.id ?? '');
+                      return rest.length ? rest : [newConversation(copy)];
+                    });
+                  }}
+                  className="min-h-[36px] min-w-[36px] p-2 opacity-100 focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -246,9 +409,17 @@ const seen = new Set<string>();
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between pt-2 border-t border-current/10" style={{ borderColor: dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.08)' }}>
-          <button onClick={toggleTheme} aria-label="Toggle theme" className="inline-flex items-center gap-2 text-xs font-semibold px-3 min-h-[44px] rounded-full border border-current/20">
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />} {theme === 'dark' ? 'Light' : 'Dark'}
+        <div
+          className="flex items-center justify-between border-t border-border pt-2"
+          style={hairline}
+        >
+          <button
+            onClick={toggleTheme}
+            aria-label={copy.toggleTheme}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border px-3 text-xs font-semibold"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}{' '}
+            {theme === 'dark' ? copy.light : copy.dark}
           </button>
           <span className="text-[11px] opacity-50">{SPARKPILOT_CONFIG.hours}</span>
         </div>
@@ -258,9 +429,21 @@ const seen = new Set<string>();
 
   const panelBody = (
     <div className="flex flex-col min-h-0 flex-1 gap-3">
-      <div className="flex gap-1 p-1 rounded-full bg-black/5 dark:bg-white/5" role="tablist" aria-label="Panel tabs">
-        {(['discover', 'compare', 'budget', 'expert'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={panel === t} onClick={() => setPanel(t)} className={`flex-1 text-[11px] font-bold uppercase tracking-wide rounded-full py-2.5 min-h-[44px] capitalize ${panel === t ? 'bg-cyan-500 text-white' : 'opacity-60 hover:opacity-100'}`}>{t}</button>
+      <div
+        className="flex gap-1 rounded-full bg-muted p-1"
+        role="tablist"
+        aria-label={copy.panelTabs}
+      >
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={panel === t.id}
+            onClick={() => setPanel(t.id)}
+            className={`min-h-[44px] flex-1 rounded-full py-2.5 text-[11px] font-bold uppercase tracking-wide ${panel === t.id ? 'bg-primary text-primary-foreground' : 'opacity-60 hover:opacity-100'}`}
+          >
+            {t.label}
+          </button>
         ))}
       </div>
 
@@ -268,29 +451,115 @@ const seen = new Set<string>();
         {panel === 'discover' && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <label className="font-semibold">Max budget (lakh)<select value={filters.maxBudgetLakh ?? ''} onChange={(e) => setFilters((f) => ({ ...f, maxBudgetLakh: e.target.value ? Number(e.target.value) : undefined }))} className="mt-1 w-full rounded-lg border bg-transparent px-2 py-2.5 min-h-[44px] text-base"><option value="">Any</option><option value="25">≤ 25</option><option value="30">≤ 30</option><option value="35">≤ 35</option><option value="45">≤ 45</option><option value="55">≤ 55</option><option value="75">≤ 75</option><option value="150">≤ 150</option></select></label>
-              <label className="font-semibold">Make<select value={filters.make ?? ''} onChange={(e) => setFilters((f) => ({ ...f, make: e.target.value || undefined }))} className="mt-1 w-full rounded-lg border bg-transparent px-2 py-2.5 min-h-[44px] text-base"><option value="">All</option>{CATALOG_MAKES.map((m) => <option key={m}>{m}</option>)}</select></label>
+              <label className="font-semibold">
+                {copy.budgetLabel}
+                <select
+                  value={filters.maxBudgetLakh ?? ''}
+                  onChange={(e) =>
+                    setFilters((f) => ({
+                      ...f,
+                      maxBudgetLakh: e.target.value ? Number(e.target.value) : undefined,
+                    }))
+                  }
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-transparent px-2 py-2.5 text-base"
+                >
+                  <option value="">{copy.any}</option>
+                  <option value="25">≤ 25</option>
+                  <option value="30">≤ 30</option>
+                  <option value="35">≤ 35</option>
+                  <option value="45">≤ 45</option>
+                  <option value="55">≤ 55</option>
+                  <option value="75">≤ 75</option>
+                  <option value="150">≤ 150</option>
+                </select>
+              </label>
+              <label className="font-semibold">
+                {copy.make}
+                <select
+                  value={filters.make ?? ''}
+                  onChange={(e) => setFilters((f) => ({ ...f, make: e.target.value || undefined }))}
+                  className="mt-1 min-h-[44px] w-full rounded-lg border border-input bg-transparent px-2 py-2.5 text-base"
+                >
+                  <option value="">{copy.all}</option>
+                  {CATALOG_MAKES.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer min-h-[44px]"><input type="checkbox" checked={filters.hybrid === true} onChange={(e) => setFilters((f) => ({ ...f, hybrid: e.target.checked ? true : undefined }))} className="w-4 h-4 accent-cyan-500" /> Hybrid only</label>
+            <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={filters.hybrid === true}
+                onChange={(e) =>
+                  setFilters((f) => ({ ...f, hybrid: e.target.checked ? true : undefined }))
+                }
+                className="h-4 w-4 accent-primary"
+              />{' '}
+              {copy.hybridOnly}
+            </label>
             <div className="space-y-2.5">
-              {discovered.map((v) => <VehicleCard key={v.id} v={v} onAsk={askVehicle} onCompare={(x) => { setCompare((p) => [...p.filter((y) => y.id !== x.id), x].slice(-3)); setPanel('compare'); }} onExpert={expertVehicle} />)}
-              {!discovered.length && <p className="text-xs opacity-60">No matches. Widen the budget or clear filters.</p>}
+              {discovered.map((v) => (
+                <VehicleCard
+                  key={v.id}
+                  v={v}
+                  onAsk={askVehicle}
+                  onCompare={(x) => {
+                    setCompare((p) => [...p.filter((y) => y.id !== x.id), x].slice(-3));
+                    setPanel('compare');
+                  }}
+                  onExpert={expertVehicle}
+                />
+              ))}
+              {!discovered.length && <p className="text-xs opacity-60">{copy.noMatches}</p>}
             </div>
             {(conv.preferences.budgetLakh || conv.preferences.bodyType) && (
-              <Card className="p-3 text-xs"><p className="font-bold mb-1">Your preferences (this chat)</p>
-                <p className="opacity-70">{[conv.preferences.budgetLakh && `≤ ${conv.preferences.budgetLakh} lakh`, conv.preferences.hybrid && 'Hybrid', conv.preferences.bodyType, conv.preferences.manufacturer].filter(Boolean).join(' · ') || '-'}</p>
+              <Card className="p-3 text-xs">
+                <p className="mb-1 font-bold">{copy.preferences}</p>
+                <p className="opacity-70">
+                  {[
+                    conv.preferences.budgetLakh && `≤ ${conv.preferences.budgetLakh} ${copy.lakh}`,
+                    conv.preferences.hybrid && copy.hybrid,
+                    conv.preferences.bodyType,
+                    conv.preferences.manufacturer,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || '-'}
+                </p>
               </Card>
             )}
           </div>
         )}
-        {panel === 'compare' && <VehicleComparison items={compare} onRemove={(id) => setCompare((p) => p.filter((x) => x.id !== id))} />}
-        {panel === 'budget' && <BudgetPlanner onExpert={(s) => { setPanel('expert'); void send(`Please have an expert review this plan: ${s}.`); }} />}
+        {panel === 'compare' && (
+          <VehicleComparison
+            items={compare}
+            onRemove={(id) => setCompare((p) => p.filter((x) => x.id !== id))}
+          />
+        )}
+        {panel === 'budget' && (
+          <BudgetPlanner
+            onExpert={(s) => {
+              setPanel('expert');
+              void send(copy.expertReviewPrompt(s));
+            }}
+          />
+        )}
         {panel === 'expert' && (
           <div className="space-y-4">
             <ExpertHandoff interest={conv.preferences.bodyType ?? conv.title} />
-            <PreorderMini step={preorderStep} setStep={setPreorderStep} onSend={send} />
-            <LeadForm key={conv.id} interestDefault={conv.title === 'New conversation' ? '' : conv.title} onDone={(ref) => { setToast(`Lead ${ref} submitted.`); setTimeout(() => setToast(null), 3000); }} />
-            <p className="text-[11px] opacity-50">{SPARKPILOT_CONFIG.productName} {SPARKPILOT_CONFIG.attribution} · {SPARKPILOT_CONFIG.showroom} · {SPARKPILOT_CONFIG.hours}</p>
+            <PreorderMini step={preorderStep} setStep={setPreorderStep} onSend={send} copy={copy} />
+            <LeadForm
+              key={conv.id}
+              interestDefault={conv.title === copy.newConversation ? '' : conv.title}
+              onDone={(ref) => {
+                setToast(copy.leadSubmitted(ref));
+                setTimeout(() => setToast(null), 3000);
+              }}
+            />
+            <p className="text-[11px] opacity-50">
+              {SPARKPILOT_CONFIG.productName} {SPARKPILOT_CONFIG.attribution} ·{' '}
+              {SPARKPILOT_CONFIG.showroom} · {SPARKPILOT_CONFIG.hours}
+            </p>
           </div>
         )}
       </div>
@@ -300,26 +569,64 @@ const seen = new Set<string>();
   return (
     <div
       className={`h-[100dvh] overflow-hidden flex flex-col pt-[env(safe-area-inset-top,0px)] ${shell}`}
-      style={vv ? { position: 'fixed', left: 0, right: 0, top: vv.top, height: vv.h, width: '100%' } : undefined}
+      style={
+        vv
+          ? { position: 'fixed', left: 0, right: 0, top: vv.top, height: vv.h, width: '100%' }
+          : undefined
+      }
     >
-      <div aria-live="polite" className="sr-only">{busy ? 'SparkPilot is typing' : ''}</div>
-      {toast && <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-toast bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2"><Check className="w-3.5 h-3.5" />{toast}</div>}
+      <div aria-live="polite" className="sr-only">
+        {busy ? copy.typing : ''}
+      </div>
+      {toast && (
+        <div
+          role="status"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-toast bg-emerald-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2"
+        >
+          <Check className="w-3.5 h-3.5" />
+          {toast}
+        </div>
+      )}
 
       <div className="w-full max-w-[1440px] mx-auto flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] gap-3 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 lg:grid-cols-[250px_minmax(0,1fr)_340px]">
         {/* Sidebar (desktop) */}
-        <aside className={`hidden lg:flex flex-col rounded-2xl border p-4 min-h-0 ${panelBg}`} aria-label="SparkPilot navigation">{sidebarBody}</aside>
+        <aside
+          className={`hidden min-h-0 flex-col rounded-2xl border p-4 lg:flex ${panelBg}`}
+          aria-label={copy.sparkPilotNav}
+        >
+          {sidebarBody}
+        </aside>
 
         {/* Mobile nav drawer */}
         <AnimatePresence>
           {sidebar && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal bg-black/60 lg:hidden" onClick={() => setSidebar(false)}>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-modal bg-black/60 lg:hidden"
+              onClick={() => setSidebar(false)}
+            >
               <motion.div
-                initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ duration: reduceMotion ? 0 : 0.25 }}
-                className={`h-full w-[86vw] max-w-[300px] p-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] overflow-y-auto ${dark ? 'bg-[#0B1322]' : 'bg-white'}`}
+                initial={{ x: -280 }}
+                animate={{ x: 0 }}
+                exit={{ x: -280 }}
+                transition={{ duration: reduceMotion ? 0 : 0.25 }}
+                className="h-full w-[86vw] max-w-[300px] overflow-y-auto bg-card p-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)]"
                 onClick={(e) => e.stopPropagation()}
-                role="dialog" aria-modal="true" aria-label="SparkPilot menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label={copy.sparkPilotMenu}
               >
-                <div className="flex justify-end"><button aria-label="Close menu" onClick={() => setSidebar(false)} className="p-2.5 min-w-[44px] min-h-[44px]"><X className="w-5 h-5" /></button></div>
+                <div className="flex justify-end">
+                  <button
+                    aria-label={copy.close}
+                    onClick={() => setSidebar(false)}
+                    className="min-h-[44px] min-w-[44px] p-2.5"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
                 {sidebarBody}
               </motion.div>
             </motion.div>
@@ -327,29 +634,48 @@ const seen = new Set<string>();
         </AnimatePresence>
 
         {/* Chat workspace */}
-        <section aria-label="Conversation" className={`rounded-2xl border flex flex-col overflow-hidden min-h-0 ${panelBg}`}>
-          <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 border-b border-current/10" style={hairline}>
+        <section
+          aria-label={copy.conversation}
+          className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border ${panelBg}`}
+        >
+          <header
+            className="flex items-center gap-2 border-b border-border px-3 py-2.5 sm:gap-3 sm:px-4"
+            style={hairline}
+          >
             <Link
               to="/"
-              aria-label="Back to AutoSpark"
-              className="inline-flex items-center justify-center p-2.5 min-w-[44px] min-h-[44px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition"
+              aria-label={copy.backToAutoSpark}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2.5 transition hover:bg-muted"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <button className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] -ml-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10" aria-label="Open menu" onClick={() => setSidebar(true)}><Menu className="w-5 h-5" /></button>
+            <button
+              className="-ml-1 min-h-[44px] min-w-[44px] rounded-lg p-2.5 hover:bg-muted lg:hidden"
+              aria-label={copy.openMenu}
+              onClick={() => setSidebar(true)}
+            >
+              <Menu className="w-5 h-5" />
+            </button>
             <SparkMark size={30} />
             <div className="min-w-0">
-              <p className="font-bold text-sm leading-tight truncate">{conv?.title || 'SparkPilot'}</p>
-              <p className="text-[11px] opacity-60 flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${aiLive === false ? 'bg-amber-500' : 'bg-emerald-500'}`} /> {aiLive === false ? 'Connecting to AI expert…' : 'Sales & service expert · replies instantly'}
+              <p className="font-bold text-sm leading-tight truncate">
+                {conv?.title || 'SparkPilot'}
+              </p>
+              <p className="flex items-center gap-1.5 text-[11px] opacity-60">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${aiLive === false ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                />{' '}
+                {aiLive === false ? copy.connectingStatus : copy.onlineStatus}
               </p>
             </div>
             <div className="ml-auto flex items-center gap-1.5">
-              <span className="hidden sm:block"><DemoBadge isLive={aiLive !== false} /></span>
+              <span className="hidden sm:block">
+                <SparkPilotStatusBadge isLive={aiLive !== false} copy={copy} />
+              </span>
               <button
                 ref={toolsRef}
-                className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
-                aria-label="Open discovery tools"
+                className="min-h-[44px] min-w-[44px] rounded-lg p-2.5 hover:bg-muted lg:hidden"
+                aria-label={copy.openDiscoveryTools}
                 aria-expanded={tools}
                 onClick={() => setTools(true)}
               >
@@ -372,52 +698,112 @@ const seen = new Set<string>();
               role="log"
               aria-live="polite"
               aria-relevant="additions text"
-              aria-label="Conversation messages"
+              aria-label={copy.messagesAria}
             >
-              {conv?.messages.map((m) => (
+              {conv?.messages.map((m) =>
                 m.kind === 'welcome' ? (
-                  <WelcomeCard key={m.id} onAsk={(t) => void send(t)} reduceMotion={reduceMotion} />
+                  <LocalizedWelcomeCard
+                    key={m.id}
+                    onAsk={(t) => void send(t)}
+                    reduceMotion={reduceMotion}
+                    copy={copy}
+                  />
                 ) : (
-                <motion.div key={m.id} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  {m.role === 'assistant' && <SparkMark size={28} />}
-                  <div className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-br-md' : dark ? 'bg-white/[0.05] border border-white/10 rounded-bl-md' : 'bg-slate-100 border border-slate-200 rounded-bl-md'}`}>
-                    <p>
-                      {m.role === 'assistant' && m.status !== 'failed'
-                        ? <RevealText text={m.text} reduce={reduceMotion} />
-                        : m.text}
-                    </p>
-                    {m.vehicles && m.vehicles.length > 0 && (
-                      <div className="flex gap-2.5 overflow-x-auto snap-x mt-3 -mx-1 px-1 pb-1" role="list" aria-label="Suggested vehicles">
-                        {m.vehicles.map((v) => (
-                          <div key={v.id} role="listitem"><VehicleCard v={v} onAsk={askVehicle} onCompare={(x) => { setCompare((p) => [...p.filter((y) => y.id !== x.id), x].slice(-3)); setPanel('compare'); }} onExpert={expertVehicle} /></div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="flex items-center gap-1 mt-1.5 opacity-70">
-                      <time dateTime={new Date(m.createdAt).toISOString()} className="text-[10px] px-1">{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
-                      {m.role === 'assistant' && m.status !== 'failed' && (
-                        <button
-                          aria-label={copied === m.id ? 'Copied' : 'Copy response'}
-                          className="p-2 -my-1 min-w-[40px] min-h-[40px] rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition"
-                          onClick={() => { navigator.clipboard?.writeText(m.text).catch(() => {}); setCopied(m.id); setTimeout(() => setCopied(null), 1500); }}
+                  <motion.div
+                    key={m.id}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {m.role === 'assistant' && <SparkMark size={28} />}
+                    <div
+                      className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:max-w-[75%] ${m.role === 'user' ? 'rounded-br-md bg-primary text-primary-foreground' : dark ? 'rounded-bl-md border border-border bg-card/50' : 'rounded-bl-md border border-border bg-muted'}`}
+                    >
+                      <p>
+                        {m.role === 'assistant' && m.status !== 'failed' ? (
+                          <RevealText text={m.text} reduce={reduceMotion} />
+                        ) : (
+                          m.text
+                        )}
+                      </p>
+                      {m.vehicles && m.vehicles.length > 0 && (
+                        <div
+                          className="-mx-1 mt-3 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1"
+                          role="list"
+                          aria-label={copy.suggestedVehicles}
                         >
-                          {copied === m.id ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
+                          {m.vehicles.map((v) => (
+                            <div key={v.id} role="listitem">
+                              <VehicleCard
+                                v={v}
+                                onAsk={askVehicle}
+                                onCompare={(x) => {
+                                  setCompare((p) =>
+                                    [...p.filter((y) => y.id !== x.id), x].slice(-3)
+                                  );
+                                  setPanel('compare');
+                                }}
+                                onExpert={expertVehicle}
+                              />
+                            </div>
+                          ))}
+                        </div>
                       )}
-                      {m.status === 'failed' && (
-                        <button onClick={() => retry(m)} className="inline-flex items-center gap-1 text-[11px] font-bold text-red-500 min-h-[44px] px-2"><RotateCcw className="w-3 h-3" /> Retry</button>
-                      )}
+                      <div className="flex items-center gap-1 mt-1.5 opacity-70">
+                        <time
+                          dateTime={new Date(m.createdAt).toISOString()}
+                          className="text-[10px] px-1"
+                        >
+                          {new Date(m.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </time>
+                        {m.role === 'assistant' && m.status !== 'failed' && (
+                          <button
+                            aria-label={copied === m.id ? copy.copied : copy.copyResponse}
+                            className="-my-1 min-h-[40px] min-w-[40px] rounded-lg p-2 transition hover:bg-muted"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(m.text).catch(() => {});
+                              setCopied(m.id);
+                              setTimeout(() => setCopied(null), 1500);
+                            }}
+                          >
+                            {copied === m.id ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
+                        {m.status === 'failed' && (
+                          <button
+                            onClick={() => retry(m)}
+                            className="inline-flex min-h-[44px] items-center gap-1 px-2 text-[11px] font-bold text-destructive"
+                          >
+                            <RotateCcw className="w-3 h-3" /> {copy.retry}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
+                  </motion.div>
                 )
-              ))}
+              )}
 
               {busy && (
-                <div className="flex gap-2.5" aria-label="SparkPilot is typing">
+                <div className="flex gap-2.5" aria-label={copy.typing}>
                   <SparkMark size={28} />
-                  <div className={`rounded-2xl px-4 py-3 flex gap-1.5 ${dark ? 'bg-white/[0.05] border border-white/10' : 'bg-slate-100 border border-slate-200'}`}>
-                    {[0, 1, 2].map((i) => <motion.span key={i} className="w-2 h-2 rounded-full bg-cyan-500" animate={reduceMotion ? {} : { opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }} />)}
+                  <div
+                    className={`flex gap-1.5 rounded-2xl border border-border px-4 py-3 ${dark ? 'bg-card/50' : 'bg-muted'}`}
+                  >
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="h-2 w-2 rounded-full bg-primary"
+                        animate={reduceMotion ? {} : { opacity: [0.3, 1, 0.3] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+                      />
+                    ))}
                   </div>
                 </div>
               )}
@@ -426,21 +812,38 @@ const seen = new Set<string>();
             <AnimatePresence>
               {showJump && !busy && (
                 <motion.button
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
-                  onClick={() => { if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight; stickRef.current = true; setShowJump(false); }}
-                  aria-label="Jump to latest messages"
-                  className={`absolute bottom-3 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 min-h-[44px] text-xs font-semibold shadow-lg border transition ${dark ? 'bg-[#0E1526] border-white/15 text-white' : 'bg-white border-slate-200 text-slate-700'}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  onClick={() => {
+                    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+                    stickRef.current = true;
+                    setShowJump(false);
+                  }}
+                  aria-label={copy.jumpLatest}
+                  className="absolute bottom-3 left-1/2 z-10 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground shadow-lg transition"
                 >
-                  <ChevronDown className="w-4 h-4 text-cyan-500" /> Latest
+                  <ChevronDown className="h-4 w-4 text-primary" /> {copy.latest}
                 </motion.button>
               )}
             </AnimatePresence>
           </div>
 
           {/* Quick replies */}
-          <div className="px-3 sm:px-5 pb-1 flex gap-2 overflow-x-auto scrollbar-hide" role="group" aria-label="Quick replies">
-            {['Family car under 25 lakh', 'Hybrid SUV options', 'Car service pricing', 'Japan pre-order', 'Talk to expert'].map((q) => (
-              <button key={q} onClick={() => void send(q)} disabled={busy} className={`shrink-0 text-xs font-semibold rounded-full border px-4 min-h-[44px] disabled:opacity-40 transition ${dark ? 'border-white/10 hover:bg-white/5' : 'border-slate-300 hover:bg-slate-100'}`}>{q}</button>
+          <div
+            className="flex gap-2 overflow-x-auto px-3 pb-1 scrollbar-hide sm:px-5"
+            role="group"
+            aria-label={copy.quickReplies}
+          >
+            {[copy.quick1, copy.quick2, copy.quick3, copy.quick4, copy.quick5].map((q) => (
+              <button
+                key={q}
+                onClick={() => void send(q)}
+                disabled={busy}
+                className="min-h-[44px] shrink-0 rounded-full border border-border px-4 text-xs font-semibold transition hover:bg-muted disabled:opacity-40"
+              >
+                {q}
+              </button>
             ))}
           </div>
 
@@ -448,33 +851,68 @@ const seen = new Set<string>();
           <form
             className="px-3 sm:px-4 pt-2 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)] sm:pb-[max(env(safe-area-inset-bottom,0px),1rem)] border-t border-current/10"
             style={hairline}
-            onSubmit={(e) => { e.preventDefault(); void send(input); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void send(input);
+            }}
           >
-            <div className={`flex items-end gap-2 rounded-2xl border p-2 pl-4 ${dark ? 'bg-white/[0.04] border-white/10 focus-within:border-cyan-500/50' : 'bg-slate-50 border-slate-200 focus-within:border-cyan-500'}`}>
-              <label htmlFor="sparkai-input" className="sr-only">Message SparkPilot (Enter to send, Shift+Enter for new line)</label>
+            <div className="flex items-end gap-2 rounded-2xl border border-border bg-card/50 p-2 pl-4 focus-within:border-primary/50">
+              <label htmlFor="sparkai-input" className="sr-only">
+                {copy.inputLabel}
+              </label>
               <textarea
                 id="sparkai-input"
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input); } }}
-                placeholder="Ask in English or Bangla, for example: Family hybrid under 25 lakh..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    void send(input);
+                  }
+                }}
+                placeholder={copy.appPlaceholder}
                 rows={1}
                 disabled={busy}
                 enterKeyHint="send"
                 className="flex-1 bg-transparent resize-none outline-none text-base max-h-32 placeholder:opacity-50 py-2.5"
-                onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 128) + 'px'; }}
+                onInput={(e) => {
+                  const el = e.currentTarget;
+                  el.style.height = 'auto';
+                  el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+                }}
               />
-              {busy
-                ? <button type="button" aria-label="Stop response" onClick={stop} className="p-3 rounded-xl bg-red-500/15 text-red-500 min-w-[48px] min-h-[48px] flex items-center justify-center"><Square className="w-4 h-4" /></button>
-                : <button type="submit" aria-label="Send message" disabled={!input.trim()} className="p-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white disabled:opacity-40 min-w-[48px] min-h-[48px] flex items-center justify-center"><Send className="w-4 h-4" /></button>}
+              {busy ? (
+                <button
+                  type="button"
+                  aria-label={copy.stopResponse}
+                  onClick={stop}
+                  className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-destructive/15 p-3 text-destructive"
+                >
+                  <Square className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  aria-label={copy.sendMessage}
+                  disabled={!input.trim()}
+                  className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-primary p-3 text-primary-foreground disabled:opacity-40"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              )}
             </div>
-            <p className="text-[10px] opacity-50 mt-1.5 px-1 flex items-center gap-1"><Sparkles className="w-3 h-3 shrink-0" /> SparkPilot sales and service expert. Prices and availability are confirmed by an AutoSpark expert before booking.</p>
+            <p className="mt-1.5 flex items-center gap-1 px-1 text-[10px] opacity-50">
+              <Sparkles className="h-3 w-3 shrink-0" /> {copy.disclaimer}
+            </p>
           </form>
         </section>
 
         {/* Contextual panel: desktop rail */}
-        <aside className={`hidden lg:flex flex-col rounded-2xl border p-4 min-h-0 ${panelBg}`} aria-label="Discovery panel">
+        <aside
+          className={`hidden min-h-0 flex-col rounded-2xl border p-4 lg:flex ${panelBg}`}
+          aria-label={copy.discoveryPanel}
+        >
           {panelBody}
         </aside>
       </div>
@@ -482,17 +920,34 @@ const seen = new Set<string>();
       {/* Mobile tools bottom sheet */}
       <AnimatePresence>
         {tools && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal bg-black/60 lg:hidden" onClick={() => setTools(false)}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-modal bg-black/60 lg:hidden"
+            onClick={() => setTools(false)}
+          >
             <motion.div
-              initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="absolute inset-x-0 bottom-0 max-h-[88dvh] flex flex-col rounded-t-3xl border-t p-4 pb-[max(env(safe-area-inset-bottom,0px),1rem)]"
-              style={{ background: dark ? '#0B1322' : '#ffffff', borderColor: hairline.borderColor }}
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl border-t border-border bg-card p-4 pb-[max(env(safe-area-inset-bottom,0px),1rem)]"
+              style={hairline}
               onClick={(e) => e.stopPropagation()}
-              role="dialog" aria-modal="true" aria-label="Discovery tools"
+              role="dialog"
+              aria-modal="true"
+              aria-label={copy.discoveryTools}
             >
-              <div className="flex items-center justify-between mb-1">
-                <p className="font-bold text-sm">Discovery tools</p>
-                <button aria-label="Close tools" onClick={() => setTools(false)} className="p-2.5 min-w-[44px] min-h-[44px]"><X className="w-5 h-5" /></button>
+              <div className="mb-1 flex items-center justify-between">
+                <p className="text-sm font-bold">{copy.discoveryTools}</p>
+                <button
+                  aria-label={copy.close}
+                  onClick={() => setTools(false)}
+                  className="min-h-[44px] min-w-[44px] p-2.5"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
               {panelBody}
             </motion.div>
@@ -503,23 +958,101 @@ const seen = new Set<string>();
   );
 }
 
-function PreorderMini({ step, setStep, onSend }: { step: number; setStep: (n: number) => void; onSend: (t: string) => void }) {
-  const steps = ['Vehicle', 'Budget & year', 'Timeline', 'Review'];
-  const [form, setForm] = useState({ vehicle: '', year: '', budget: '', timeline: 'Within 1 month' });
+function PreorderMini({
+  step,
+  setStep,
+  onSend,
+  copy,
+}: {
+  step: number;
+  setStep: (n: number) => void;
+  onSend: (t: string) => void;
+  copy: SparkPilotCopy;
+}) {
+  const [form, setForm] = useState({
+    vehicle: '',
+    year: '',
+    budget: '',
+    timeline: copy.withinMonth,
+  });
   return (
     <Card className="p-3.5">
-      <p className="text-xs font-bold uppercase tracking-wider opacity-60">Japan pre-order · step {step + 1} of 4</p>
-      <div className="flex gap-1 mt-2" aria-hidden>{steps.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-cyan-500' : 'bg-current opacity-15'}`} />)}</div>
-      <p className="text-sm font-bold mt-2">{steps[step]}</p>
-      {step === 0 && <input aria-label="Desired vehicle" value={form.vehicle} onChange={(e) => setForm({ ...form, vehicle: e.target.value })} placeholder="e.g. Toyota Axio Hybrid" className="mt-2 w-full rounded-xl border bg-transparent px-3 py-2.5 text-base min-h-[44px]" />}
-      {step === 1 && <div className="grid grid-cols-2 gap-2 mt-2"><input aria-label="Budget in lakh" value={form.budget} onChange={(e) => setForm({ ...form, budget: e.target.value })} placeholder="Budget (lakh)" className="rounded-xl border bg-transparent px-3 py-2.5 text-base min-h-[44px] min-w-0" /><input aria-label="Model year" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} placeholder="Year" className="rounded-xl border bg-transparent px-3 py-2.5 text-base min-h-[44px] min-w-0" /></div>}
-      {step === 2 && <select aria-label="Timeline" value={form.timeline} onChange={(e) => setForm({ ...form, timeline: e.target.value })} className="mt-2 w-full rounded-xl border bg-transparent px-3 py-2.5 text-base min-h-[44px]"><option>Immediately</option><option>Within 1 month</option><option>1–3 months</option><option>Flexible</option></select>}
-      {step === 3 && <p className="text-xs mt-2 opacity-80">Request: <b>{form.vehicle || '-'}</b> · {form.year || '-'} · {form.budget || '-'} lakh · {form.timeline}. Submitting creates a <b>request</b>, not a confirmed booking or auction win.</p>}
-      <div className="flex gap-2 mt-3">
-        {step > 0 && <SButton variant="outline" onClick={() => setStep(step - 1)}>Back</SButton>}
-        {step < 3
-          ? <SButton onClick={() => setStep(step + 1)}>Continue</SButton>
-          : <SButton onClick={() => { void onSend(`Japan pre-order request: ${form.vehicle}, year ${form.year}, budget ${form.budget} lakh, timeline ${form.timeline}.`); setStep(0); }}>Send request</SButton>}
+      <p className="text-xs font-bold uppercase tracking-wider opacity-60">
+        {copy.preorderHeading(step)}
+      </p>
+      <div className="mt-2 flex gap-1" aria-hidden>
+        {copy.preorderSteps.map((_, i) => (
+          <span
+            key={i}
+            className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-primary' : 'bg-current opacity-15'}`}
+          />
+        ))}
+      </div>
+      <p className="mt-2 text-sm font-bold">{copy.preorderSteps[step]}</p>
+      {step === 0 && (
+        <input
+          aria-label={copy.desiredVehicle}
+          value={form.vehicle}
+          onChange={(e) => setForm({ ...form, vehicle: e.target.value })}
+          placeholder={copy.vehicleExample}
+          className="mt-2 min-h-[44px] w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base"
+        />
+      )}
+      {step === 1 && (
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <input
+            aria-label={copy.budgetLakh}
+            value={form.budget}
+            onChange={(e) => setForm({ ...form, budget: e.target.value })}
+            placeholder={copy.budgetPlaceholder}
+            className="min-h-[44px] min-w-0 rounded-xl border border-input bg-transparent px-3 py-2.5 text-base"
+          />
+          <input
+            aria-label={copy.modelYear}
+            value={form.year}
+            onChange={(e) => setForm({ ...form, year: e.target.value })}
+            placeholder={copy.year}
+            className="min-h-[44px] min-w-0 rounded-xl border border-input bg-transparent px-3 py-2.5 text-base"
+          />
+        </div>
+      )}
+      {step === 2 && (
+        <select
+          aria-label={copy.timeline}
+          value={form.timeline}
+          onChange={(e) => setForm({ ...form, timeline: e.target.value })}
+          className="mt-2 min-h-[44px] w-full rounded-xl border border-input bg-transparent px-3 py-2.5 text-base"
+        >
+          <option>{copy.immediately}</option>
+          <option>{copy.withinMonth}</option>
+          <option>{copy.months1to3}</option>
+          <option>{copy.flexible}</option>
+        </select>
+      )}
+      {step === 3 && (
+        <p className="mt-2 text-xs opacity-80">
+          {copy.request} <b>{form.vehicle || '-'}</b> · {form.year || '-'} · {form.budget || '-'}{' '}
+          {copy.lakh} · {form.timeline}. {copy.requestNote}
+        </p>
+      )}
+      <div className="mt-3 flex gap-2">
+        {step > 0 && (
+          <SButton variant="outline" onClick={() => setStep(step - 1)}>
+            {copy.previous}
+          </SButton>
+        )}
+        {step < 3 ? (
+          <SButton onClick={() => setStep(step + 1)}>{copy.next}</SButton>
+        ) : (
+          <SButton
+            onClick={() => {
+              void onSend(copy.preorderPrompt(form.vehicle, form.year, form.budget, form.timeline));
+              setStep(0);
+            }}
+          >
+            {copy.sendRequest}
+          </SButton>
+        )}
       </div>
     </Card>
   );

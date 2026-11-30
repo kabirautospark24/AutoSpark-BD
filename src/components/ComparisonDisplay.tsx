@@ -36,27 +36,21 @@ export const ComparisonDisplay = ({
     return null;
   }
 
-  const bgColor = theme === 'dark'
-    ? 'bg-gray-900 border-gray-800'
-    : 'bg-white border-gray-200';
+  const bgColor = theme === 'dark' ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200';
 
   const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
   const secondaryText = theme === 'dark' ? 'text-gray-400' : 'text-gray-600';
-  const highlightBg = theme === 'dark'
-    ? 'bg-blue-500/20'
-    : 'bg-blue-50';
+  const highlightBg = theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-50';
 
   const toggleSpec = (specKey: string) => {
-    setExpandedSpecs(prev => ({
+    setExpandedSpecs((prev) => ({
       ...prev,
       [specKey]: !prev[specKey],
     }));
   };
 
   // Get all unique spec keys
-  const allSpecKeys = Array.from(
-    new Set(vehicles.flatMap(v => Object.keys(v.specs)))
-  );
+  const allSpecKeys = Array.from(new Set(vehicles.flatMap((v) => Object.keys(v.specs))));
 
   return (
     <motion.div
@@ -96,7 +90,10 @@ export const ComparisonDisplay = ({
 
       {/* Vehicle Headers */}
       <div className="min-w-full">
-        <div className="grid gap-4" style={{ gridTemplateColumns: `250px repeat(${vehicles.length}, 1fr)` }}>
+        <div
+          className="grid gap-4"
+          style={{ gridTemplateColumns: `250px repeat(${vehicles.length}, 1fr)` }}
+        >
           {/* Spec column header */}
           <div />
 
@@ -111,10 +108,10 @@ export const ComparisonDisplay = ({
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h4 className={`font-bold text-sm line-clamp-2 ${textColor}`}>
-                    {vehicle.name}
-                  </h4>
-                  <p className={`text-lg font-bold mt-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                  <h4 className={`font-bold text-sm line-clamp-2 ${textColor}`}>{vehicle.name}</h4>
+                  <p
+                    className={`text-lg font-bold mt-2 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}
+                  >
                     {vehicle.price}
                   </p>
                 </div>
@@ -150,9 +147,7 @@ export const ComparisonDisplay = ({
                     : 'hover:border-gray-200 hover:bg-gray-50'
                 }`}
               >
-                <span className={`font-semibold text-sm ${textColor}`}>
-                  {specKey}
-                </span>
+                <span className={`font-semibold text-sm ${textColor}`}>{specKey}</span>
                 <ChevronDown
                   className={`w-4 h-4 ${secondaryText} transition-transform ${
                     expandedSpecs[specKey] ? 'rotate-180' : ''
@@ -177,14 +172,17 @@ export const ComparisonDisplay = ({
                     }`}
                     animate={
                       isBestValue
-                        ? { boxShadow: ['0 0 0 0 rgba(59, 130, 246, 0)', '0 0 0 8px rgba(59, 130, 246, 0)'] }
+                        ? {
+                            boxShadow: [
+                              '0 0 0 0 rgba(59, 130, 246, 0)',
+                              '0 0 0 8px rgba(59, 130, 246, 0)',
+                            ],
+                          }
                         : {}
                     }
                     transition={isBestValue ? { duration: 2, repeat: Infinity } : {}}
                   >
-                    <p className={`text-sm font-semibold ${textColor}`}>
-                      {spec?.value || 'N/A'}
-                    </p>
+                    <p className={`text-sm font-semibold ${textColor}`}>{spec?.value || 'N/A'}</p>
                     {isBestValue && (
                       <motion.div
                         className="mt-1 text-xs text-blue-500 font-bold"

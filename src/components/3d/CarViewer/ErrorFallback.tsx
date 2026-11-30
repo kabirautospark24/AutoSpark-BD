@@ -1,6 +1,6 @@
 ﻿/**
  * ErrorFallback Component
- * 
+ *
  * Graceful error handling and fallback UI when 3D model fails to load.
  * Shows fallback image with retry option.
  */
@@ -20,7 +20,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
   className = '',
 }) => {
   return (
-    <motion.div 
+    <motion.div
       className={`
         absolute inset-0 flex flex-col items-center justify-center p-6
         bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900
@@ -43,14 +43,14 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
               (e.target as HTMLImageElement).style.display = 'none';
             }}
           />
-          
+
           {/* Overlay with message */}
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-8 bg-gradient-to-t from-black/60 to-transparent">
             <div className="flex items-center gap-2 px-4 py-2 bg-yellow-500/90 rounded-full text-sm font-medium text-yellow-900">
               <ImageIcon className="w-4 h-4" />
               <span>Showing 2D preview • 3D model unavailable</span>
             </div>
-            
+
             {onRetry && (
               <motion.button
                 onClick={onRetry}
@@ -101,7 +101,7 @@ export const ErrorFallback: React.FC<ErrorFallbackProps> = ({
                 <span>Try Again</span>
               </motion.button>
             )}
-            
+
             <motion.button
               onClick={() => window.location.reload()}
               className="flex items-center justify-center gap-2 px-6 py-2.5 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-medium transition-colors"

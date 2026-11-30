@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
 import { SparkPilotApp } from '../sparkai/components/SparkPilotApp';
 
-/**
- * App-like route: the assistant owns the viewport. The site header/footer are
- * hidden by Layout; here we drop the body safe-area paddings (the app handles
- * insets itself) and lock page scrolling so the chat is the only scroller.
- */
 export function SparkPilotPage() {
+  const { language } = useLanguage();
+  const mainLabel = language === 'bn' ? 'অটোস্পার্ক দ্বারা SparkPilot' : 'SparkPilot by AutoSpark';
+  const heading = language === 'bn' ? 'SparkPilot সহকারী' : 'SparkPilot Assistant';
+
   useEffect(() => {
     const body = document.body;
     const html = document.documentElement;
@@ -29,8 +29,8 @@ export function SparkPilotPage() {
   }, []);
 
   return (
-    <main aria-label="SparkPilot by AutoSpark">
-      <h1 className="sr-only">SparkPilot Assistant</h1>
+    <main aria-label={mainLabel}>
+      <h1 className="sr-only">{heading}</h1>
       <SparkPilotApp />
     </main>
   );

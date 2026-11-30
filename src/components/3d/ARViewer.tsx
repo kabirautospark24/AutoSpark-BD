@@ -7,10 +7,7 @@ interface ARViewerProps {
   onClose?: () => void;
 }
 
-export const ARViewer: React.FC<ARViewerProps> = ({ 
-  vehicleName = 'Honda CR-V',
-  onClose 
-}) => {
+export const ARViewer: React.FC<ARViewerProps> = ({ vehicleName = 'Honda CR-V', onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isARSupported, setIsARSupported] = useState(false);
@@ -28,7 +25,7 @@ export const ARViewer: React.FC<ARViewerProps> = ({
         // For demo, allow AR on devices with camera access
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-          stream.getTracks().forEach(track => track.stop());
+          stream.getTracks().forEach((track) => track.stop());
           setIsARSupported(true);
         } catch {
           setIsARSupported(false);
@@ -41,8 +38,8 @@ export const ARViewer: React.FC<ARViewerProps> = ({
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } 
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
       });
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -60,7 +57,7 @@ export const ARViewer: React.FC<ARViewerProps> = ({
   const stopCamera = () => {
     if (videoRef.current?.srcObject) {
       const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
-      tracks.forEach(track => track.stop());
+      tracks.forEach((track) => track.stop());
       setCameraActive(false);
     }
   };
@@ -199,7 +196,8 @@ export const ARViewer: React.FC<ARViewerProps> = ({
         <Camera className="h-16 w-16 mx-auto text-gray-400 mb-4" />
         <h3 className="text-xl font-bold text-gray-900 mb-2">AR Not Supported</h3>
         <p className="text-gray-600">
-          Your device doesn't support AR capabilities. Please use a modern smartphone or tablet with camera access.
+          Your device doesn't support AR capabilities. Please use a modern smartphone or tablet with
+          camera access.
         </p>
       </motion.div>
     );

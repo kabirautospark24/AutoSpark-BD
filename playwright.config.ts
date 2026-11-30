@@ -12,11 +12,9 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     actionTimeout: 5000,
     trace: 'on-first-retry',
-    baseURL: 'http://localhost:5173'
+    baseURL: 'http://localhost:5173',
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run dev',
     port: 5173,

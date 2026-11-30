@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import styles from "./PictureOptimizedImage.module.css";
+import React, { useState } from 'react';
+import styles from './PictureOptimizedImage.module.css';
 
 type Srcs = {
   avif?: string;
@@ -54,10 +54,10 @@ export default function PictureOptimizedImage({
     wrapperStyle.height = height;
   } else if (width && !height) {
     wrapperStyle.width = width;
-    wrapperStyle.aspectRatio = "auto";
+    wrapperStyle.aspectRatio = 'auto';
   } else if (!width && height) {
     wrapperStyle.height = height;
-    wrapperStyle.aspectRatio = "auto";
+    wrapperStyle.aspectRatio = 'auto';
   }
 
   // background placeholder (if provided) is applied inline to avoid extra CSS config
@@ -69,27 +69,19 @@ export default function PictureOptimizedImage({
 
   return (
     <div
-      className={`${styles.wrapper} ${className || ""}`}
+      className={`${styles.wrapper} ${className || ''}`}
       style={{ ...wrapperStyle, ...backgroundStyle }}
       aria-hidden={false}
     >
       <picture>
         {srcs.avif && (
-          <source
-            type="image/avif"
-            srcSet={srcs.avifSrcSet || srcs.avif}
-            sizes={sizes}
-          />
+          <source type="image/avif" srcSet={srcs.avifSrcSet || srcs.avif} sizes={sizes} />
         )}
         {srcs.webp && (
-          <source
-            type="image/webp"
-            srcSet={srcs.webpSrcSet || srcs.webp}
-            sizes={sizes}
-          />
+          <source type="image/webp" srcSet={srcs.webpSrcSet || srcs.webp} sizes={sizes} />
         )}
         <img
-          className={`${styles.img} ${loaded ? styles.loaded : ""}`}
+          className={`${styles.img} ${loaded ? styles.loaded : ''}`}
           src={srcs.jpeg}
           srcSet={srcs.jpegSrcSet}
           sizes={sizes}
@@ -98,7 +90,7 @@ export default function PictureOptimizedImage({
           width={width}
           height={height}
           onLoad={() => setLoaded(true)}
-          style={{ objectFit: "cover" }}
+          style={{ objectFit: 'cover' }}
         />
       </picture>
     </div>

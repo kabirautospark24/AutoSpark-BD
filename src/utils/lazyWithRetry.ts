@@ -78,7 +78,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export function lazyWithRetry<T extends ComponentType<Record<string, never>>>(
   importer: () => Promise<{ default: T }>,
-  retries = MAX_RETRIES,
+  retries = MAX_RETRIES
 ): React.LazyExoticComponent<T> {
   return lazy(async () => {
     let lastError: unknown = null;

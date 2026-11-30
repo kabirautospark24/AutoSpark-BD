@@ -26,13 +26,10 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const springX = useSpring(x, { stiffness: 150, damping: 15, mass: 0.1 });
   const springY = useSpring(y, { stiffness: 150, damping: 15, mass: 0.1 });
 
-  const scale = useTransform(
-    [springX, springY],
-    ([latestX, latestY]: number[]) => {
-      const distance = Math.sqrt(latestX * latestX + latestY * latestY);
-      return 1 + distance * 0.001;
-    }
-  );
+  const scale = useTransform([springX, springY], ([latestX, latestY]: number[]) => {
+    const distance = Math.sqrt(latestX * latestX + latestY * latestY);
+    return 1 + distance * 0.001;
+  });
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!ref.current) return;

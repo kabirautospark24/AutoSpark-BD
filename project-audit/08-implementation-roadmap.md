@@ -1,5 +1,7 @@
 # 08 — Implementation Roadmap
 
+> Historical roadmap. Final implementation status is in `project-audit/11-final-implementation-verification-report.md`.
+
 ## Phase 1 — Foundation (this pass)
 
 1. Replace `src/styles/tokens.css` with the single authoritative token layer:

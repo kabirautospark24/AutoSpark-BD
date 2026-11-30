@@ -1,6 +1,6 @@
 /**
  * CarViewer Module - Production-Ready 3D Vehicle Viewer
- * 
+ *
  * This module provides a complete 3D car viewing experience with:
  * - Dynamic model loading with DRACO support
  * - Interactive orbit controls
@@ -8,12 +8,12 @@
  * - Day/Night lighting modes
  * - Animation support
  * - Responsive design
- * 
+ *
  * @example
  * ```tsx
  * import { CarViewer, ColorPicker, VEHICLES } from '@/components/3d/CarViewer';
- * 
- * <CarViewer 
+ *
+ * <CarViewer
  *   vehicleId="toyota-harrier"
  *   showColorPicker={true}
  *   autoRotate={true}
@@ -32,7 +32,7 @@ export { ErrorFallback, ViewerErrorBoundary } from './ErrorFallback';
 export { useCarModel, preloadCarModel, clearCarModelCache } from './useCarModel';
 
 // Data and configuration
-export { 
+export {
   VEHICLES,
   COMMON_COLORS,
   LIGHTING_PRESETS,

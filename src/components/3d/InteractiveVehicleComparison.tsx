@@ -1,17 +1,17 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  ChevronDown, 
-  Zap, 
-  Fuel, 
-  Gauge, 
-  Users, 
-  Wrench, 
-  Filter, 
+import {
+  ChevronDown,
+  Zap,
+  Fuel,
+  Gauge,
+  Users,
+  Wrench,
+  Filter,
   TrendingUp,
   Award,
   DollarSign,
-  Leaf
+  Leaf,
 } from 'lucide-react';
 
 interface ComparisonVehicle {
@@ -63,16 +63,19 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
 
   const toggleVehicleSelection = (vehicleId: string) => {
     setSelectedVehicles((prev) =>
-      prev.includes(vehicleId) ? prev.filter((id) => id !== vehicleId) : [...prev, vehicleId].slice(-4)
+      prev.includes(vehicleId)
+        ? prev.filter((id) => id !== vehicleId)
+        : [...prev, vehicleId].slice(-4)
     );
   };
 
   // Filter vehicles
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter(v => 
-      v.price >= priceFilter[0] && 
-      v.price <= priceFilter[1] &&
-      fuelTypeFilter.includes(v.specs.fuel_type)
+    return vehicles.filter(
+      (v) =>
+        v.price >= priceFilter[0] &&
+        v.price <= priceFilter[1] &&
+        fuelTypeFilter.includes(v.specs.fuel_type)
     );
   }, [priceFilter, fuelTypeFilter, vehicles]);
 
@@ -96,23 +99,25 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
     const center = size / 2;
     const radius = 60;
     const categories = ['Power', 'Speed', 'Efficiency', 'Seating', 'Warranty'];
-    
+
     // Normalize values to 0-100 scale
     const values = [
       (vehicle.specs.horsepower / 250) * 100,
       (parseInt(vehicle.specs.top_speed) / 250) * 100,
       (parseInt(vehicle.specs.mileage) / 25) * 100,
       (vehicle.specs.seating / 8) * 100,
-      ((vehicle.specs.warranty.includes('5') ? 100 : 60)),
+      vehicle.specs.warranty.includes('5') ? 100 : 60,
     ];
 
     const angle = (Math.PI * 2) / categories.length;
-    const points = values.map((v, i) => {
-      const a = angle * i - Math.PI / 2;
-      const x = center + (v / 100) * radius * Math.cos(a);
-      const y = center + (v / 100) * radius * Math.sin(a);
-      return `${x},${y}`;
-    }).join(' ');
+    const points = values
+      .map((v, i) => {
+        const a = angle * i - Math.PI / 2;
+        const x = center + (v / 100) * radius * Math.cos(a);
+        const y = center + (v / 100) * radius * Math.sin(a);
+        return `${x},${y}`;
+      })
+      .join(' ');
 
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
@@ -128,7 +133,7 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
             strokeWidth="0.5"
           />
         ))}
-        
+
         {/* Axes */}
         {categories.map((_, i) => {
           const a = angle * i - Math.PI / 2;
@@ -190,7 +195,9 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 p-8 md:p-10 text-white shadow-lg">
         <h2 className="text-4xl font-bold mb-3">3D Interactive Vehicle Comparison</h2>
-        <p className="text-blue-100 text-lg">Compare up to 3 vehicles side-by-side with detailed specifications</p>
+        <p className="text-blue-100 text-lg">
+          Compare up to 3 vehicles side-by-side with detailed specifications
+        </p>
       </div>
 
       {/* Vehicle Selection */}
@@ -248,9 +255,7 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
                           checked={fuelTypeFilter.includes(type)}
                           onChange={() => {
                             setFuelTypeFilter((prev) =>
-                              prev.includes(type)
-                                ? prev.filter((t) => t !== type)
-                                : [...prev, type]
+                              prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
                             );
                           }}
                           className="w-4 h-4 rounded"
@@ -287,7 +292,9 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
               </div>
               <div className="text-xs font-semibold text-gray-700">{vehicle.brand}</div>
               <div className="text-sm font-bold text-primary mt-1">{vehicle.name}</div>
-              <div className="text-xs text-gray-500 mt-2 font-medium">{formatPrice(vehicle.price)}</div>
+              <div className="text-xs text-gray-500 mt-2 font-medium">
+                {formatPrice(vehicle.price)}
+              </div>
             </motion.button>
           ))}
         </div>
@@ -349,7 +356,7 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
                     transition={{ delay: index * 0.15 }}
                     className="flex-shrink-0 w-[28rem]"
                   >
-                    <motion.div 
+                    <motion.div
                       whileHover={{ y: -8 }}
                       transition={{ duration: 0.3 }}
                       className="bg-gradient-to-br from-white via-gray-50 to-gray-100 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-shadow duration-300 border border-gray-200"
@@ -366,8 +373,12 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
                       <h4 className="font-bold text-2xl text-gray-900 mt-2">
                         {vehicle.brand} {vehicle.name}
                       </h4>
-                      <p className="text-primary font-bold text-lg mt-2">{formatPrice(vehicle.price)}</p>
-                      <p className="text-gray-500 text-sm mt-2">2022-2023 Model | Premium Edition</p>
+                      <p className="text-primary font-bold text-lg mt-2">
+                        {formatPrice(vehicle.price)}
+                      </p>
+                      <p className="text-gray-500 text-sm mt-2">
+                        2022-2023 Model | Premium Edition
+                      </p>
                     </div>
                   </motion.div>
                 ))}
@@ -382,7 +393,9 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
               animate={{ opacity: 1 }}
               className="mb-8 bg-gradient-to-b from-gray-50 to-white rounded-2xl p-8"
             >
-              <h3 className="text-xl font-bold text-gray-900 mb-8 text-center">Performance Comparison</h3>
+              <h3 className="text-xl font-bold text-gray-900 mb-8 text-center">
+                Performance Comparison
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {selectedVehicleData.map((vehicle) => (
                   <motion.div
@@ -462,65 +475,71 @@ export const InteractiveVehicleComparison: React.FC<InteractiveVehicleComparison
             </motion.div>
           )}
 
-          {viewMode === 'all' && (
-            <div className="mb-8"></div>
-          )}
+          {viewMode === 'all' && <div className="mb-8"></div>}
 
           {/* Specs Comparison - Show in all and 3d modes */}
           {(viewMode === 'all' || viewMode === '3d') && (
-          <div className="space-y-3">
-            {specsArray.map((spec) => {
-              const Icon = spec.icon;
-              const isExpanded = expandedSpec === spec.key;
+            <div className="space-y-3">
+              {specsArray.map((spec) => {
+                const Icon = spec.icon;
+                const isExpanded = expandedSpec === spec.key;
 
-              return (
-                <motion.div key={spec.key} className="border border-gray-200 rounded-lg overflow-hidden">
-                  <motion.button
-                    onClick={() => setExpandedSpec(isExpanded ? null : spec.key)}
-                    className="w-full p-4 bg-gray-50 hover:bg-gray-100 flex items-center justify-between transition"
+                return (
+                  <motion.div
+                    key={spec.key}
+                    className="border border-gray-200 rounded-lg overflow-hidden"
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className="h-5 w-5 text-primary" />
-                      <span className="font-semibold text-gray-900">{spec.label}</span>
-                    </div>
-                    <motion.div
-                      animate={{ rotate: isExpanded ? 180 : 0 }}
-                      transition={{ duration: 0.2 }}
+                    <motion.button
+                      onClick={() => setExpandedSpec(isExpanded ? null : spec.key)}
+                      className="w-full p-4 bg-gray-50 hover:bg-gray-100 flex items-center justify-between transition"
                     >
-                      <ChevronDown className="h-5 w-5 text-gray-600" />
-                    </motion.div>
-                  </motion.button>
-
-                  <AnimatePresence>
-                    {isExpanded && (
+                      <div className="flex items-center gap-3">
+                        <Icon className="h-5 w-5 text-primary" />
+                        <span className="font-semibold text-gray-900">{spec.label}</span>
+                      </div>
                       <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
                         transition={{ duration: 0.2 }}
-                        className="border-t border-gray-200"
                       >
-                        <div className="p-4 bg-white">
-                          <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${selectedVehicleData.length}, 1fr)` }}>
-                            {selectedVehicleData.map((vehicle) => (
-                              <div key={vehicle.id} className="text-center">
-                                <div className="text-xs text-gray-600 mb-2">
-                                  {vehicle.brand} {vehicle.name}
-                                </div>
-                                <div className="font-bold text-lg text-gray-900">
-                                  {getSpecValue(vehicle, spec.key)}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                        <ChevronDown className="h-5 w-5 text-gray-600" />
                       </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
-          </div>
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="border-t border-gray-200"
+                        >
+                          <div className="p-4 bg-white">
+                            <div
+                              className="grid gap-4"
+                              style={{
+                                gridTemplateColumns: `repeat(${selectedVehicleData.length}, 1fr)`,
+                              }}
+                            >
+                              {selectedVehicleData.map((vehicle) => (
+                                <div key={vehicle.id} className="text-center">
+                                  <div className="text-xs text-gray-600 mb-2">
+                                    {vehicle.brand} {vehicle.name}
+                                  </div>
+                                  <div className="font-bold text-lg text-gray-900">
+                                    {getSpecValue(vehicle, spec.key)}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </div>
           )}
 
           {/* CTA Buttons */}

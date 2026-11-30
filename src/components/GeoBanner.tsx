@@ -33,29 +33,52 @@ export function GeoBanner() {
         if (Date.now() - ts < CACHE_TTL && allowed === false) setShow(true);
         return;
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     if (import.meta.env.DEV) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
     // Same-origin endpoint: the geo lookup runs server side, so the browser
     // makes no cross-origin request and logs no CORS error.
     fetch('/api/geo', { signal: controller.signal })
-      .then(r => (r.ok ? r.json() : { country: null }))
+      .then((r) => (r.ok ? r.json() : { country: null }))
       .then((data: { country?: string | null }) => {
         const allowed = data?.country === 'BD';
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ allowed, ts: Date.now() })); } catch { /* ignore */ }
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ allowed, ts: Date.now() }));
+        } catch {
+          /* ignore */
+        }
         if (!allowed && data?.country) setShow(true);
       })
-      .catch(() => { /* fail-open: legitimate users never blocked */ })
+      .catch(() => {
+        /* fail-open: legitimate users never blocked */
+      })
       .finally(() => clearTimeout(timeout));
-    return () => { clearTimeout(timeout); controller.abort(); };
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
 
   if (!show) return null;
   return (
-    <div id="geo-banner" role="note" aria-label="Regional notice" className="relative z-[60] bg-amber-100 text-amber-900 text-sm px-4 py-2 text-center">
-      AutoSpark BD primarily serves customers within Bangladesh. Some features (payment, delivery) may be limited outside BD.
-      <button onClick={() => setShow(false)} aria-label="Dismiss regional notice" className="ml-3 underline min-h-[44px] px-2 -my-2">Dismiss</button>
+    <div
+      id="geo-banner"
+      role="note"
+      aria-label="Regional notice"
+      className="relative z-[60] bg-amber-100 text-amber-900 text-sm px-4 py-2 text-center"
+    >
+      AutoSpark BD primarily serves customers within Bangladesh. Some features (payment, delivery)
+      may be limited outside BD.
+      <button
+        onClick={() => setShow(false)}
+        aria-label="Dismiss regional notice"
+        className="ml-3 underline min-h-[44px] px-2 -my-2"
+      >
+        Dismiss
+      </button>
     </div>
   );
 }

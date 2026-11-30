@@ -46,7 +46,9 @@ export function wantsJson(request: VercelRequest): boolean {
   const format = request.query?.format;
   const requestedFormat = Array.isArray(format) ? format[0] : format;
   if (requestedFormat === 'json') return true;
-  return String(request.headers.accept ?? '').toLowerCase().includes('application/json');
+  return String(request.headers.accept ?? '')
+    .toLowerCase()
+    .includes('application/json');
 }
 
 /** 303 redirect that converts the gateway's POST into a GET on the SPA result page. */
@@ -61,8 +63,12 @@ export function redirectTo(response: VercelResponse, location: string): void {
 export function getSiteUrl(request: VercelRequest): string {
   const configured = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
   if (configured) return configured;
-  const proto = String(request.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  const host = String(request.headers['x-forwarded-host'] || request.headers.host || 'www.autosparkbd.com')
+  const proto = String(request.headers['x-forwarded-proto'] || 'https')
+    .split(',')[0]
+    .trim();
+  const host = String(
+    request.headers['x-forwarded-host'] || request.headers.host || 'www.autosparkbd.com'
+  )
     .split(',')[0]
     .trim();
   return `${proto}://${host}`;
@@ -109,29 +115,40 @@ function parseCartItems(body: InitPayload): CartItem[] | null {
   return null;
 }
 
-export function validateInitPayload(body: InitPayload): { ok: boolean; error?: string; amount?: number } {
+export function validateInitPayload(body: InitPayload): {
+  ok: boolean;
+  error?: string;
+  amount?: number;
+} {
   const { total_amount, customer_name, mobile, address, thana, district } = body ?? {};
-  if (!customer_name || String(customer_name).trim().length < 3) return { ok: false, error: 'Invalid customer name' };
-  if (!mobile || !BD_PHONE.test(String(mobile).trim())) return { ok: false, error: 'Invalid BD mobile (01XXXXXXXXX)' };
+  if (!customer_name || String(customer_name).trim().length < 3)
+    return { ok: false, error: 'Invalid customer name' };
+  if (!mobile || !BD_PHONE.test(String(mobile).trim()))
+    return { ok: false, error: 'Invalid BD mobile (01XXXXXXXXX)' };
   if (!address || String(address).trim().length < 5) return { ok: false, error: 'Invalid address' };
   if (!thana || !district) return { ok: false, error: 'Thana/district required' };
   // Items are required (cart array or cart_items JSON string — all real callers send one).
   // The server-derived sum is authoritative; the client's total_amount is a cross-check only.
   const items = parseCartItems(body);
-  if (!items || items.length === 0 || items.length > 100) return { ok: false, error: 'Invalid cart' };
+  if (!items || items.length === 0 || items.length > 100)
+    return { ok: false, error: 'Invalid cart' };
   for (const it of items) {
     const price = Number(it?.price);
     const qty = Number(it?.qty ?? it?.quantity ?? 1);
-    if (!Number.isFinite(price) || price < 0 || price > 5000000) return { ok: false, error: 'Invalid cart price' };
-    if (!Number.isInteger(qty) || qty < 1 || qty > 99) return { ok: false, error: 'Invalid cart quantity' };
+    if (!Number.isFinite(price) || price < 0 || price > 5000000)
+      return { ok: false, error: 'Invalid cart price' };
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99)
+      return { ok: false, error: 'Invalid cart quantity' };
   }
   const sum = items.reduce((s, it) => s + Number(it.price) * Number(it.qty ?? it.quantity ?? 1), 0);
-  if (!Number.isFinite(sum) || sum < 10 || sum > 5000000) return { ok: false, error: 'Invalid amount (10–5000000 BDT)' };
+  if (!Number.isFinite(sum) || sum < 10 || sum > 5000000)
+    return { ok: false, error: 'Invalid amount (10–5000000 BDT)' };
   const claimed = Number(total_amount);
   if (Number.isFinite(claimed) && Math.abs(sum - claimed) > Math.max(1, sum * 0.02)) {
     return { ok: false, error: 'Amount mismatch with cart total' };
   }
-  if (String(customer_name).length > 100 || String(address).length > 500) return { ok: false, error: 'Field too long' };
+  if (String(customer_name).length > 100 || String(address).length > 500)
+    return { ok: false, error: 'Field too long' };
   return { ok: true, amount: Math.round(sum) };
 }
 
@@ -161,7 +178,17 @@ export async function validateWithSSLCommerz(valId: string): Promise<SSLValidati
     const data = await r.json();
     const status = String(data?.status ?? '').toUpperCase();
     if (status === 'VALID' || status === 'VALIDATED') {
-      return { valid: true, amount: Number(data.amount), tranId: String(data.tran_id ?? ''), raw: { status: data.status, tran_id: data.tran_id, amount: data.amount, currency: data.currency } };
+      return {
+        valid: true,
+        amount: Number(data.amount),
+        tranId: String(data.tran_id ?? ''),
+        raw: {
+          status: data.status,
+          tran_id: data.tran_id,
+          amount: data.amount,
+          currency: data.currency,
+        },
+      };
     }
     return { valid: false, raw: { status: data.status } };
   } catch {
@@ -219,7 +246,10 @@ export async function verifyBoundPayment(opts: {
     const expected =
       order?.amount ??
       (Number.isFinite(Number(callbackAmount)) ? Number(callbackAmount) : Number(check.amount));
-    if (Number.isFinite(Number(expected)) && !isAmountWithinTolerance(Number(check.amount), Number(expected))) {
+    if (
+      Number.isFinite(Number(expected)) &&
+      !isAmountWithinTolerance(Number(check.amount), Number(expected))
+    ) {
       return { ok: false, reason: 'amount', check };
     }
   }

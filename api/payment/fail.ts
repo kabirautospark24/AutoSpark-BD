@@ -19,7 +19,10 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const params = requestParams(request);
   const tranId = stringParam(params, 'tran_id');
   const reason =
-    stringParam(params, 'failedreason') || stringParam(params, 'error') || stringParam(params, 'reason') || 'payment_failed';
+    stringParam(params, 'failedreason') ||
+    stringParam(params, 'error') ||
+    stringParam(params, 'reason') ||
+    'payment_failed';
 
   console.log('Payment Failed:', tranId.slice(0, 40));
 

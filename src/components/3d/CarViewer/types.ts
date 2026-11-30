@@ -1,6 +1,6 @@
 /**
  * Type definitions for the Production-Ready 3D Car Viewer
- * 
+ *
  * This module defines all TypeScript interfaces and types used
  * throughout the 3D car viewer system.
  */
@@ -136,7 +136,17 @@ export interface CarViewerProps {
   /** Callback when model fails to load */
   onModelError?: (error: Error) => void;
   /** Custom environment preset */
-  environmentPreset?: 'sunset' | 'dawn' | 'night' | 'warehouse' | 'forest' | 'apartment' | 'studio' | 'city' | 'park' | 'lobby';
+  environmentPreset?:
+    | 'sunset'
+    | 'dawn'
+    | 'night'
+    | 'warehouse'
+    | 'forest'
+    | 'apartment'
+    | 'studio'
+    | 'city'
+    | 'park'
+    | 'lobby';
 }
 
 export interface ColorPickerProps {

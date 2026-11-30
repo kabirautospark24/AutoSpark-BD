@@ -1,9 +1,9 @@
 /**
  * useCarModel Hook
- * 
+ *
  * Custom hook for loading and managing 3D car models using GLTF/GLB format.
  * Supports DRACO compression, material manipulation, and animation control.
- * 
+ *
  * Features:
  * - Lazy loading with progress tracking
  * - DRACO decoder support for compressed models
@@ -59,7 +59,7 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
     if (gltf?.scene) {
       // Clone the scene to avoid modifying the cached version
       const clonedScene = gltf.scene.clone(true);
-      
+
       // Traverse and setup materials
       clonedScene.traverse((child) => {
         if (child instanceof THREE.Mesh) {
@@ -67,7 +67,7 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
           if (child.material) {
             originalMaterialsRef.current.set(child.name, child.material.clone());
           }
-          
+
           // Find and store body mesh material
           if (child.name === bodyMeshName || child.name.toLowerCase().includes('body')) {
             if (child.material instanceof THREE.MeshStandardMaterial) {
@@ -83,13 +83,13 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
               bodyMaterialRef.current = newMaterial;
             }
           }
-          
+
           // Enable shadows
           child.castShadow = true;
           child.receiveShadow = true;
         }
       });
-      
+
       return clonedScene;
     }
     return null;
@@ -151,30 +151,29 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
   /**
    * Set body color with metalness and roughness
    */
-  const setBodyColor = useCallback((
-    color: string,
-    metalness: number = 0.5,
-    roughness: number = 0.4
-  ) => {
-    if (!scene) return;
+  const setBodyColor = useCallback(
+    (color: string, metalness: number = 0.5, roughness: number = 0.4) => {
+      if (!scene) return;
 
-    scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        const isBody = 
-          child.name === bodyMeshName || 
-          child.name.toLowerCase().includes('body') ||
-          child.name.toLowerCase().includes('paint') ||
-          child.name.toLowerCase().includes('exterior');
+      scene.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          const isBody =
+            child.name === bodyMeshName ||
+            child.name.toLowerCase().includes('body') ||
+            child.name.toLowerCase().includes('paint') ||
+            child.name.toLowerCase().includes('exterior');
 
-        if (isBody && child.material instanceof THREE.MeshStandardMaterial) {
-          child.material.color.set(color);
-          child.material.metalness = metalness;
-          child.material.roughness = roughness;
-          child.material.needsUpdate = true;
+          if (isBody && child.material instanceof THREE.MeshStandardMaterial) {
+            child.material.color.set(color);
+            child.material.metalness = metalness;
+            child.material.roughness = roughness;
+            child.material.needsUpdate = true;
+          }
         }
-      }
-    });
-  }, [scene, bodyMeshName]);
+      });
+    },
+    [scene, bodyMeshName]
+  );
 
   /**
    * Toggle door animation
@@ -182,23 +181,31 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
   const toggleDoors = useCallback(() => {
     if (!scene) return;
 
-    setAnimationState(prev => {
+    setAnimationState((prev) => {
       const newDoorsOpen = !prev.doorsOpen;
-      
+
       // Find door meshes and animate
       scene.traverse((child) => {
         if (child.name.toLowerCase().includes('door')) {
           const targetRotation = newDoorsOpen ? Math.PI / 4 : 0;
-          
+
           // Simple rotation animation (in production, use GSAP or spring animation)
-          if (child.name.toLowerCase().includes('left') || child.name.toLowerCase().includes('fl') || child.name.toLowerCase().includes('rl')) {
+          if (
+            child.name.toLowerCase().includes('left') ||
+            child.name.toLowerCase().includes('fl') ||
+            child.name.toLowerCase().includes('rl')
+          ) {
             child.rotation.y = targetRotation;
-          } else if (child.name.toLowerCase().includes('right') || child.name.toLowerCase().includes('fr') || child.name.toLowerCase().includes('rr')) {
+          } else if (
+            child.name.toLowerCase().includes('right') ||
+            child.name.toLowerCase().includes('fr') ||
+            child.name.toLowerCase().includes('rr')
+          ) {
             child.rotation.y = -targetRotation;
           }
         }
       });
-      
+
       return { ...prev, doorsOpen: newDoorsOpen };
     });
   }, [scene]);
@@ -209,13 +216,13 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
   const toggleHeadlights = useCallback(() => {
     if (!scene) return;
 
-    setAnimationState(prev => {
+    setAnimationState((prev) => {
       const newHeadlightsOn = !prev.headlightsOn;
-      
+
       // Find headlight meshes and toggle emissive
       scene.traverse((child) => {
         if (child instanceof THREE.Mesh) {
-          const isHeadlight = 
+          const isHeadlight =
             child.name.toLowerCase().includes('headlight') ||
             child.name.toLowerCase().includes('light_front') ||
             child.name.toLowerCase().includes('lamp');
@@ -227,7 +234,7 @@ export const useCarModel = (options: UseCarModelOptions): UseCarModelResult => {
           }
         }
       });
-      
+
       return { ...prev, headlightsOn: newHeadlightsOn };
     });
   }, [scene]);

@@ -71,7 +71,8 @@ for (const route of ROUTES) {
     title: document.title,
     h1: Array.from(document.querySelectorAll('h1')).map((h) => h.textContent.trim()),
     canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || null,
-    description: document.querySelector('meta[name="description"]')?.getAttribute('content') || null,
+    description:
+      document.querySelector('meta[name="description"]')?.getAttribute('content') || null,
     ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || null,
     robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') || null,
     jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
@@ -98,7 +99,9 @@ for (const r of report) {
   console.log(`     h1(${r.info.h1.length}): ${r.info.h1.join(' | ').slice(0, 80)}`);
   console.log(`     canonical: ${r.info.canonical}`);
   console.log(`     robots: ${r.info.robots} | og:image: ${r.info.ogImage}`);
-  console.log(`     jsonLd blocks: ${r.info.jsonLd} | imgs: ${r.info.imgsTotal} missing alt: ${r.info.imgsMissingAlt}`);
+  console.log(
+    `     jsonLd blocks: ${r.info.jsonLd} | imgs: ${r.info.imgsTotal} missing alt: ${r.info.imgsMissingAlt}`
+  );
   r.errors.slice(0, 8).forEach((e) => console.log(`     ${e}`));
   if (r.warnings.length) r.warnings.forEach((w) => console.log(`     ${w}`));
 }

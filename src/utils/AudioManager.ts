@@ -92,7 +92,7 @@ export class AudioManager {
   }
 
   static stopAll() {
-    Object.values(this.sounds).forEach(audio => {
+    Object.values(this.sounds).forEach((audio) => {
       audio.pause();
       audio.currentTime = 0;
     });
@@ -101,8 +101,10 @@ export class AudioManager {
   static preloadSounds() {
     // Load essential sound effects
     const soundUrls: Record<string, string> = {
-      click: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj==',
-      select: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBg==',
+      click:
+        'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj==',
+      select:
+        'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBg==',
     };
 
     Object.entries(soundUrls).forEach(([name, url]) => {

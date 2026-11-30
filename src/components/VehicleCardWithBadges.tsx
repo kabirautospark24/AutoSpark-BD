@@ -5,7 +5,8 @@ import styles from './ResponsiveContainer.module.css';
 import { ResponsiveCarImage } from './ResponsiveCarImage';
 import { FluidHeader } from './FluidHeader';
 
-export type BadgeType = 'best-value' | 'popular' | 'new-arrival' | 'limited-stock' | 'featured' | 'none';
+export type BadgeType =
+  'best-value' | 'popular' | 'new-arrival' | 'limited-stock' | 'featured' | 'none';
 
 interface VehicleCardWithBadgesProps {
   id: string;
@@ -37,14 +38,17 @@ export const VehicleCardWithBadges = ({
   const getBadgeContent = () => {
     if (badge === 'none') return null;
 
-    const badgeStyles: Record<Exclude<BadgeType, 'none'>, { bg: string; icon: ReactNode; label: string; animation: Record<string, number[]> }> = {
+    const badgeStyles: Record<
+      Exclude<BadgeType, 'none'>,
+      { bg: string; icon: ReactNode; label: string; animation: Record<string, number[]> }
+    > = {
       'best-value': {
         bg: 'bg-gradient-to-r from-green-500 to-emerald-600',
         icon: <Star className="w-4 h-4" />,
         label: language === 'en' ? 'Best Value' : 'সেরা মূল্য',
         animation: { scale: [1, 1.1, 1], opacity: [0.8, 1, 0.8] },
       },
-      'popular': {
+      popular: {
         bg: 'bg-gradient-to-r from-red-500 to-pink-600',
         icon: <TrendingUp className="w-4 h-4" />,
         label: language === 'en' ? 'Popular' : 'জনপ্রিয়',
@@ -62,7 +66,7 @@ export const VehicleCardWithBadges = ({
         label: language === 'en' ? 'Limited Stock' : 'সীমিত স্টক',
         animation: { scale: [1, 1.15, 1] },
       },
-      'featured': {
+      featured: {
         bg: 'bg-gradient-to-r from-amber-700 to-[#0061EB]',
         icon: <Star className="w-4 h-4" />,
         label: language === 'en' ? 'Featured' : 'বৈশিষ্ট্যযুক্ত',
@@ -75,13 +79,9 @@ export const VehicleCardWithBadges = ({
 
   const badgeData = getBadgeContent();
 
-  const bgColor = theme === 'dark'
-    ? 'bg-gray-800 hover:bg-gray-750'
-    : 'bg-white hover:bg-gray-50';
+  const bgColor = theme === 'dark' ? 'bg-gray-800 hover:bg-gray-750' : 'bg-white hover:bg-gray-50';
 
-  const borderColor = theme === 'dark'
-    ? 'border-gray-700'
-    : 'border-gray-200';
+  const borderColor = theme === 'dark' ? 'border-gray-700' : 'border-gray-200';
 
   return (
     <div className={styles['car-card-container']}>
@@ -153,12 +153,14 @@ export const VehicleCardWithBadges = ({
             {brand}
           </motion.p>
 
-          <FluidHeader className={`mb-1 line-clamp-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{model}</FluidHeader>
+          <FluidHeader
+            className={`mb-1 line-clamp-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+          >
+            {model}
+          </FluidHeader>
 
           <motion.p
-            className={`text-sm mb-3 ${
-              theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-            }`}
+            className={`text-sm mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.2 }}

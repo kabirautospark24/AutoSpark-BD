@@ -11,8 +11,6 @@ interface SkeletonProps {
   className?: string;
 }
 
-
-
 export const Skeleton = ({
   type = 'rectangle',
   width = '100%',
@@ -21,7 +19,8 @@ export const Skeleton = ({
   className = '',
 }: SkeletonProps) => {
   const bgColor = 'bg-muted';
-  const shaderColor = 'linear-gradient(90deg, rgb(var(--muted)), rgb(var(--border)), rgb(var(--muted)))';
+  const shaderColor =
+    'linear-gradient(90deg, rgb(var(--muted)), rgb(var(--border)), rgb(var(--muted)))';
 
   const getShape = () => {
     switch (type) {
@@ -50,12 +49,7 @@ export const Skeleton = ({
           </div>
         );
       default:
-        return (
-          <div
-            className={`${bgColor} rounded`}
-            style={{ width, height }}
-          />
-        );
+        return <div className={`${bgColor} rounded`} style={{ width, height }} />;
     }
   };
 
@@ -86,10 +80,7 @@ interface SkeletonLoaderProps {
   type?: SkeletonType;
 }
 
-export const SkeletonLoader = ({
-  count = 3,
-  type = 'card',
-}: SkeletonLoaderProps) => {
+export const SkeletonLoader = ({ count = 3, type = 'card' }: SkeletonLoaderProps) => {
   return (
     <motion.div
       className="space-y-4"

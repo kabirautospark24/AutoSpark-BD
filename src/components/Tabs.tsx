@@ -41,24 +41,16 @@ export const Tabs = ({
   const getTabButtonClass = (isActive: boolean) => {
     switch (variant) {
       case 'pills':
-        return isActive
-          ? `${activeBg} ${textColor}`
-          : `${secondaryText} ${hoverBg}`;
+        return isActive ? `${activeBg} ${textColor}` : `${secondaryText} ${hoverBg}`;
       case 'underline':
-        return isActive
-          ? `${textColor} border-b-2 border-blue-500`
-          : `${secondaryText}`;
+        return isActive ? `${textColor} border-b-2 border-blue-500` : `${secondaryText}`;
       default:
         return isActive ? textColor : secondaryText;
     }
   };
 
-  const containerClass = vertical
-    ? 'flex gap-4'
-    : 'flex flex-col';
-  const tabListClass = vertical
-    ? 'flex flex-col gap-2 w-32'
-    : 'flex gap-2 border-b ' + borderColor;
+  const containerClass = vertical ? 'flex gap-4' : 'flex flex-col';
+  const tabListClass = vertical ? 'flex flex-col gap-2 w-32' : 'flex gap-2 border-b ' + borderColor;
 
   const activeTabContent = tabs.find((tab) => tab.id === activeTab);
 
@@ -131,9 +123,7 @@ export const Accordion = ({
   allowMultiple = false,
   defaultOpenId,
 }: AccordionProps) => {
-  const [openItems, setOpenItems] = useState<string[]>(
-    defaultOpenId ? [defaultOpenId] : []
-  );
+  const [openItems, setOpenItems] = useState<string[]>(defaultOpenId ? [defaultOpenId] : []);
 
   const toggleItem = (id: string) => {
     if (allowMultiple) {
@@ -187,9 +177,7 @@ export const Accordion = ({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div
-              className={`p-4 border-t ${borderColor} bg-opacity-50 ${bgColor}`}
-            >
+            <div className={`p-4 border-t ${borderColor} bg-opacity-50 ${bgColor}`}>
               {item.content}
             </div>
           </motion.div>

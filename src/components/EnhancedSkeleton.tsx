@@ -29,9 +29,10 @@ export const EnhancedSkeleton = ({
     },
   };
 
-  const baseShimmerGradient = theme === 'dark'
-    ? 'linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%)'
-    : 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)';
+  const baseShimmerGradient =
+    theme === 'dark'
+      ? 'linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%)'
+      : 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)';
 
   const renderSkeleton = () => {
     switch (variant) {
@@ -166,9 +167,7 @@ export const EnhancedSkeleton = ({
       case 'carousel':
         return (
           <motion.div
-            className={`rounded-3xl w-full h-96 ${
-              theme === 'dark' ? 'bg-gray-800' : 'bg-white'
-            }`}
+            className={`rounded-3xl w-full h-96 ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}

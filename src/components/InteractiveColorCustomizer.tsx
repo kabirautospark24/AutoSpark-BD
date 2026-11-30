@@ -53,8 +53,8 @@ export const InteractiveColorCustomizer = ({
       'Steel Blue': 'hue-rotate(200deg) saturate(1.2)',
       'Crimson Red': 'hue-rotate(-30deg) saturate(1.3)',
       'Forest Green': 'hue-rotate(120deg) saturate(1.1)',
-      'Gold': 'hue-rotate(40deg) saturate(1.4)',
-      'Silver': 'brightness(1) saturate(0.5)',
+      Gold: 'hue-rotate(40deg) saturate(1.4)',
+      Silver: 'brightness(1) saturate(0.5)',
       'Midnight Purple': 'hue-rotate(280deg) saturate(1.2)',
     };
     return filterMap[color.name] || 'saturate(1)';
@@ -67,7 +67,7 @@ export const InteractiveColorCustomizer = ({
     onColorSelect?.(color);
     // Immediately switch to the selected color's exact image for snappy UX
     if (color.image) setDisplayImage(color.image);
-    
+
     // Save to localStorage
     try {
       localStorage.setItem(`vehicle_color_${vehicleModel}`, JSON.stringify(color));
@@ -82,7 +82,7 @@ export const InteractiveColorCustomizer = ({
       const saved = localStorage.getItem(`vehicle_color_${vehicleModel}`);
       if (saved) {
         const savedColor = JSON.parse(saved);
-        const match = availableColors.find(c => c.name === savedColor.name);
+        const match = availableColors.find((c) => c.name === savedColor.name);
         if (match) {
           handleColorSelect(match);
         }
@@ -102,7 +102,7 @@ export const InteractiveColorCustomizer = ({
       // continue if localStorage unavailable
     }
 
-    const match = availableColors.find(c => c.name === initialColorName);
+    const match = availableColors.find((c) => c.name === initialColorName);
     if (match) {
       // apply color visually but don't persist to localStorage
       setSelectedColor(match);
@@ -121,13 +121,9 @@ export const InteractiveColorCustomizer = ({
     });
   }, [availableColors]);
 
-  const bgColor = theme === 'dark'
-    ? 'bg-gray-900'
-    : 'bg-white';
+  const bgColor = theme === 'dark' ? 'bg-gray-900' : 'bg-white';
 
-  const borderColor = theme === 'dark'
-    ? 'border-gray-800'
-    : 'border-gray-200';
+  const borderColor = theme === 'dark' ? 'border-gray-800' : 'border-gray-200';
 
   const textColor = theme === 'dark' ? 'text-white' : 'text-gray-900';
   const secondaryText = theme === 'dark' ? 'text-gray-400' : 'text-gray-600';
@@ -140,10 +136,17 @@ export const InteractiveColorCustomizer = ({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusableSelector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
-    const focusable = modalEl ? Array.from(modalEl.querySelectorAll<HTMLElement>(focusableSelector)) : [];
+    const focusableSelector =
+      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+    const focusable = modalEl
+      ? Array.from(modalEl.querySelectorAll<HTMLElement>(focusableSelector))
+      : [];
     if (focusable.length) {
-      try { focusable[0].focus(); } catch (_e) { /* ignore focus errors */ }
+      try {
+        focusable[0].focus();
+      } catch (_e) {
+        /* ignore focus errors */
+      }
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -174,7 +177,11 @@ export const InteractiveColorCustomizer = ({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
-      try { prevActiveRef.current?.focus(); } catch (_e) { /* ignore */ }
+      try {
+        prevActiveRef.current?.focus();
+      } catch (_e) {
+        /* ignore */
+      }
     };
   }, [isLargeOpen]);
 
@@ -205,9 +212,7 @@ export const InteractiveColorCustomizer = ({
           />
 
           {/* Click to customize overlay */}
-          <motion.div
-            className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center"
-          >
+          <motion.div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center">
             <motion.div
               className="bg-white/90 dark:bg-gray-800/90 px-4 py-2 rounded-lg text-sm font-semibold text-gray-900 dark:text-white opacity-0 group-hover:opacity-100 transition-opacity"
               animate={{ y: [0, -5, 0] }}
@@ -300,9 +305,7 @@ export const InteractiveColorCustomizer = ({
                   {/* Color name tooltip */}
                   <motion.div
                     className={`absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs font-semibold whitespace-nowrap ${
-                      theme === 'dark'
-                        ? 'bg-gray-800 text-white'
-                        : 'bg-gray-900 text-white'
+                      theme === 'dark' ? 'bg-gray-800 text-white' : 'bg-gray-900 text-white'
                     } rounded px-2 py-1 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity`}
                   >
                     {color.name}
@@ -320,9 +323,7 @@ export const InteractiveColorCustomizer = ({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
               >
-                <h5 className={`font-bold mb-2 ${textColor}`}>
-                  {selectedColor.name}
-                </h5>
+                <h5 className={`font-bold mb-2 ${textColor}`}>{selectedColor.name}</h5>
                 <div className="space-y-1 text-sm">
                   <p className={secondaryText}>
                     HEX: <span className="font-mono">{selectedColor.hex}</span>
@@ -332,42 +333,46 @@ export const InteractiveColorCustomizer = ({
                   </p>
                 </div>
                 <div className="mt-4">
-                    <button
-                      onClick={() => {
-                        // Open inventory and request the drawer for this vehicle
-                        try {
-                          setIsNavigating(true);
-                          // Map short model keys to inventory IDs when available
-                          const modelToId: Record<string, string> = {
-                            prado: 'prado-001',
-                            harrier: 'harrier-001',
-                            crown: 'crown-001',
-                          };
-                          const openId = modelToId[vehicleModel as string];
-                          const params = new URLSearchParams();
-                          params.set('model', vehicleModel);
-                          if (selectedColor?.name) params.set('color', selectedColor.name);
-                          if (openId) params.set('open', openId);
-                          const url = `/inventory?${params.toString()}`;
-                           
-                          navigate(url, { state: { from: 'personalize', selectedColor, displayImage, openId } });
-                        } catch (_e) {
-                          // fallback: open the modal if navigation fails
-                          setIsLargeOpen(true);
-                          setIsNavigating(false);
-                        }
-                      }}
-                      className="mt-3 inline-flex items-center px-4 py-2 bg-[var(--accent)] text-white rounded-lg font-semibold"
-                    >
-                      {isNavigating ? (
-                        <span className="flex items-center gap-2">
-                          <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          {language === 'en' ? 'Opening...' : 'লোড হচ্ছে...'}
-                        </span>
-                      ) : (
-                        language === 'en' ? 'View this color' : 'এই রঙ দেখুন'
-                      )}
-                    </button>
+                  <button
+                    onClick={() => {
+                      // Open inventory and request the drawer for this vehicle
+                      try {
+                        setIsNavigating(true);
+                        // Map short model keys to inventory IDs when available
+                        const modelToId: Record<string, string> = {
+                          prado: 'prado-001',
+                          harrier: 'harrier-001',
+                          crown: 'crown-001',
+                        };
+                        const openId = modelToId[vehicleModel as string];
+                        const params = new URLSearchParams();
+                        params.set('model', vehicleModel);
+                        if (selectedColor?.name) params.set('color', selectedColor.name);
+                        if (openId) params.set('open', openId);
+                        const url = `/inventory?${params.toString()}`;
+
+                        navigate(url, {
+                          state: { from: 'personalize', selectedColor, displayImage, openId },
+                        });
+                      } catch (_e) {
+                        // fallback: open the modal if navigation fails
+                        setIsLargeOpen(true);
+                        setIsNavigating(false);
+                      }
+                    }}
+                    className="mt-3 inline-flex items-center rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+                  >
+                    {isNavigating ? (
+                      <span className="flex items-center gap-2">
+                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        {language === 'en' ? 'Opening...' : 'লোড হচ্ছে...'}
+                      </span>
+                    ) : language === 'en' ? (
+                      'View this color'
+                    ) : (
+                      'এই রঙ দেখুন'
+                    )}
+                  </button>
                 </div>
               </motion.div>
             )}
@@ -377,7 +382,10 @@ export const InteractiveColorCustomizer = ({
       {/* Large modal view for 'View this color' */}
       {isLargeOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsLargeOpen(false)} />
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setIsLargeOpen(false)}
+          />
           <motion.div
             className="relative max-w-5xl w-full mx-4 bg-white dark:bg-gray-900 rounded-2xl overflow-hidden shadow-2xl"
             initial={{ opacity: 0, scale: 0.95 }}
@@ -409,10 +417,19 @@ export const InteractiveColorCustomizer = ({
               <div className="p-6 md:p-8">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{vehicleModel}</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">{selectedColor?.name}</p>
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                      {vehicleModel}
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {selectedColor?.name}
+                    </p>
                   </div>
-                  <button onClick={() => setIsLargeOpen(false)} className="text-gray-500 hover:text-gray-700 dark:text-gray-300">Close</button>
+                  <button
+                    onClick={() => setIsLargeOpen(false)}
+                    className="text-gray-500 hover:text-gray-700 dark:text-gray-300"
+                  >
+                    Close
+                  </button>
                 </div>
 
                 {/* Reuse swatches to allow switching inside large view */}
@@ -438,12 +455,21 @@ export const InteractiveColorCustomizer = ({
                   <p className="text-sm text-gray-600 dark:text-gray-300">{selectedColor?.name}</p>
                   <div className="mt-4 flex gap-3">
                     <button
-                      onClick={() => navigate(`/inventory?model=${encodeURIComponent(vehicleModel)}&color=${encodeURIComponent(selectedColor?.name || '')}`)}
+                      onClick={() =>
+                        navigate(
+                          `/inventory?model=${encodeURIComponent(vehicleModel)}&color=${encodeURIComponent(selectedColor?.name || '')}`
+                        )
+                      }
                       className="px-4 py-2 bg-[var(--accent)] text-white rounded-lg font-semibold"
                     >
                       {language === 'en' ? 'Open in Inventory' : 'ইনভেন্টরিতে খোলুন'}
                     </button>
-                    <button onClick={() => setIsLargeOpen(false)} className="px-4 py-2 border rounded-lg">{language === 'en' ? 'Close' : 'বন্ধ করুন'}</button>
+                    <button
+                      onClick={() => setIsLargeOpen(false)}
+                      className="px-4 py-2 border rounded-lg"
+                    >
+                      {language === 'en' ? 'Close' : 'বন্ধ করুন'}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -451,7 +477,6 @@ export const InteractiveColorCustomizer = ({
           </motion.div>
         </div>
       )}
-      
     </motion.div>
   );
 };

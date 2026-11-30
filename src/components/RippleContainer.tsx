@@ -6,11 +6,7 @@ interface RippleContainerProps {
   className?: string;
 }
 
-export const RippleContainer = ({
-  children,
-  onRipple,
-  className = '',
-}: RippleContainerProps) => {
+export const RippleContainer = ({ children, onRipple, className = '' }: RippleContainerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -27,7 +23,7 @@ export const RippleContainer = ({
     ripple.style.top = y - size / 2 + 'px';
     ripple.style.width = ripple.style.height = size + 'px';
     ripple.className = `absolute rounded-full bg-white/50 animate-ripple pointer-events-none`;
-    
+
     containerRef.current?.appendChild(ripple);
 
     // Remove ripple after animation completes

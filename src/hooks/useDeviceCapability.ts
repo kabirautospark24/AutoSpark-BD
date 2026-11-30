@@ -29,44 +29,37 @@ export function useDeviceCapability(): DeviceCapability {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // --- 2. mobile breakpoint ---
-    const isMobile =
-      typeof window !== 'undefined' && window.innerWidth < 768;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
     // --- 3. hardware signals (best-effort) ---
     const memory =
       typeof navigator !== 'undefined'
-        ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
+        ? ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4)
         : 4;
 
-    const cores =
-      typeof navigator !== 'undefined'
-        ? navigator.hardwareConcurrency ?? 4
-        : 4;
+    const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency ?? 4) : 4;
 
     // --- 4. network (best-effort) ---
-    const conn = (navigator as Navigator & {
-      connection?: { effectiveType?: string };
-    }).connection;
-    const slowNetwork =
-      conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
+    const conn = (
+      navigator as Navigator & {
+        connection?: { effectiveType?: string };
+      }
+    ).connection;
+    const slowNetwork = conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
 
     // --- 5. WebGL support ---
-    let hasWebGL = true;
-    try {
-      const canvas = document.createElement('canvas');
-      hasWebGL = !!(
-        canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
-      );
-    } catch {
-      hasWebGL = false;
-    }
+    const hasWebGL = (() => {
+      if (typeof document === 'undefined') return true;
+      try {
+        const canvas = document.createElement('canvas');
+        return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+      } catch {
+        return false;
+      }
+    })();
 
     const isLowEnd =
-      prefersReducedMotion ||
-      slowNetwork ||
-      memory <= 2 ||
-      cores <= 2 ||
-      (isMobile && memory <= 3);
+      prefersReducedMotion || slowNetwork || memory <= 2 || cores <= 2 || (isMobile && memory <= 3);
 
     return {
       isLowEnd,

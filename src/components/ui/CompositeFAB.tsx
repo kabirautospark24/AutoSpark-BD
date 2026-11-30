@@ -56,7 +56,9 @@ export const CompositeFAB = ({
           className={`${a.bgClass ?? 'bg-gray-800 hover:bg-gray-700'} text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white mb-3`}
           style={{ width: size, height: size }}
         >
-          <span className="pointer-events-none flex items-center justify-center w-full h-full">{a.icon}</span>
+          <span className="pointer-events-none flex items-center justify-center w-full h-full">
+            {a.icon}
+          </span>
         </a>
       ))}
     </div>

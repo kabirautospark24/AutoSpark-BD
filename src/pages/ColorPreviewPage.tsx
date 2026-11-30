@@ -27,14 +27,28 @@ export const ColorPreviewPage: React.FC = () => {
   const fallbackImage = query.get('image') || state.displayImage || '';
 
   const [vehicleModel] = useState<string>(fallbackModel);
-  const [selectedColor, setSelectedColor] = useState<VehicleColor | null>(state.selectedColor || (fallbackColorName ? { name: fallbackColorName, hex: '#999', rgb: '', filterClass: '', image: fallbackImage } : null));
-  const [availableColors] = useState<VehicleColor[]>(state.availableColors || (selectedColor ? [selectedColor] : []));
-  const [displayImage, setDisplayImage] = useState<string>(state.displayImage || fallbackImage || '');
+  const [selectedColor, setSelectedColor] = useState<VehicleColor | null>(
+    state.selectedColor ||
+      (fallbackColorName
+        ? { name: fallbackColorName, hex: '#999', rgb: '', filterClass: '', image: fallbackImage }
+        : null)
+  );
+  const [availableColors] = useState<VehicleColor[]>(
+    state.availableColors || (selectedColor ? [selectedColor] : [])
+  );
+  const [displayImage, setDisplayImage] = useState<string>(
+    state.displayImage || fallbackImage || ''
+  );
   const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     // Preload available colors images
-    availableColors.forEach(c => { if (c.image) { const img = new Image(); img.src = c.image; } });
+    availableColors.forEach((c) => {
+      if (c.image) {
+        const img = new Image();
+        img.src = c.image;
+      }
+    });
   }, [availableColors]);
 
   useEffect(() => {
@@ -54,8 +68,19 @@ export const ColorPreviewPage: React.FC = () => {
     <div className="min-h-screen w-full bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
       <div className="max-w-6xl mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
-          <button onClick={() => { if (window.history.length > 1) navigate(-1); else navigate('/'); }} className="px-3 py-2 rounded-md border min-h-[44px] min-w-[44px]" aria-label="Go back">Back</button>
-          <h1 className="text-xl font-bold">{selectedColor?.name ? `${vehicleModel} - ${selectedColor.name}` : vehicleModel}</h1>
+          <button
+            onClick={() => {
+              if (window.history.length > 1) navigate(-1);
+              else navigate('/');
+            }}
+            className="px-3 py-2 rounded-md border min-h-[44px] min-w-[44px]"
+            aria-label="Go back"
+          >
+            Back
+          </button>
+          <h1 className="text-xl font-bold">
+            {selectedColor?.name ? `${vehicleModel} - ${selectedColor.name}` : vehicleModel}
+          </h1>
           <div />
         </div>
 
@@ -64,8 +89,15 @@ export const ColorPreviewPage: React.FC = () => {
             {!displayImage ? (
               <div role="status" className="p-8 text-center">
                 <p className="font-semibold">No color selected</p>
-                <p className="mt-1 text-sm opacity-70">Pick a vehicle color from inventory first.</p>
-                <button onClick={() => navigate('/inventory')} className="mt-4 px-4 py-2 bg-[var(--brand-red,#D6001C)] text-white rounded-lg">Browse Inventory</button>
+                <p className="mt-1 text-sm opacity-70">
+                  Pick a vehicle color from inventory first.
+                </p>
+                <button
+                  onClick={() => navigate('/inventory')}
+                  className="mt-4 px-4 py-2 bg-[var(--brand-red,#D6001C)] text-white rounded-lg"
+                >
+                  Browse Inventory
+                </button>
               </div>
             ) : !imageLoaded ? (
               <div className="w-full h-full p-6">
@@ -87,17 +119,34 @@ export const ColorPreviewPage: React.FC = () => {
           <div>
             <h2 className="font-semibold mb-3">Choose a color</h2>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 mb-4">
-              {availableColors.map(c => (
-                <button key={c.name} onClick={() => handleColorClick(c)} aria-label={`Select color: ${c.name}`} aria-pressed={selectedColor?.name === c.name} className={`w-full aspect-square rounded-xl border-2 ${selectedColor?.name === c.name ? 'border-blue-500 shadow-lg' : 'border-gray-300 dark:border-gray-700'}`} style={{ backgroundColor: c.hex }}>
-                </button>
+              {availableColors.map((c) => (
+                <button
+                  key={c.name}
+                  onClick={() => handleColorClick(c)}
+                  aria-label={`Select color: ${c.name}`}
+                  aria-pressed={selectedColor?.name === c.name}
+                  className={`w-full aspect-square rounded-xl border-2 ${selectedColor?.name === c.name ? 'border-blue-500 shadow-lg' : 'border-gray-300 dark:border-gray-700'}`}
+                  style={{ backgroundColor: c.hex }}
+                ></button>
               ))}
             </div>
 
             <div className="space-y-4">
               <p className="text-sm">{selectedColor?.name}</p>
               <div className="flex gap-3">
-                <button onClick={() => navigate(`/inventory?model=${encodeURIComponent(vehicleModel)}&color=${encodeURIComponent(selectedColor?.name || '')}`)} className="px-4 py-2 bg-[var(--accent)] text-white rounded-lg">Open in Inventory</button>
-                <button onClick={() => navigate(-1)} className="px-4 py-2 border rounded-lg">Close</button>
+                <button
+                  onClick={() =>
+                    navigate(
+                      `/inventory?model=${encodeURIComponent(vehicleModel)}&color=${encodeURIComponent(selectedColor?.name || '')}`
+                    )
+                  }
+                  className="px-4 py-2 bg-[var(--accent)] text-white rounded-lg"
+                >
+                  Open in Inventory
+                </button>
+                <button onClick={() => navigate(-1)} className="px-4 py-2 border rounded-lg">
+                  Close
+                </button>
               </div>
             </div>
           </div>

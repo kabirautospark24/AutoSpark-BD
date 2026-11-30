@@ -24,10 +24,7 @@ interface VehicleSpecCardBackProps {
   theme: string;
 }
 
-export const VehicleSpecCardBack = ({
-  vehicle,
-  theme,
-}: VehicleSpecCardBackProps) => {
+export const VehicleSpecCardBack = ({ vehicle, theme }: VehicleSpecCardBackProps) => {
   const specIcons = {
     engine: <Zap className="w-4 h-4" />,
     fuel: <Fuel className="w-4 h-4" />,
@@ -40,31 +37,38 @@ export const VehicleSpecCardBack = ({
   };
 
   const fuelTypeColors: Record<string, string> = {
-    'Petrol': 'bg-orange-500',
-    'Diesel': 'bg-green-700',
-    'Hybrid': 'bg-primary',
-    'Electric': 'bg-[#D6001C]',
+    Petrol: 'bg-orange-500',
+    Diesel: 'bg-green-700',
+    Hybrid: 'bg-primary',
+    Electric: 'bg-[#D6001C]',
   };
 
   const safetyStars = vehicle.safetyRating ? Array(Math.min(vehicle.safetyRating, 5)).fill(0) : [];
 
   return (
-    <div className={`absolute inset-0 rounded-xl p-4 bg-gradient-to-br ${
-      theme === 'dark' ? 'from-gray-800 to-gray-900' : 'from-gray-100 to-white'
-    } shadow-lg border ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}
+    <div
+      className={`absolute inset-0 rounded-xl p-4 bg-gradient-to-br ${
+        theme === 'dark' ? 'from-gray-800 to-gray-900' : 'from-gray-100 to-white'
+      } shadow-lg border ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}
       style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
     >
       <div className="flex flex-col h-full overflow-y-auto">
         {/* Header */}
         <div className="mb-3">
-          <h4 className={`font-bold text-sm mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <h4
+            className={`font-bold text-sm mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+          >
             {vehicle.name}
           </h4>
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded text-white ${fuelTypeColors[vehicle.fuel] || 'bg-gray-600'}`}>
+            <span
+              className={`text-xs font-semibold px-2 py-0.5 rounded text-white ${fuelTypeColors[vehicle.fuel] || 'bg-gray-600'}`}
+            >
               {vehicle.fuel}
             </span>
-            <span className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <span
+              className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+            >
               {vehicle.year}
             </span>
           </div>
@@ -82,8 +86,12 @@ export const VehicleSpecCardBack = ({
           >
             <div className="text-orange-500">{specIcons.engine}</div>
             <div className="flex-1 min-w-0">
-              <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Engine</p>
-              <p className={`text-xs font-semibold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                Engine
+              </p>
+              <p
+                className={`text-xs font-semibold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+              >
                 {vehicle.engine}
               </p>
             </div>
@@ -99,8 +107,12 @@ export const VehicleSpecCardBack = ({
           >
             <div className="text-blue-500">{specIcons.transmission}</div>
             <div className="flex-1 min-w-0">
-              <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Trans</p>
-              <p className={`text-xs font-semibold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                Trans
+              </p>
+              <p
+                className={`text-xs font-semibold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+              >
                 {vehicle.transmission}
               </p>
             </div>
@@ -117,8 +129,14 @@ export const VehicleSpecCardBack = ({
             >
               <div className="text-green-500">{specIcons.mileage}</div>
               <div className="flex-1 min-w-0">
-                <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Mileage</p>
-                <p className={`text-xs font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <p
+                  className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+                >
+                  Mileage
+                </p>
+                <p
+                  className={`text-xs font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                >
                   {vehicle.efficiency}km/l
                 </p>
               </div>
@@ -136,8 +154,14 @@ export const VehicleSpecCardBack = ({
             >
               <div className="text-red-500">{specIcons.engine}</div>
               <div className="flex-1 min-w-0">
-                <p className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>HP</p>
-                <p className={`text-xs font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <p
+                  className={`text-[10px] ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
+                >
+                  HP
+                </p>
+                <p
+                  className={`text-xs font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                >
                   {vehicle.horsepower}hp
                 </p>
               </div>
@@ -159,7 +183,9 @@ export const VehicleSpecCardBack = ({
               >
                 <div className="flex items-center gap-1.5">
                   <div className="text-yellow-500">{specIcons.safety}</div>
-                  <span className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <span
+                    className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                  >
                     Safety
                   </span>
                 </div>
@@ -191,11 +217,15 @@ export const VehicleSpecCardBack = ({
               >
                 <div className="flex items-center gap-1.5">
                   <div className="text-green-500">{specIcons.warranty}</div>
-                  <span className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <span
+                    className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                  >
                     Warranty
                   </span>
                 </div>
-                <span className={`text-xs font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                <span
+                  className={`text-xs font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}
+                >
                   {vehicle.warrantyYears} years
                 </span>
               </motion.div>
@@ -212,11 +242,15 @@ export const VehicleSpecCardBack = ({
               >
                 <div className="flex items-center gap-1.5">
                   <div className="text-blue-500">{specIcons.emissions}</div>
-                  <span className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <span
+                    className={`text-[10px] font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+                  >
                     Emissions
                   </span>
                 </div>
-                <span className={`text-xs font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-primary'}`}>
+                <span
+                  className={`text-xs font-semibold ${theme === 'dark' ? 'text-blue-400' : 'text-primary'}`}
+                >
                   {vehicle.emissions}
                 </span>
               </motion.div>
@@ -227,7 +261,9 @@ export const VehicleSpecCardBack = ({
         {/* Features */}
         {vehicle.features && vehicle.features.length > 0 && (
           <div className="border-t border-gray-300 dark:border-gray-600 pt-2 mb-2 flex-1">
-            <p className={`text-[10px] font-bold mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            <p
+              className={`text-[10px] font-bold mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}
+            >
               Key Features
             </p>
             <div className="flex flex-wrap gap-1">
@@ -235,9 +271,7 @@ export const VehicleSpecCardBack = ({
                 <motion.span
                   key={i}
                   className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${
-                    theme === 'dark'
-                      ? 'bg-primary/20 text-blue-300'
-                      : 'bg-blue-100 text-blue-700'
+                    theme === 'dark' ? 'bg-primary/20 text-blue-300' : 'bg-blue-100 text-blue-700'
                   }`}
                   initial={{ opacity: 0, scale: 0 }}
                   whileInView={{ opacity: 1, scale: 1 }}
@@ -250,9 +284,7 @@ export const VehicleSpecCardBack = ({
               {vehicle.features.length > 4 && (
                 <motion.span
                   className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${
-                    theme === 'dark'
-                      ? 'bg-gray-600/50 text-gray-300'
-                      : 'bg-gray-200 text-gray-700'
+                    theme === 'dark' ? 'bg-gray-600/50 text-gray-300' : 'bg-gray-200 text-gray-700'
                   }`}
                   initial={{ opacity: 0, scale: 0 }}
                   whileInView={{ opacity: 1, scale: 1 }}

@@ -91,11 +91,7 @@ interface OrbitingParticlesProps {
   radius?: number;
 }
 
-export const OrbitingParticles = ({
-  theme,
-  count = 8,
-  radius = 150,
-}: OrbitingParticlesProps) => {
+export const OrbitingParticles = ({ theme, count = 8, radius = 150 }: OrbitingParticlesProps) => {
   const color = theme === 'dark' ? 'rgb(59, 130, 246)' : 'rgb(59, 130, 246)';
 
   return (
@@ -180,15 +176,15 @@ export const GradientOrbs = ({ theme }: GradientOrbsProps) => {
   const colors =
     theme === 'dark'
       ? [
-        { color: 'from-[#D6001C] to-[#9F0013]', x: '-20%', y: '-30%' },
-        { color: 'from-[#D6001C] to-pink-600', x: '50%', y: '-60%' },
-        { color: 'from-pink-600 to-orange-600', x: '80%', y: '10%' },
-      ]
+          { color: 'from-[#D6001C] to-[#9F0013]', x: '-20%', y: '-30%' },
+          { color: 'from-[#D6001C] to-pink-600', x: '50%', y: '-60%' },
+          { color: 'from-pink-600 to-orange-600', x: '80%', y: '10%' },
+        ]
       : [
-        { color: 'from-blue-400 to-amber-600', x: '-20%', y: '-30%' },
-        { color: 'from-amber-600 to-pink-400', x: '50%', y: '-60%' },
-        { color: 'from-pink-400 to-orange-400', x: '80%', y: '10%' },
-      ];
+          { color: 'from-blue-400 to-amber-600', x: '-20%', y: '-30%' },
+          { color: 'from-amber-600 to-pink-400', x: '50%', y: '-60%' },
+          { color: 'from-pink-400 to-orange-400', x: '80%', y: '10%' },
+        ];
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden">

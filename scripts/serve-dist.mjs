@@ -37,13 +37,31 @@ const MIME = {
   '.br': 'application/brotli',
 };
 
-async function sendFile(res, filePath, status = 200) {
-  const body = await fs.readFile(filePath);
+async function sendFile(req, res, filePath, status = 200) {
   const ext = path.extname(filePath).toLowerCase();
-  res.writeHead(status, {
+  const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
-  });
+    Vary: 'Accept-Encoding',
+  };
+
+  const compressible = ['.html', '.js', '.css', '.json', '.xml', '.txt'].includes(ext);
+  const accept = String(req.headers['accept-encoding'] || '');
+  const candidates = [];
+  if (compressible && accept.includes('br')) candidates.push(`${filePath}.br`);
+  if (compressible && (accept.includes('br') || accept.includes('gzip'))) {
+    candidates.push(`${filePath}.gz`);
+  }
+
+  for (const candidate of candidates) {
+    if (!(await exists(candidate))) continue;
+    headers['Content-Encoding'] = candidate.endsWith('.br') ? 'br' : 'gzip';
+    res.writeHead(status, headers);
+    return res.end(await fs.readFile(candidate));
+  }
+
+  const body = await fs.readFile(filePath);
+  res.writeHead(status, headers);
   res.end(body);
 }
 
@@ -62,7 +80,7 @@ const server = http.createServer(async (req, res) => {
     // Dynamic routes fall back to the neutral SPA shell.
     if (/^\/(vehicle|product)\/[^/]+\/?$/.test(pathname)) {
       const shell = path.join(DIST, 'spa-shell.html');
-      if (await exists(shell)) return sendFile(res, shell);
+      if (await exists(shell)) return sendFile(req, res, shell);
     }
 
     if (pathname.endsWith('/')) pathname = pathname.slice(0, -1);
@@ -76,13 +94,13 @@ const server = http.createServer(async (req, res) => {
     for (const candidate of candidates) {
       if (await exists(candidate)) {
         const stat = await fs.stat(candidate);
-        if (stat.isFile()) return sendFile(res, candidate);
+        if (stat.isFile()) return sendFile(req, res, candidate);
       }
     }
 
     // Unknown path: real 404 with the prerendered not-found page.
     const notFound = path.join(DIST, '404.html');
-    if (await exists(notFound)) return sendFile(res, notFound, 404);
+    if (await exists(notFound)) return sendFile(req, res, notFound, 404);
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
   } catch (error) {

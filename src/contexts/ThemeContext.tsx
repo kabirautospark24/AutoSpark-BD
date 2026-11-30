@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+  useMemo,
+  useCallback,
+} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -33,7 +41,8 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
           return stored as Theme;
         }
         // Respect OS preference for first visit
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+          return 'light';
       }
     } catch {
       /* storage unavailable: fall through to default */
@@ -42,7 +51,11 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   });
 
   useEffect(() => {
-    try { localStorage.setItem('theme', theme); } catch { /* storage unavailable (private mode): ignore */ }
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* storage unavailable (private mode): ignore */
+    }
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
@@ -59,9 +72,5 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
 
   const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

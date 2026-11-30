@@ -33,18 +33,22 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     const paymentReason = result.ok ? undefined : result.reason;
 
+    let persisted = true;
     if (result.ok) {
-      await updateOrderStatus(tran, 'paid', {
+      persisted = await updateOrderStatus(tran, 'paid', {
         val_id: String(val_id),
         gateway_status: String(result.check.raw?.status ?? status ?? 'VALID'),
       });
     } else if (paymentReason !== 'amount') {
-      await updateOrderStatus(tran, 'failed', { val_id: String(val_id), gateway_status: String(status ?? 'FAILED') });
+      persisted = await updateOrderStatus(tran, 'failed', {
+        val_id: String(val_id),
+        gateway_status: String(status ?? 'FAILED'),
+      });
     }
 
-    console.log('[payment/ipn]', { tran, verified: result.ok, reason: paymentReason });
+    console.log('[payment/ipn]', { tran, verified: result.ok && persisted, reason: paymentReason });
     setCors(response, origin);
-    return response.status(200).json({ received: true, verified: result.ok, tran_id });
+    return response.status(200).json({ received: true, verified: result.ok && persisted, tran_id });
   } catch {
     setCors(response, origin);
     return response.status(500).json({ error: 'Server error' });
