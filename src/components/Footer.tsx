@@ -44,11 +44,12 @@ export const Footer = () => {
           <div className="lg:col-span-4">
             <Link to="/" className="inline-flex items-center gap-3 mb-8">
               <img
-                src={`${import.meta.env.BASE_URL}logo/logoAS3.svg`}
+                src={`${import.meta.env.BASE_URL}logo/logo-new.svg`}
                 alt={t('site.title')}
                 className="h-12 w-12"
                 width={48}
                 height={48}
+                loading="lazy"
               />
               <span className="font-display text-xl font-bold tracking-tight text-foreground">
                 {t('site.title')}

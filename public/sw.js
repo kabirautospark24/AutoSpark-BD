@@ -1,8 +1,7 @@
 // Service Worker — Cache-first for static assets, network-first for API calls
 // Bump CACHE_VERSION when deploying breaking changes to cached assets.
-// Old caches are cleaned up on activate. v3: prerendered per-route HTML, new
-// favicon set and share images.
-const CACHE_VERSION = 'v4';
+// Old caches are cleaned up on activate. v5: lightweight logo asset.
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `autospark-${CACHE_VERSION}`;
 
 // Assets to precache on install (only lightweight critical assets)
@@ -13,7 +12,7 @@ const PRECACHE_URLS = [
   '/favicon-32x32.png',
   '/apple-touch-icon.png',
   '/og/og-default.png',
-  '/logo/logoAS3.svg',
+  '/logo/logo-new.svg',
   '/site.webmanifest',
 ];
 
