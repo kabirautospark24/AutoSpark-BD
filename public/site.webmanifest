@@ -19,7 +19,7 @@
       "type": "image/png"
     },
     {
-      "src": "/favicon.svg",
+      "src": "/logo/as.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

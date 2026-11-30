@@ -274,11 +274,16 @@ export default function FeaturedVehicles({
   const bn = language === 'bn';
   const lang = (bn ? 'bn' : 'en') as 'en' | 'bn';
 
-  // DB rows first; curated slides keep the section alive when the DB is empty.
-  const source = useMemo(
-    () => (vehicles && vehicles.length > 0 ? vehicles : carSlides.map(slideToVehicle)),
-    [vehicles]
-  );
+  // DB rows first; curated slides fill in so the grid always shows at least 10 vehicles.
+  const MIN_FEATURED_DISPLAY = 11; // 1 hero (2 cols) + 10 grid cards (5 rows of 2)
+  const source = useMemo(() => {
+    const fallback = carSlides.map(slideToVehicle);
+    if (!vehicles || vehicles.length === 0) return fallback;
+    if (vehicles.length >= MIN_FEATURED_DISPLAY) return vehicles;
+    const seen = new Set(vehicles.map((v) => v.id));
+    const extras = fallback.filter((v) => !seen.has(v.id));
+    return [...vehicles, ...extras];
+  }, [vehicles]);
 
   const filtered = useMemo(() => {
     const list = source.filter((v) => matchesFilter(v, filter));
@@ -286,7 +291,7 @@ export default function FeaturedVehicles({
     if (sort === 'price-asc') sorted.sort((a, b) => a.price - b.price);
     else if (sort === 'price-desc') sorted.sort((a, b) => b.price - a.price);
     else if (sort === 'newest') sorted.sort((a, b) => b.year - a.year);
-    return sorted.slice(0, 6);
+    return sorted.slice(0, MIN_FEATURED_DISPLAY);
   }, [source, filter, sort]);
 
   const [hero, ...rest] = filtered;

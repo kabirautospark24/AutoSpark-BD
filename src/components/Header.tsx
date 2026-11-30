@@ -179,11 +179,11 @@ export const Header = () => {
               className="group flex shrink-0 items-center gap-3"
             >
               <img
-                src={`${import.meta.env.BASE_URL}logo/logo-new.svg`}
+                src={`${import.meta.env.BASE_URL}logo/logoAS3.svg`}
                 alt="Auto Spark BD"
-                width={40}
+                width={48}
                 height={40}
-                className={`h-9 w-9 lg:h-10 lg:w-10 ${isTransparent ? 'brightness-0 invert' : ''}`}
+                className="h-9 w-auto object-contain lg:h-10"
               />
               <span className="font-display text-base font-bold tracking-tight sm:text-lg">
                 {t('site.title')}

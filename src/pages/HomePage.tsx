@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -8,6 +8,13 @@ import type { Testimonial, Vehicle } from '../types';
 import { carSlides } from '../data/carSlides';
 import { LazySection } from '../components/LazySection';
 import FeaturedVehicles from '../components/home/FeaturedVehicles';
+import { TrustStrip } from '../components/home/TrustStrip';
+import { CarMatcher } from '../components/home/CarMatcher';
+import { FinanceCalculator } from '../components/home/FinanceCalculator';
+import { ImportJourney } from '../components/home/ImportJourney';
+import { OwnershipBento } from '../components/home/OwnershipBento';
+import { SparkPilotSpotlight } from '../components/home/SparkPilotSpotlight';
+import { FaqSection } from '../components/home/FaqSection';
 import { ScrollReveal } from '../components/motion';
 
 type Translation = (key: string) => string;
@@ -234,7 +241,7 @@ export const HomePage = () => {
         .select('*, images:vehicle_images(*)')
         .eq('is_featured', true)
         .eq('is_available', true)
-        .limit(6);
+        .limit(12);
       if (error) {
         if (import.meta.env.DEV) console.warn('fetchFeaturedVehicles supabase error:', error);
         setFeaturedVehicles([]);
@@ -309,6 +316,8 @@ export const HomePage = () => {
         </button>
       </section>
 
+      <TrustStrip language={language} />
+
       <div ref={featuredSectionRef} id="featured" className="scroll-mt-24">
         <LazySection minHeight="500px" rootMargin="300px">
           <FeaturedVehicles
@@ -320,12 +329,14 @@ export const HomePage = () => {
         </LazySection>
       </div>
 
+      <CarMatcher language={language} />
+
       <section className="border-y border-border bg-background">
         <div className="container">
           <ScrollReveal className="py-20 sm:py-28">
             <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
               <div>
-                <Eyebrow>{language === 'en' ? '01 / Begin' : '০১ / শুরু'}</Eyebrow>
+                <Eyebrow>{language === 'en' ? '02 / Begin' : '০২ / শুরু'}</Eyebrow>
                 <h2 className="max-w-2xl font-display text-[clamp(2rem,4vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.045em] text-foreground">
                   {language === 'en'
                     ? 'Choose how you want to begin.'
@@ -398,11 +409,13 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <section className="bg-card py-20 sm:py-28">
+      <FinanceCalculator language={language} />
+
+      <section className="bg-background py-20 sm:py-28">
         <div className="container">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <Eyebrow>{language === 'en' ? '02 / Brands' : '০২ / ব্র্যান্ড'}</Eyebrow>
+              <Eyebrow>{language === 'en' ? '04 / Brands' : '০৪ / ব্র্যান্ড'}</Eyebrow>
               <h2 className="max-w-2xl font-display text-[clamp(2rem,4vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.045em] text-foreground">
                 {language === 'en' ? 'Familiar names. Clear choices.' : 'চেনা নাম। স্পষ্ট পছন্দ।'}
               </h2>
@@ -438,10 +451,12 @@ export const HomePage = () => {
         </div>
       </section>
 
+      <ImportJourney language={language} />
+
       <section className="bg-background py-20 sm:py-28">
         <div className="container grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <Eyebrow>{language === 'en' ? '03 / Standard' : '০৩ / মানদণ্ড'}</Eyebrow>
+            <Eyebrow>{language === 'en' ? '06 / Standard' : '০৬ / মানদণ্ড'}</Eyebrow>
             <h2 className="font-display text-[clamp(2rem,4vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.045em] text-foreground">
               {language === 'en'
                 ? 'A considered way to buy and maintain.'
@@ -490,10 +505,12 @@ export const HomePage = () => {
         </div>
       </section>
 
+      <OwnershipBento language={language} hours={t('contact.hours_value')} />
+
       {testimonials.length > 0 && (
-        <section className="bg-card py-20 sm:py-28">
+        <section className="bg-background py-20 sm:py-28">
           <div className="container">
-            <Eyebrow>{language === 'en' ? '04 / Owners' : '০৪ / মালিক'}</Eyebrow>
+            <Eyebrow>{language === 'en' ? '08 / Owners' : '০৮ / মালিক'}</Eyebrow>
             <h2 className="max-w-3xl font-display text-[clamp(2rem,4vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.045em] text-foreground">
               {language === 'en' ? 'In their words.' : 'তাদের কথায়।'}
             </h2>
@@ -526,10 +543,14 @@ export const HomePage = () => {
         </section>
       )}
 
+      <SparkPilotSpotlight language={language} />
+
+      <FaqSection language={language} hours={t('contact.hours_value')} />
+
       <section className="bg-background py-20 sm:py-28">
         <div className="container grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <Eyebrow>{language === 'en' ? '05 / Visit' : '০৫ / সাক্ষাৎ'}</Eyebrow>
+            <Eyebrow>{language === 'en' ? '11 / Visit' : '১১ / সাক্ষাৎ'}</Eyebrow>
             <h2 className="font-display text-[clamp(2rem,4vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.045em] text-foreground">
               {language === 'en' ? 'See the cars in person.' : 'গাড়িগুলো সামনাসামনি দেখুন।'}
             </h2>
@@ -621,7 +642,7 @@ export const HomePage = () => {
           <div>
             <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/80 sm:text-[11px]">
               <span className="h-px w-8 bg-white/80" aria-hidden="true" />
-              {language === 'en' ? '06 / Next step' : '০৬ / পরবর্তী পদক্ষেপ'}
+              {language === 'en' ? '12 / Next step' : '১২ / পরবর্তী পদক্ষেপ'}
             </p>
             <h2 className="max-w-3xl font-display text-[clamp(2.4rem,5vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.05em] text-white">
               {language === 'en' ? 'Find the car. Make the call.' : 'গাড়ি খুঁজুন। সিদ্ধান্ত নিন।'}
