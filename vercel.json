@@ -11,12 +11,6 @@
     { "source": "/brands/:id", "destination": "/spa-shell" }
   ],
   "redirects": [
-    {
-      "source": "/(.*)",
-      "has": [{ "type": "host", "value": "autosparkbd.com" }],
-      "destination": "https://www.autosparkbd.com/$1",
-      "permanent": true
-    },
     { "source": "/shop", "destination": "/accessories", "permanent": true },
     { "source": "/toyota", "destination": "/brands/toyota", "permanent": true },
     { "source": "/honda", "destination": "/brands/honda", "permanent": true },
