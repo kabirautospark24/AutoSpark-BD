@@ -1,6 +1,5 @@
-import React from 'react';
-import { Card } from '../../components/ui/Card';
-import { Linkedin, Facebook, Phone, Globe } from 'lucide-react';
+import type { FC } from 'react';
+import { Facebook, Globe, Linkedin, Phone } from 'lucide-react';
 
 type Person = {
   name: string;
@@ -14,114 +13,98 @@ type Person = {
   website?: string;
 };
 
-const TeamCard: React.FC<{
+const TeamCard: FC<{
   person: Person;
+  index: number;
   language: string;
-  theme: string;
   showroom: { website: string; youtube: string; phone: string };
-}> = ({ person, language: _language, theme, showroom }) => {
+}> = ({ person, index, language, showroom }) => {
+  const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=0a0a0a&color=f03a4a&size=480`;
+  const buildUrl = (base: string, width: number) =>
+    base.includes('?') ? base : `${base}?auto=compress&cs=tinysrgb&w=${width}&fm=webp`;
+  const remote = person.image?.startsWith('http') ?? false;
+  const src = person.image ? (remote ? buildUrl(person.image, 600) : person.image) : fallback;
+  const srcSet =
+    person.image && remote && !person.image.includes('?')
+      ? `${buildUrl(person.image, 320)} 320w, ${buildUrl(person.image, 640)} 640w`
+      : undefined;
+
+  const linkClass =
+    'inline-flex h-9 w-9 items-center justify-center border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary';
+
   return (
-    <Card
-      className={`p-4 sm:p-6 ${theme === 'dark' ? 'bg-gray-900/50 border-gray-800' : 'bg-white'} overflow-hidden group hover:shadow-xl transition-all duration-300`}
-    >
-      <div className="flex flex-col md:flex-row md:items-center gap-4">
-        <div className="relative w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 mx-auto md:mx-0 flex-shrink-0">
-          {/* Normalize remote image URLs and provide a local fallback */}
-          {person.image ? (
-            (() => {
-              const isRemote = person.image.startsWith('http');
-              // Fix: don't double-append query string if URL already has params (Farhan/Abu Hasan URLs already contain ?auto=...)
-              const buildUrl = (base: string, w: number) => {
-                if (base.includes('?')) return base; // already has query, use as-is
-                return `${base}?auto=compress&cs=tinysrgb&w=${w}&fm=webp`;
-              };
-              const src = isRemote ? buildUrl(person.image, 600) : person.image;
-              const srcSet =
-                isRemote && !person.image.includes('?')
-                  ? `${buildUrl(person.image, 300)} 300w, ${buildUrl(person.image, 600)} 600w`
-                  : undefined;
-              const fallbackSrc = `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=0D8ABC&color=fff&size=208`;
-              return (
-                <img
-                  src={src}
-                  alt={person.name}
-                  className="w-full h-full rounded-full object-cover border-3 border-[#D6001C]/30 group-hover:border-[#D6001C] transition-colors duration-300 bg-gray-800"
-                  loading="lazy"
-                  width={208}
-                  height={208}
-                  decoding="async"
-                  onError={(e) => {
-                    const t = e.currentTarget as HTMLImageElement;
-                    if (t.src !== fallbackSrc) t.src = fallbackSrc;
-                  }}
-                  {...(srcSet ? { srcSet, sizes: '(max-width: 640px) 160px, 208px' } : {})}
-                />
-              );
-            })()
-          ) : (
-            <img
-              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=0D8ABC&color=fff&size=208`}
-              alt={person.name}
-              className="w-full h-full rounded-full object-cover border-3 border-[#D6001C]/30"
-              loading="lazy"
-              width={208}
-              height={208}
-              decoding="async"
-            />
-          )}
-        </div>
-        <div className="text-center md:text-left flex-1">
-          <span className="text-[#D6001C] font-bold text-xs sm:text-sm">{person.title || ''}</span>
-          <h4
-            className={`text-lg sm:text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'} mt-1`}
+    <article className="group flex h-full flex-col border border-border bg-card transition-colors duration-200 hover:border-primary/50">
+      <div className="relative aspect-square overflow-hidden border-b border-border bg-muted">
+        <img
+          src={src}
+          srcSet={srcSet}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          alt={person.name}
+          className="h-full w-full object-cover object-top grayscale-[12%] transition-[filter,transform] duration-500 group-hover:scale-[1.02] group-hover:grayscale-0"
+          loading="lazy"
+          decoding="async"
+          width={640}
+          height={640}
+          onError={(event) => {
+            const image = event.currentTarget;
+            if (image.src !== fallback) image.src = fallback;
+          }}
+        />
+        <span className="absolute left-4 top-4 bg-background/90 px-2 py-1 text-[10px] font-semibold tracking-[0.2em] text-foreground">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary dark:text-brand-red-light">
+          {person.title || person.role}
+        </p>
+        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground">
+          {person.name}
+        </h3>
+        <p className="mt-1 text-sm font-medium text-foreground">{person.role}</p>
+        {person.bio && (
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>
+        )}
+
+        <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-5">
+          <a
+            href={person.linkedin || `https://${showroom.website}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+            aria-label={`${language === 'bn' ? 'লিংকডইন' : 'LinkedIn'} — ${person.name}`}
           >
-            {person.name}
-          </h4>
-          <p className="text-[#D6001C] font-semibold text-xs sm:text-sm mb-2">{person.role}</p>
-          <p
-            className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-xs sm:text-sm`}
+            <Linkedin className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={person.facebook || showroom.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+            aria-label={`${language === 'bn' ? 'ফেসবুক' : 'Facebook'} — ${person.name}`}
           >
-            {person.bio}
-          </p>
-          <div className="flex justify-center md:justify-start gap-2 mt-3">
-            <a
-              href={person.linkedin || `https://${showroom.website}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 rounded-full bg-[#D6001C]/10 flex items-center justify-center hover:bg-[#D6001C] hover:text-white transition-colors"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-            <a
-              href={person.facebook || showroom.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 rounded-full bg-[#D6001C]/10 flex items-center justify-center hover:bg-[#D6001C] hover:text-white transition-colors"
-              aria-label="Facebook"
-            >
-              <Facebook className="w-4 h-4" />
-            </a>
-            <a
-              href={`tel:${person.phone || showroom.phone}`}
-              className="w-8 h-8 rounded-full bg-[#D6001C]/10 flex items-center justify-center hover:bg-[#D6001C] hover:text-white transition-colors"
-              aria-label="Phone"
-            >
-              <Phone className="w-4 h-4" />
-            </a>
-            <a
-              href={person.website || `https://${showroom.website}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 rounded-full bg-[#D6001C]/10 flex items-center justify-center hover:bg-[#D6001C] hover:text-white transition-colors"
-              aria-label="Website"
-            >
-              <Globe className="w-4 h-4" />
-            </a>
-          </div>
+            <Facebook className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={`tel:${person.phone || showroom.phone}`}
+            className={linkClass}
+            aria-label={`${language === 'bn' ? 'ফোন' : 'Phone'} — ${person.name}`}
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={person.website || `https://${showroom.website}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+            aria-label={`${language === 'bn' ? 'ওয়েবসাইট' : 'Website'} — ${person.name}`}
+          >
+            <Globe className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </div>
-    </Card>
+    </article>
   );
 };
 

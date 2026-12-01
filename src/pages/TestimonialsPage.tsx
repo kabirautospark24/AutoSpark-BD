@@ -1,27 +1,33 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Star,
-  Quote,
-  Search,
-  Filter,
-  // ChevronDown,
-  Car,
-  Calendar,
-  ThumbsUp,
   Award,
-  Shield,
+  Calendar,
+  Car,
+  Check,
+  Filter,
   Heart,
-  Share2,
-  Users,
-  Truck,
-  TrendingUp,
   MapPin,
   Phone,
+  Search,
+  Share2,
+  Shield,
+  Star,
+  ThumbsUp,
+  TrendingUp,
+  Users,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { Testimonial } from '../types';
+import { ScrollReveal } from '../components/motion';
+import {
+  EditorialCtaBand,
+  EditorialHero,
+  EditorialPrimaryLink,
+  EditorialSecondaryLink,
+  SectionHeading,
+} from '../components/editorial/Primitives';
 
 // ─── Extended Testimonial type for comprehensive display ───
 interface CustomerTestimonial extends Testimonial {
@@ -334,74 +340,45 @@ const CAR_DELIVERY_IMAGES: string[] = [
   '/car-delivery/27.webp',
 ];
 
-// ─── Star Rating Component ───
-const StarRating = ({ rating, size = 16 }: { rating: number; size?: number }) => (
-  <div className="flex items-center gap-0.5">
+const WHATSAPP_SHARE_URL =
+  'https://wa.me/8801760401605?text=I%20want%20to%20share%20my%20Auto%20Spark%20experience';
+const GOOGLE_REVIEW_URL = 'https://g.page/r/CaGm-WIYxMhGEBM/review';
+
+type SortOption = 'newest' | 'highest' | 'lowest' | 'helpful';
+type FilterRating = 0 | 1 | 2 | 3 | 4 | 5;
+
+const localize = (language: string, en: string, bn: string) => (language === 'bn' ? bn : en);
+
+const displayName = (testimonial: CustomerTestimonial, language: string) =>
+  language === 'bn' && testimonial.customer_name_bn
+    ? testimonial.customer_name_bn
+    : testimonial.customer_name;
+
+const reviewText = (testimonial: CustomerTestimonial, language: string) =>
+  language === 'bn' && testimonial.review_bn ? testimonial.review_bn : testimonial.review_en;
+
+const formatDate = (value: string | undefined, language: string) =>
+  value
+    ? new Date(value).toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+      })
+    : '';
+
+// ─── Editorial review primitives ────────────────────────────────
+
+const StarRating = ({ rating, size = 14 }: { rating: number; size?: number }) => (
+  <div className="flex items-center gap-0.5" aria-label={`${rating} / 5`}>
     {[1, 2, 3, 4, 5].map((star) => (
       <Star
         key={star}
         className={star <= rating ? 'fill-primary text-primary' : 'text-muted-foreground/40'}
         size={size}
+        aria-hidden="true"
       />
     ))}
   </div>
 );
-
-// ─── Typewriter (fast, looping) ───
-const Typewriter: React.FC<{
-  text: string;
-  speed?: number;
-  pause?: number;
-  className?: string;
-}> = ({ text, speed = 25, pause = 900, className = '' }) => {
-  const [pos, setPos] = useState(0);
-  const indexRef = useRef(0);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    // clear any existing timers
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    indexRef.current = 0;
-    setPos(0);
-
-    const tick = () => {
-      indexRef.current += 1;
-      if (indexRef.current <= text.length) {
-        setPos(indexRef.current);
-        timerRef.current = window.setTimeout(tick, speed);
-      } else {
-        // finished typing; pause, then restart
-        timerRef.current = window.setTimeout(() => {
-          indexRef.current = 0;
-          setPos(0);
-          timerRef.current = window.setTimeout(tick, speed);
-        }, pause);
-      }
-    };
-
-    // start typing
-    timerRef.current = window.setTimeout(tick, speed);
-
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, [text, speed, pause]);
-
-  return (
-    <span className={className} aria-hidden={false}>
-      {text.slice(0, pos)}
-      <motion.span
-        aria-hidden
-        initial={{ opacity: 1 }}
-        animate={{ opacity: [0, 1, 0] }}
-        transition={{ repeat: Infinity, duration: 0.7 }}
-        className="inline-block w-[1ch]"
-      >
-        |
-      </motion.span>
-    </span>
-  );
-};
 
 const StatsOverview = ({
   testimonials,
@@ -443,20 +420,22 @@ const StatsOverview = ({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
-      {stats.map((stat, i) => (
-        <motion.div
-          key={stat.label}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: i * 0.1 }}
-          viewport={{ once: true }}
-          className="rounded-2xl border border-border bg-card p-5 text-center shadow-sm md:p-6"
-        >
-          <stat.icon className="mx-auto mb-3 h-8 w-8 text-primary" />
-          <div className="mb-1 text-2xl font-bold text-foreground md:text-3xl">{stat.value}</div>
-          <div className="text-sm text-muted-foreground">{stat.label}</div>
-        </motion.div>
+    <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      {stats.map((stat, index) => (
+        <ScrollReveal key={stat.label} className="bg-card p-7 sm:p-9" delay={index * 0.04}>
+          <div className="flex items-start justify-between">
+            <stat.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span className="text-[10px] font-semibold tracking-[0.24em] text-muted-foreground">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          </div>
+          <p className="mt-12 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            {stat.value}
+          </p>
+          <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+            {stat.label}
+          </p>
+        </ScrollReveal>
       ))}
     </div>
   );
@@ -476,226 +455,186 @@ const RatingBreakdown = ({
   });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.5 }}
-      viewport={{ once: true }}
-      className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-    >
-      <h3 className="mb-4 text-lg font-semibold text-foreground">
-        {language === 'en' ? 'Rating Breakdown' : 'রেটিং বিশ্লেষণ'}
-      </h3>
-      <div className="space-y-3">
+    <div className="border border-border bg-card p-7">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
+        {localize(language, 'Rating Breakdown', 'রেটিং বিশ্লেষণ')}
+      </p>
+      <div className="mt-8 space-y-5">
         {breakdown.map((item) => (
-          <div key={item.rating} className="flex items-center gap-3">
-            <div className="flex w-14 shrink-0 items-center gap-1">
-              <span className="text-sm font-medium text-foreground">{item.rating}</span>
-              <Star className="fill-primary text-primary" size={14} />
+          <div key={item.rating}>
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-foreground">
+                {item.rating}
+                <Star className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />
+              </span>
+              <span className="tabular-nums text-muted-foreground">
+                {item.percent}% · {item.count}
+              </span>
             </div>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
-              <motion.div
-                className="h-full rounded-full bg-primary"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${item.percent}%` }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                viewport={{ once: true }}
-              />
+            <div className="h-[2px] bg-border">
+              <div className="h-full bg-primary" style={{ width: `${item.percent}%` }} />
             </div>
-            <span className="w-10 shrink-0 text-right text-sm text-muted-foreground">
-              {item.percent}%
-            </span>
           </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 };
 
-const FeaturedTestimonialCard = ({
+const FeaturedStory = ({
   testimonial: t,
   language,
+  onOpen,
 }: {
   testimonial: CustomerTestimonial;
   language: string;
+  onOpen?: () => void;
 }) => (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.95 }}
-    whileInView={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.6 }}
-    viewport={{ once: true }}
-    className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-lg"
-  >
-    <div className="absolute right-4 top-4 z-10">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-lg">
-        <Award size={12} />
-        {language === 'en' ? 'FEATURED' : 'ফিচার্ড'}
-      </span>
-    </div>
-
-    <div className="flex flex-col">
-      {t.vehicle_image && (
-        <div className="relative w-full">
-          <img
-            src={t.vehicle_image}
-            alt={t.vehicle_purchased || 'Vehicle'}
-            className="h-auto w-full object-contain"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-          {t.vehicle_purchased && (
-            <div className="absolute bottom-4 left-4">
-              <div className="flex items-center gap-2">
-                <Car size={16} className="text-primary" />
-                <span className="rounded-lg bg-card/80 px-2 py-1 text-sm font-semibold text-card-foreground backdrop-blur-sm">
-                  {t.vehicle_purchased} {t.vehicle_year && `(${t.vehicle_year})`}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="flex flex-col justify-center p-6 md:p-8">
-        <Quote className="mb-4 h-8 w-8 text-primary/30" />
-        <p className="mb-6 text-sm leading-relaxed text-muted-foreground md:text-base">
-          "{language === 'bn' && t.review_bn ? t.review_bn : t.review_en}"
-        </p>
-
-        {t.gallery && t.gallery.length > 0 && (
-          <div className="mb-4 flex items-center gap-3 overflow-x-auto">
-            {t.gallery.map((src, i) => (
-              <img
-                key={i}
-                src={src}
-                alt={`${language === 'bn' && t.customer_name_bn ? t.customer_name_bn : t.customer_name} - ${i + 1}`}
-                className="h-12 w-20 flex-shrink-0 rounded-md border border-border object-cover shadow-sm"
-                loading="lazy"
-                decoding="async"
-              />
-            ))}
-          </div>
-        )}
-
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-muted text-sm font-semibold text-primary">
-            {(language === 'bn' && t.customer_name_bn ? t.customer_name_bn : t.customer_name).slice(
-              0,
-              2
-            )}
-          </div>
-          <div className="flex-1">
-            <h4 className="font-semibold text-foreground">
-              {language === 'bn' && t.customer_name_bn ? t.customer_name_bn : t.customer_name}
-            </h4>
-            <div className="mt-0.5 flex items-center gap-2">
-              <StarRating rating={t.rating} size={14} />
-            </div>
-            {t.location && (
-              <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                <MapPin size={10} /> {t.location}
-              </p>
-            )}
-          </div>
-        </div>
+  <article className="grid bg-card lg:grid-cols-[1.05fr_1fr]">
+    <div className="relative min-h-[280px] bg-muted lg:min-h-[420px]">
+      <img
+        src={t.vehicle_image}
+        alt={t.vehicle_purchased || localize(language, 'Vehicle', 'গাড়ি')}
+        className="absolute inset-0 h-full w-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="absolute bottom-0 left-0 flex items-center gap-2 bg-black/80 px-4 py-3 text-xs text-white">
+        <Car className="h-4 w-4 text-primary" aria-hidden="true" />
+        <span>
+          {t.vehicle_purchased} {t.vehicle_year && `(${t.vehicle_year})`}
+        </span>
       </div>
     </div>
-  </motion.div>
+    <div className="flex flex-col p-7 sm:p-9">
+      <div className="flex items-start justify-between gap-6">
+        <span className="border border-primary px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">
+          {localize(language, 'Featured', 'ফিচার্ড')}
+        </span>
+        <StarRating rating={t.rating} size={13} />
+      </div>
+      <blockquote className="mt-10 font-display text-2xl font-medium leading-snug tracking-tight text-foreground sm:text-3xl">
+        “{reviewText(t, language)}”
+      </blockquote>
+      <div className="mt-8 flex flex-wrap gap-2">
+        {(t.tags || []).map((tag) => (
+          <span
+            key={tag}
+            className="border border-border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-6 border-t border-border pt-6">
+        <div>
+          <p className="font-display text-xl font-semibold tracking-tight text-foreground">
+            {displayName(t, language)}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {[t.customer_occupation, t.location].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        {onOpen && (
+          <button
+            type="button"
+            onClick={onOpen}
+            className="group inline-flex items-center gap-2 border-b border-border pb-1 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            {localize(language, 'Open full story', 'পুরো গল্প দেখুন')}
+            <span
+              className="transition-transform duration-300 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  </article>
 );
 
-const TestimonialCard = ({
+const ReviewCard = ({
   testimonial: t,
-  index,
   language,
+  liked,
+  shared,
   onLike,
+  onShare,
 }: {
   testimonial: CustomerTestimonial;
-  index: number;
   language: string;
+  liked: boolean;
+  shared: boolean;
   onLike: (id: string) => void;
+  onShare: (testimonial: CustomerTestimonial) => void;
 }) => {
   const [expanded, setExpanded] = useState(false);
-  const review = language === 'bn' && t.review_bn ? t.review_bn : t.review_en;
+  const review = reviewText(t, language);
   const shouldTruncate = review.length > 200;
-  const displayName =
-    language === 'bn' && t.customer_name_bn ? t.customer_name_bn : t.customer_name;
+  const display = displayName(t, language);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.95 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.1 }}
-      viewport={{ once: true, margin: '-50px' }}
-      className="group relative overflow-hidden rounded-3xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl"
-    >
-      {t.vehicle_image && (
-        <div className="relative w-full overflow-hidden">
-          <img
-            src={t.vehicle_image}
-            alt={t.vehicle_purchased || 'Vehicle'}
-            className="h-auto w-full object-contain transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
-          {t.vehicle_purchased && (
-            <div className="absolute bottom-3 left-3">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-card/80 px-2.5 py-1 text-xs font-semibold text-card-foreground backdrop-blur-sm">
-                <Car size={12} className="text-primary" />
-                {t.vehicle_purchased} {t.vehicle_year && `'${String(t.vehicle_year).slice(2)}`}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
+    <article id={`review-${t.id}`} className="group flex h-full flex-col bg-card">
+      <div className="relative aspect-[4/3] bg-muted">
+        <img
+          src={t.vehicle_image}
+          alt={t.vehicle_purchased || localize(language, 'Vehicle', 'গাড়ি')}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="absolute bottom-0 left-0 bg-card px-3 py-2 text-[11px] font-semibold text-card-foreground">
+          {t.vehicle_purchased} {t.vehicle_year && `’${String(t.vehicle_year).slice(2)}`}
+        </span>
+      </div>
 
-      <div className="p-5">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-muted text-xs font-semibold text-primary">
-            {displayName.slice(0, 2)}
-          </div>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-start gap-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-border bg-muted text-xs font-semibold text-foreground">
+            {display.slice(0, 2)}
+          </span>
           <div className="min-w-0 flex-1">
-            <h4 className="truncate text-sm font-semibold text-foreground">{displayName}</h4>
-            <div className="flex items-center gap-2 text-muted-foreground">
-              {t.customer_occupation && <span className="text-xs">{t.customer_occupation}</span>}
+            <h3 className="truncate font-display text-lg font-semibold tracking-tight text-foreground">
+              {display}
+            </h3>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {t.customer_occupation && <span>{t.customer_occupation}</span>}
               {t.location && (
-                <span className="flex items-center gap-0.5 text-xs">
-                  <MapPin size={9} /> {t.location}
+                <span className="flex items-center gap-1">
+                  <MapPin className="h-3 w-3" aria-hidden="true" />
+                  {t.location}
                 </span>
               )}
-            </div>
+            </p>
           </div>
-          <StarRating rating={t.rating} size={13} />
+          <StarRating rating={t.rating} size={12} />
         </div>
 
-        <div className="mb-3">
-          <Quote className="mb-1 h-4 w-4 text-primary/30" />
+        <div className="mt-6 flex-1">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {shouldTruncate && !expanded ? `${review.slice(0, 200)}...` : review}
+            {shouldTruncate && !expanded ? `${review.slice(0, 200)}…` : review}
           </p>
           {shouldTruncate && (
             <button
-              onClick={() => setExpanded(!expanded)}
-              className="mt-1 text-xs font-medium text-primary hover:text-primary/80"
+              type="button"
+              onClick={() => setExpanded((value) => !value)}
+              className="mt-3 border-b border-border pb-1 text-xs font-semibold text-primary transition-colors hover:border-primary"
             >
               {expanded
-                ? language === 'en'
-                  ? 'Show less'
-                  : 'কম দেখুন'
-                : language === 'en'
-                  ? 'Read more'
-                  : 'আরও পড়ুন'}
+                ? localize(language, 'Show less', 'কম দেখুন')
+                : localize(language, 'Read more', 'আরও পড়ুন')}
             </button>
           )}
         </div>
 
         {t.tags && t.tags.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {t.tags.map((tag) => (
+          <div className="mt-6 flex flex-wrap gap-1.5">
+            {t.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                className="border border-border px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
               >
                 {tag}
               </span>
@@ -703,39 +642,47 @@ const TestimonialCard = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-border pt-3 text-muted-foreground">
-          <span className="text-xs">
-            <Calendar size={11} className="mr-1 inline" />
-            {t.purchase_date
-              ? new Date(t.purchase_date).toLocaleDateString(
-                  language === 'bn' ? 'bn-BD' : 'en-US',
-                  { year: 'numeric', month: 'short' }
-                )
-              : new Date(t.created_at).toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                })}
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Calendar className="h-3 w-3" aria-hidden="true" />
+            {formatDate(t.purchase_date || t.created_at, language)}
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <button
+              type="button"
               onClick={() => onLike(t.id)}
-              className="flex items-center gap-1 text-xs transition-colors hover:text-primary"
+              aria-pressed={liked}
+              aria-label={localize(
+                language,
+                'Mark review as helpful',
+                'রিভিউটি সহায়ক হিসেবে চিহ্নিত করুন'
+              )}
+              className={`inline-flex items-center gap-1.5 transition-colors hover:text-primary ${
+                liked ? 'text-primary' : ''
+              }`}
             >
-              <ThumbsUp size={12} /> {t.helpful_count || 0}
+              <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+              <span className="tabular-nums">{t.helpful_count || 0}</span>
             </button>
-            <button className="text-xs transition-colors hover:text-primary">
-              <Share2 size={12} />
+            <button
+              type="button"
+              onClick={() => onShare(t)}
+              aria-label={localize(language, 'Share review', 'রিভিউ শেয়ার করুন')}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+            >
+              {shared ? (
+                <Check className="h-3 w-3 text-primary" aria-hidden="true" />
+              ) : (
+                <Share2 className="h-3 w-3" aria-hidden="true" />
+              )}
+              <span>{shared ? localize(language, 'Copied', 'কপি হয়েছে') : ''}</span>
             </button>
           </div>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 };
-
-// ─── Filter/Sort Controls ───
-type SortOption = 'newest' | 'highest' | 'lowest' | 'helpful';
-type FilterRating = 0 | 1 | 2 | 3 | 4 | 5;
 
 // ═══════════════════════════════════════════════════════
 // ─── MAIN PAGE COMPONENT ───
@@ -752,7 +699,8 @@ export const TestimonialsPage = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedTestimonial, setSelectedTestimonial] = useState<CustomerTestimonial | null>(null);
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
-  const topRef = useRef<HTMLDivElement>(null);
+  const [sharedId, setSharedId] = useState<string | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
 
   // Fetch testimonials: tries Supabase first, falls back to mock data
   useEffect(() => {
@@ -783,29 +731,51 @@ export const TestimonialsPage = () => {
     fetchTestimonials();
   }, []);
 
+  // Keep the story dialog keyboard-accessible and prevent background scroll.
+  useEffect(() => {
+    if (!selectedTestimonial) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedTestimonial(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedTestimonial]);
+
+  useEffect(
+    () => () => {
+      if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
+    },
+    []
+  );
+
   // Filter & sort logic
   const filteredTestimonials = useMemo(() => {
     let result = [...testimonials];
 
-    // Search filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(
         (t) =>
           t.customer_name.toLowerCase().includes(q) ||
+          (t.customer_name_bn || '').includes(q) ||
           t.review_en.toLowerCase().includes(q) ||
+          (t.review_bn || '').includes(q) ||
           (t.vehicle_purchased || '').toLowerCase().includes(q) ||
+          (t.vehicle_model || '').toLowerCase().includes(q) ||
           (t.location || '').toLowerCase().includes(q) ||
           (t.tags || []).some((tag) => tag.toLowerCase().includes(q))
       );
     }
 
-    // Rating filter
     if (filterRating > 0) {
       result = result.filter((t) => t.rating === filterRating);
     }
 
-    // Sort
     switch (sortBy) {
       case 'newest':
         result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -839,6 +809,7 @@ export const TestimonialsPage = () => {
         : 'জমা দেওয়া রিভিউ';
 
   const handleLike = (id: string) => {
+    const wasLiked = likedIds.has(id);
     setLikedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -847,496 +818,410 @@ export const TestimonialsPage = () => {
     });
     setTestimonials((prev) =>
       prev.map((t) =>
-        t.id === id
-          ? { ...t, helpful_count: (t.helpful_count || 0) + (likedIds.has(id) ? -1 : 1) }
-          : t
+        t.id === id ? { ...t, helpful_count: (t.helpful_count || 0) + (wasLiked ? -1 : 1) } : t
       )
     );
   };
 
+  const handleShare = async (testimonial: CustomerTestimonial) => {
+    const url = `${window.location.origin}${window.location.pathname}#review-${testimonial.id}`;
+    const text = `${displayName(testimonial, language)} — ${reviewText(testimonial, language)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Auto Spark BD', text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setSharedId(testimonial.id);
+      if (shareTimerRef.current) window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = window.setTimeout(() => setSharedId(null), 2000);
+    } catch {
+      // Sharing was cancelled or unavailable; leave the card unchanged.
+    }
+  };
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setFilterRating(0);
+  };
+
   return (
-    <div ref={topRef} className="min-h-screen bg-background text-foreground">
-      <section className="relative overflow-hidden pb-12 pt-24 md:pb-16 md:pt-32">
-        <div className="absolute inset-0 bg-gradient-to-br from-background via-card to-background" />
-        <div className="absolute -right-20 top-10 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+    <div className="min-h-dvh bg-background text-foreground">
+      <EditorialHero
+        eyebrow={sourceLabel}
+        title={
+          language === 'en' ? (
+            <>
+              Customer <span className="text-primary">Reviews</span>
+            </>
+          ) : (
+            <>
+              গ্রাহক <span className="text-primary">রিভিউ</span>
+            </>
+          )
+        }
+        description={
+          language === 'en'
+            ? `Review vehicle purchases and delivery experiences from Auto Spark BD. ${sourceLabel} are shown here.`
+            : `অটো স্পার্ক বিডি থেকে গাড়ি কেনা ও ডেলিভারির অভিজ্ঞতা দেখুন। এখানে ${sourceLabel} দেখানো হয়।`
+        }
+        meta={localize(language, 'Rajshahi · Delivery records', 'রাজশাহী · ডেলিভারি রেকর্ড')}
+      >
+        <div className="mt-10 flex flex-wrap gap-3">
+          <EditorialPrimaryLink href={WHATSAPP_SHARE_URL}>
+            {localize(language, 'Share your story', 'আপনার গল্প শেয়ার করুন')}
+          </EditorialPrimaryLink>
+          <EditorialSecondaryLink href={GOOGLE_REVIEW_URL}>
+            {localize(language, 'Google Review', 'গুগল রিভিউ')}
+          </EditorialSecondaryLink>
+        </div>
+      </EditorialHero>
 
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            className="text-center max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-2"
-            >
-              <Star className="fill-primary text-primary" size={16} />
-              <span className="text-sm font-semibold text-primary">{sourceLabel}</span>
-            </motion.div>
-
-            <h1 className="mb-4 text-3xl font-bold sm:text-4xl md:text-5xl lg:text-6xl">
-              {language === 'en' ? (
-                <>
-                  Customer <span className="text-primary">Reviews</span>
-                </>
-              ) : (
-                <>
-                  গ্রাহক <span className="text-primary">রিভিউ</span>
-                </>
-              )}
-            </h1>
-
-            <p className="mx-auto mb-8 max-w-2xl text-base text-muted-foreground md:text-lg">
-              {language === 'en'
-                ? `Review vehicle purchases and delivery experiences from Auto Spark BD. ${sourceLabel} are shown here.`
-                : `অটো স্পার্ক বিডি থেকে গাড়ি কেনা ও ডেলিভারির অভিজ্ঞতা দেখুন। এখানে ${sourceLabel} দেখানো হয়।`}
-            </p>
-
-            {featuredTestimonials.length > 0 && (
-              <section className="relative overflow-hidden pb-12 pt-12 md:pb-20 md:pt-16">
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-                <div className="absolute left-0 right-0 top-0 h-96 bg-[url('/hero/hero-poster.webp')] bg-center bg-contain opacity-40 transition-opacity sm:h-[600px] md:h-[700px] md:opacity-0 lg:opacity-100" />
-                <div className="pointer-events-none absolute inset-0">
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
-                </div>
-                <div className="relative z-10 flex flex-col items-center py-20 text-center sm:py-32 md:py-36">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                    className="w-full max-w-2xl"
-                  >
-                    <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5">
-                      <Star className="fill-primary text-primary" size={14} />
-                      <span className="text-sm font-medium text-primary">
-                        {language === 'en' ? 'FEATURED' : 'ফিচার্ড'}
-                      </span>
-                    </div>
-                    <div className="mb-4 flex items-center justify-center gap-2 text-2xl font-bold text-foreground md:text-3xl">
-                      <Award className="text-primary" size={20} />
-                      {language === 'en' ? 'Featured Customer Story' : 'ফিচার্ড গ্রাহক গল্প'}
-                    </div>
-                    <blockquote className="mb-6 text-lg leading-relaxed text-muted-foreground md:text-xl">
-                      "
-                      {language === 'bn' && featuredTestimonials[0].review_bn
-                        ? featuredTestimonials[0].review_bn
-                        : featuredTestimonials[0].review_en}
-                      "
-                    </blockquote>
-                    <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground sm:flex-row">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-muted text-sm font-semibold text-primary">
-                        {(language === 'bn' && featuredTestimonials[0].customer_name_bn
-                          ? featuredTestimonials[0].customer_name_bn
-                          : featuredTestimonials[0].customer_name
-                        ).slice(0, 2)}
-                      </div>
-                      <div>
-                        <h4 className="font-semibold text-foreground">
-                          {language === 'bn' && featuredTestimonials[0].customer_name_bn
-                            ? featuredTestimonials[0].customer_name_bn
-                            : featuredTestimonials[0].customer_name}
-                        </h4>
-                        <p>
-                          {featuredTestimonials[0].vehicle_purchased ||
-                            (language === 'en' ? 'Vehicle' : 'গাড়ি')}
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                  <div className="mt-6 flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
-                    <StarRating rating={featuredTestimonials[0].rating} size={16} />
-                  </div>
-                </div>
-              </section>
-            )}
-
-            <motion.div
-              role="status"
-              aria-label={
-                language === 'en'
-                  ? 'Vehicle delivery photos from Rajshahi'
-                  : 'রাজশাহী থেকে গাড়ি ডেলিভারির ছবি'
-              }
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.12 }}
-              className="mb-6 flex max-w-[92vw] flex-wrap items-center justify-center gap-3 rounded-full border border-border bg-card px-4 py-3 shadow-sm sm:inline-flex sm:px-6"
-            >
-              <Truck className="shrink-0 text-primary" size={22} />
-              <Typewriter
-                text={
-                  language === 'en'
-                    ? 'Vehicle delivery photos from Rajshahi'
-                    : 'রাজশাহী থেকে গাড়ি ডেলিভারির ছবি'
-                }
-                speed={12}
-                className="min-w-0 break-words text-lg font-semibold text-foreground sm:text-2xl md:text-3xl"
-              />
-            </motion.div>
-
-            <div className="mb-6 mt-6">
-              <div className="-mx-4 overflow-x-auto px-4">
-                <div className="flex items-center gap-3">
-                  {CAR_DELIVERY_IMAGES.map((src, i) => (
-                    <div
-                      key={src}
-                      className="h-24 w-36 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-muted md:h-28 md:w-44 lg:h-32 lg:w-52"
-                    >
-                      <img
-                        src={src}
-                        alt={
-                          language === 'en' ? `Delivery photo ${i + 1}` : `ডেলিভারি ছবি ${i + 1}`
-                        }
-                        className="h-full w-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <section className="border-b border-border bg-card py-14 sm:py-16">
+        <div className="container">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary sm:text-[11px]">
+                {localize(language, '02 / Delivery log', '০২ / ডেলিভারি লগ')}
+              </p>
+              <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                {localize(
+                  language,
+                  'Vehicle delivery photos from Rajshahi',
+                  'রাজশাহী থেকে গাড়ি ডেলিভারির ছবি'
+                )}
+              </h2>
             </div>
-
-            <div className="flex flex-wrap justify-center gap-3 md:gap-4">
-              {[
-                { icon: Shield, label: language === 'en' ? 'Local showroom' : 'স্থানীয় শোরুম' },
-                { icon: Car, label: language === 'en' ? 'Vehicle purchases' : 'গাড়ি কেনা' },
-                { icon: Heart, label: language === 'en' ? 'Customer stories' : 'গ্রাহকের গল্প' },
-              ].map((badge) => (
-                <span
-                  key={badge.label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground"
-                >
-                  <badge.icon size={13} className="text-primary" />
-                  {badge.label}
-                </span>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              {localize(
+                language,
+                'Locally hosted images from handovers and showroom visits.',
+                'হস্তান্তর ও শোরুম পরিদর্শনের স্থানীয়ভাবে সংরক্ষিত ছবি।'
+              )}
+            </p>
+          </div>
+          <div className="-mx-4 mt-8 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <div className="flex w-max gap-px bg-border">
+              {CAR_DELIVERY_IMAGES.map((src, index) => (
+                <div key={src} className="relative h-32 w-44 bg-muted sm:h-40 sm:w-56">
+                  <img
+                    src={src}
+                    alt={
+                      language === 'en'
+                        ? `Delivery photo ${index + 1}`
+                        : `ডেলিভারি ছবি ${index + 1}`
+                    }
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      <section className="container mx-auto -mt-2 mb-10 px-4 md:mb-14">
-        <StatsOverview testimonials={testimonials} language={language} />
+      <section className="py-20 sm:py-28">
+        <div className="container">
+          <SectionHeading
+            eyebrow={localize(language, '03 / At a glance', '০৩ / এক নজরে')}
+            title={
+              language === 'en' ? 'The numbers behind the stories.' : 'গল্পের পেছনের সংখ্যাগুলো।'
+            }
+            description={
+              language === 'en'
+                ? 'A snapshot of the reviews currently shown on this page.'
+                : 'এই পেইজে বর্তমানে দেখানো রিভিউগুলোর এক ঝলক।'
+            }
+          />
+          <div className="mt-14">
+            <StatsOverview testimonials={testimonials} language={language} />
+          </div>
+        </div>
       </section>
 
       {featuredTestimonials.length > 0 && (
-        <section className="container mx-auto mb-12 px-4 md:mb-16">
-          <motion.h2
-            className="mb-6 text-xl font-bold text-foreground md:text-2xl"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-          >
-            <Award className="mr-2 inline text-primary" size={22} />
-            {language === 'en' ? 'Featured Customer Stories' : 'ফিচার্ড গ্রাহক গল্প'}
-          </motion.h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {featuredTestimonials.slice(0, 4).map((t) => (
-              <FeaturedTestimonialCard key={t.id} testimonial={t} language={language} />
-            ))}
+        <section className="border-y border-border bg-card py-20 sm:py-28">
+          <div className="container">
+            <SectionHeading
+              eyebrow={localize(language, '04 / Featured', '০৪ / ফিচার্ড')}
+              title={language === 'en' ? 'Featured Customer Stories' : 'ফিচার্ড গ্রাহক গল্প'}
+              description={
+                language === 'en'
+                  ? 'A small selection of reviews highlighted by the team.'
+                  : 'দলটি করে নির্বাচিত কয়েকটি রিভিউ।'
+              }
+            />
+            <div className="mt-14 grid gap-px border border-border bg-border lg:grid-cols-2">
+              {featuredTestimonials.slice(0, 4).map((testimonial) => (
+                <FeaturedStory
+                  key={testimonial.id}
+                  testimonial={testimonial}
+                  language={language}
+                  onOpen={() => setSelectedTestimonial(testimonial)}
+                />
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      <section className="container mx-auto mb-10 px-4">
-        <div className="grid gap-6 lg:grid-cols-3">
-          <RatingBreakdown testimonials={testimonials} language={language} />
+      <section className="py-20 sm:py-28">
+        <div className="container">
+          <SectionHeading
+            eyebrow={localize(language, '05 / Reviews', '০৫ / রিভিউ')}
+            title={language === 'en' ? 'Read the full record.' : 'সম্পূর্ণ রেকর্ড পড়ুন।'}
+            description={
+              language === 'en'
+                ? 'Search by name, vehicle, or location. Filter by rating and sort the results.'
+                : 'নাম, গাড়ি বা অবস্থান দিয়ে খুঁজুন। রেটিং দিয়ে ফিল্টার করুন এবং ফলাফল সাজান।'
+            }
+          />
 
-          <div className="space-y-4 lg:col-span-2">
-            <div className="flex gap-3">
-              <div className="relative flex-1">
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  size={18}
-                />
-                <input
-                  type="text"
-                  placeholder={
-                    language === 'en'
-                      ? 'Search reviews by name, vehicle, location...'
-                      : 'নাম, গাড়ি, অবস্থান দিয়ে খুঁজুন...'
-                  }
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-card py-3 pl-10 pr-4 text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    <X size={16} />
-                  </button>
-                )}
-              </div>
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`flex items-center gap-2 rounded-xl border px-4 transition-colors ${
-                  showFilters
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-card text-muted-foreground hover:border-primary/40'
-                }`}
-              >
-                <Filter size={16} />
-                <span className="hidden text-sm sm:inline">
-                  {language === 'en' ? 'Filter' : 'ফিল্টার'}
-                </span>
-              </button>
-            </div>
+          <div className="mt-14 grid gap-10 lg:grid-cols-[320px_1fr]">
+            <div className="space-y-8">
+              <RatingBreakdown testimonials={testimonials} language={language} />
 
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
+              <div className="border border-border bg-card p-6">
+                <label
+                  htmlFor="review-search"
+                  className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground"
                 >
-                  <div className="rounded-xl border border-border bg-card p-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="text-sm font-medium text-muted-foreground">
-                        {language === 'en' ? 'Filter by rating:' : 'রেটিং দিয়ে ফিল্টার:'}
-                      </span>
-                      {([0, 5, 4, 3] as FilterRating[]).map((r) => (
-                        <button
-                          key={r}
-                          onClick={() => setFilterRating(r)}
-                          className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                            filterRating === r
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-muted text-muted-foreground hover:bg-muted/70'
-                          }`}
-                        >
-                          {r === 0 ? (language === 'en' ? 'All' : 'সব') : `${r} ★`}
-                        </button>
-                      ))}
+                  {localize(language, 'Search reviews', 'রিভিউ খুঁজুন')}
+                </label>
+                <div className="relative mt-4">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="review-search"
+                    type="text"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={
+                      language === 'en'
+                        ? 'Search reviews by name, vehicle, location...'
+                        : 'নাম, গাড়ি, অবস্থান দিয়ে খুঁজুন...'
+                    }
+                    className="h-11 w-full border border-input bg-background pl-10 pr-10 text-sm text-foreground outline-none transition-colors focus:border-primary"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label={localize(language, 'Clear search', 'সার্চ মুছুন')}
+                      className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
 
-                      <div className="ml-auto flex items-center gap-2">
-                        <span className="text-sm font-medium text-muted-foreground">
-                          {language === 'en' ? 'Sort:' : 'সাজান:'}
-                        </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters((value) => !value)}
+                  aria-expanded={showFilters}
+                  aria-controls="review-filters"
+                  className={`mt-4 inline-flex h-10 w-full items-center justify-center gap-2 border px-4 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
+                    showFilters
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-foreground hover:border-primary hover:text-primary'
+                  }`}
+                >
+                  <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+                  {localize(language, 'Filter', 'ফিল্টার')}
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {showFilters && (
+                    <motion.div
+                      id="review-filters"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-5 border-t border-border pt-5">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                          {localize(language, 'Filter by rating:', 'রেটিং দিয়ে ফিল্টার:')}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {([0, 5, 4, 3] as FilterRating[]).map((rating) => (
+                            <button
+                              key={rating}
+                              type="button"
+                              onClick={() => setFilterRating(rating)}
+                              aria-pressed={filterRating === rating}
+                              className={`inline-flex h-8 items-center px-3 text-xs font-semibold transition-colors ${
+                                filterRating === rating
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'border border-border text-muted-foreground hover:border-primary hover:text-primary'
+                              }`}
+                            >
+                              {rating === 0 ? localize(language, 'All', 'সব') : `${rating} ★`}
+                            </button>
+                          ))}
+                        </div>
+
+                        <label
+                          htmlFor="review-sort"
+                          className="mt-6 block text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground"
+                        >
+                          {localize(language, 'Sort:', 'সাজান:')}
+                        </label>
                         <select
+                          id="review-sort"
                           value={sortBy}
-                          onChange={(e) => setSortBy(e.target.value as SortOption)}
-                          className="rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground focus:outline-none"
+                          onChange={(event) => setSortBy(event.target.value as SortOption)}
+                          className="mt-3 h-10 w-full border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-primary"
                         >
                           <option value="newest">
-                            {language === 'en' ? 'Newest First' : 'নতুন আগে'}
+                            {localize(language, 'Newest First', 'নতুন আগে')}
                           </option>
                           <option value="highest">
-                            {language === 'en' ? 'Highest Rated' : 'সর্বোচ্চ রেটিং'}
+                            {localize(language, 'Highest Rated', 'সর্বোচ্চ রেটিং')}
                           </option>
                           <option value="lowest">
-                            {language === 'en' ? 'Lowest Rated' : 'সর্বনিম্ন রেটিং'}
+                            {localize(language, 'Lowest Rated', 'সর্বনিম্ন রেটিং')}
                           </option>
                           <option value="helpful">
-                            {language === 'en' ? 'Most Helpful' : 'সবচেয়ে সহায়ক'}
+                            {localize(language, 'Most Helpful', 'সবচেয়ে সহায়ক')}
                           </option>
                         </select>
                       </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
 
-            {isLoadingTestimonials ? (
-              <div
-                className="h-5 w-48 animate-pulse rounded bg-muted"
-                role="status"
-                aria-label={language === 'en' ? 'Loading reviews' : 'রিভিউ লোড হচ্ছে'}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {language === 'en'
-                  ? `Showing ${filteredTestimonials.length} of ${testimonials.length} reviews`
-                  : `${testimonials.length} টি রিভিউ থেকে ${filteredTestimonials.length} টি দেখানো হচ্ছে`}
-              </p>
-            )}
+            <div>
+              <div className="flex min-h-6 items-center justify-between border-b border-border pb-4 text-sm">
+                {isLoadingTestimonials ? (
+                  <span
+                    role="status"
+                    className="h-4 w-48 animate-pulse bg-muted"
+                    aria-label={localize(language, 'Loading reviews', 'রিভিউ লোড হচ্ছে')}
+                  />
+                ) : (
+                  <span className="text-muted-foreground">
+                    {language === 'en'
+                      ? `Showing ${filteredTestimonials.length} of ${testimonials.length} reviews`
+                      : `${testimonials.length} টি রিভিউ থেকে ${filteredTestimonials.length} টি দেখানো হচ্ছে`}
+                  </span>
+                )}
+              </div>
+
+              {isLoadingTestimonials ? (
+                <div
+                  role="status"
+                  aria-label={localize(language, 'Loading reviews', 'রিভিউ লোড হচ্ছে')}
+                  className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-3"
+                >
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="h-[420px] bg-card p-6">
+                      <div className="h-4 w-3/4 animate-pulse bg-muted" />
+                      <div className="mt-4 h-4 w-full animate-pulse bg-muted" />
+                      <div className="mt-2 h-4 w-5/6 animate-pulse bg-muted" />
+                      <div className="mt-10 h-24 w-full animate-pulse bg-muted" />
+                    </div>
+                  ))}
+                </div>
+              ) : filteredTestimonials.length > 0 ? (
+                <div className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-2 xl:grid-cols-3">
+                  {filteredTestimonials.map((testimonial, index) => (
+                    <ScrollReveal key={testimonial.id} delay={(index % 3) * 0.04}>
+                      <ReviewCard
+                        testimonial={testimonial}
+                        language={language}
+                        liked={likedIds.has(testimonial.id)}
+                        shared={sharedId === testimonial.id}
+                        onLike={handleLike}
+                        onShare={handleShare}
+                      />
+                    </ScrollReveal>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-8 border border-border bg-card px-6 py-20 text-center">
+                  <Search className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
+                  <h3 className="mt-6 font-display text-2xl font-semibold tracking-tight text-foreground">
+                    {localize(language, 'No reviews found', 'কোন রিভিউ পাওয়া যায়নি')}
+                  </h3>
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {localize(
+                      language,
+                      'Try adjusting your search or filters',
+                      'আপনার অনুসন্ধান বা ফিল্টার পরিবর্তন করে দেখুন'
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-6 inline-flex h-11 items-center bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    {localize(language, 'Clear Filters', 'ফিল্টার মুছুন')}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="container mx-auto px-4 pb-16 md:pb-20">
-        {isLoadingTestimonials ? (
-          <div
-            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            role="status"
-            aria-label={language === 'en' ? 'Loading reviews' : 'রিভিউ লোড হচ্ছে'}
-          >
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className="animate-pulse space-y-4 rounded-2xl border border-border bg-card p-6"
-              >
-                <div className="h-4 w-3/4 rounded bg-muted" />
-                <div className="h-4 w-full rounded bg-muted" />
-                <div className="h-4 w-5/6 rounded bg-muted" />
-                <div className="h-10 w-32 rounded-full bg-muted" />
-              </div>
-            ))}
-          </div>
-        ) : filteredTestimonials.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTestimonials.map((t, i) => (
-              <TestimonialCard
-                key={t.id}
-                testimonial={t}
-                index={i}
-                language={language}
-                onLike={handleLike}
-              />
-            ))}
-          </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-2xl border border-border bg-card py-20 text-center"
-          >
-            <Search className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mb-2 text-lg font-semibold text-foreground">
-              {language === 'en' ? 'No reviews found' : 'কোন রিভিউ পাওয়া যায়নি'}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {language === 'en'
-                ? 'Try adjusting your search or filters'
-                : 'আপনার অনুসন্ধান বা ফিল্টার পরিবর্তন করে দেখুন'}
-            </p>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setFilterRating(0);
-              }}
-              className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              {language === 'en' ? 'Clear Filters' : 'ফিল্টার মুছুন'}
-            </button>
-          </motion.div>
-        )}
-      </section>
-
-      <section className="container mx-auto px-4 py-12 md:py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="mb-8 text-center"
-        >
-          <h2 className="mb-3 text-xl font-bold text-foreground md:text-2xl">
-            {language === 'en' ? 'Vehicle Delivery Photos' : 'গাড়ি ডেলিভারির ছবি'}
-          </h2>
-          <p className="mx-auto max-w-2xl text-sm text-muted-foreground md:text-base">
-            {language === 'en'
-              ? 'A selection of locally hosted delivery photos from Auto Spark BD.'
-              : 'অটো স্পার্ক বিডির স্থানীয়ভাবে সংরক্ষিত ডেলিভারি ছবির একটি নির্বাচন।'}
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
-          {CAR_DELIVERY_IMAGES.map((src, i) => (
-            <motion.div
-              key={src}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              viewport={{ once: true, margin: '-30px' }}
-              className="group relative overflow-hidden rounded-2xl border border-border"
-            >
-              <div className="relative w-full overflow-hidden bg-muted">
-                <div style={{ paddingTop: '66.6667%' }} className="w-full" />
+      <section className="border-t border-border bg-card py-20 sm:py-28">
+        <div className="container">
+          <SectionHeading
+            eyebrow={localize(language, '06 / Photos', '০৬ / ছবি')}
+            title={localize(language, 'Vehicle Delivery Photos', 'গাড়ি ডেলিভারির ছবি')}
+            description={
+              language === 'en'
+                ? 'A selection of locally hosted delivery photos from Auto Spark BD.'
+                : 'অটো স্পার্ক বিডির স্থানীয়ভাবে সংরক্ষিত ডেলিভারি ছবির একটি নির্বাচন।'
+            }
+          />
+          <div className="mt-14 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3 lg:grid-cols-5">
+            {CAR_DELIVERY_IMAGES.map((src, index) => (
+              <div key={src} className="group relative aspect-[4/3] bg-muted">
                 <img
                   src={src}
-                  alt={language === 'en' ? `Delivery photo ${i + 1}` : `ডেলিভারি ছবি ${i + 1}`}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  alt={
+                    language === 'en' ? `Delivery photo ${index + 1}` : `ডেলিভারি ছবি ${index + 1}`
+                  }
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <div className="absolute bottom-3 left-3 right-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-background">
-                    <Heart size={12} className="fill-primary text-primary" />
-                    {language === 'en' ? 'Delivery Photo' : 'ডেলিভারি ছবি'}
+                <div className="absolute inset-0 flex items-end bg-black/70 p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+                    <Heart className="h-3 w-3 fill-primary text-primary" aria-hidden="true" />
+                    {localize(language, 'Delivery Photo', 'ডেলিভারি ছবি')}
                   </span>
                 </div>
               </div>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="border-y border-border bg-muted/30 py-12 md:py-16">
-        <div className="container mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="mb-4 text-2xl font-bold text-foreground md:text-3xl">
-              {language === 'en'
-                ? 'Bought a Car from Auto Spark?'
-                : 'অটো স্পার্ক থেকে গাড়ি কিনেছেন?'}
-            </h2>
-            <p className="mx-auto mb-8 max-w-2xl text-base text-muted-foreground md:text-lg">
-              {language === 'en'
-                ? 'We would love to hear about your experience! Share your story and help others make informed decisions.'
-                : 'আমরা আপনার অভিজ্ঞতা শুনতে চাই! আপনার গল্প শেয়ার করুন এবং অন্যদের সঠিক সিদ্ধান্ত নিতে সাহায্য করুন।'}
-            </p>
-            <div className="flex flex-col justify-center gap-4 sm:flex-row">
-              <motion.a
-                href="https://wa.me/8801760401605?text=I%20want%20to%20share%20my%20Auto%20Spark%20experience"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                <Phone size={18} />
-                {language === 'en' ? 'Share via WhatsApp' : 'হোয়াটসঅ্যাপে শেয়ার করুন'}
-              </motion.a>
-              <motion.a
-                href="https://g.page/r/CaGm-WIYxMhGEBM/review"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 py-3 font-semibold text-foreground transition-colors hover:bg-muted"
-              >
-                <Star size={18} />
-                {language === 'en' ? 'Leave a Google Review' : 'গুগল রিভিউ দিন'}
-              </motion.a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 py-12 md:py-16">
-        <motion.div
-          className="mx-auto max-w-3xl text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="mb-8 text-xl font-bold text-foreground md:text-2xl">
-            {language === 'en'
-              ? 'Why Customers Choose Auto Spark'
-              : 'গ্রাহকরা কেন অটো স্পার্ক বেছে নেন'}
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-3">
+      <section className="py-20 sm:py-28">
+        <div className="container">
+          <SectionHeading
+            eyebrow={localize(language, '07 / Why Auto Spark', '০৭ / কেন অটো স্পার্ক')}
+            title={
+              language === 'en'
+                ? 'Why Customers Choose Auto Spark'
+                : 'গ্রাহকরা কেন অটো স্পার্ক বেছে নেন'
+            }
+          />
+          <div className="mt-14 grid gap-px border border-border bg-border md:grid-cols-3">
             {[
               {
                 icon: Shield,
-                title: language === 'en' ? 'Local Showroom' : 'স্থানীয় শোরুম',
+                title: localize(language, 'Local Showroom', 'স্থানীয় শোরুম'),
                 description:
                   language === 'en'
                     ? 'Visit our showroom and service center in Rajshahi.'
@@ -1344,7 +1229,7 @@ export const TestimonialsPage = () => {
               },
               {
                 icon: Car,
-                title: language === 'en' ? 'Vehicle Options' : 'গাড়ির বিকল্প',
+                title: localize(language, 'Vehicle Options', 'গাড়ির বিকল্প'),
                 description:
                   language === 'en'
                     ? 'Explore available vehicles and delivery options.'
@@ -1352,29 +1237,59 @@ export const TestimonialsPage = () => {
               },
               {
                 icon: Heart,
-                title: language === 'en' ? 'Customer Stories' : 'গ্রাহকের গল্প',
+                title: localize(language, 'Customer Stories', 'গ্রাহকের গল্প'),
                 description:
                   language === 'en'
                     ? 'Read reviews and share your own experience.'
                     : 'রিভিউ পড়ুন এবং নিজের অভিজ্ঞতা শেয়ার করুন।',
               },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                viewport={{ once: true }}
-                className="rounded-2xl border border-border bg-card p-6 shadow-sm"
-              >
-                <item.icon className="mx-auto mb-4 h-10 w-10 text-primary" />
-                <h3 className="mb-2 font-semibold text-foreground">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
-              </motion.div>
+            ].map(({ icon: Icon, title, description }, index) => (
+              <ScrollReveal key={title} className="bg-background p-8" delay={index * 0.04}>
+                <div className="flex items-start justify-between">
+                  <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <span className="text-[10px] font-semibold tracking-[0.24em] text-muted-foreground">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3 className="mt-12 font-display text-2xl font-semibold tracking-tight text-foreground">
+                  {title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
+              </ScrollReveal>
             ))}
           </div>
-        </motion.div>
+        </div>
       </section>
+
+      <EditorialCtaBand
+        eyebrow={localize(language, '08 / Your story', '০৮ / আপনার গল্প')}
+        title={
+          language === 'en' ? 'Bought a Car from Auto Spark?' : 'অটো স্পার্ক থেকে গাড়ি কিনেছেন?'
+        }
+        description={
+          language === 'en'
+            ? 'We would love to hear about your experience! Share your story and help others make informed decisions.'
+            : 'আমরা আপনার অভিজ্ঞতা শুনতে চাই! আপনার গল্প শেয়ার করুন এবং অন্যদের সঠিক সিদ্ধান্ত নিতে সাহায্য করুন।'
+        }
+        primary={{
+          href: WHATSAPP_SHARE_URL,
+          label: (
+            <span className="inline-flex items-center gap-2">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {localize(language, 'Share via WhatsApp', 'হোয়াটসঅ্যাপে শেয়ার করুন')}
+            </span>
+          ),
+        }}
+        secondary={{
+          href: GOOGLE_REVIEW_URL,
+          label: (
+            <span className="inline-flex items-center gap-2">
+              <Star className="h-4 w-4" aria-hidden="true" />
+              {localize(language, 'Leave a Google Review', 'গুগল রিভিউ দিন')}
+            </span>
+          ),
+        }}
+      />
 
       <AnimatePresence>
         {selectedTestimonial && (
@@ -1382,23 +1297,29 @@ export const TestimonialsPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4"
             onClick={() => setSelectedTestimonial(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label={localize(language, 'Customer story', 'গ্রাহকের গল্প')}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              transition={{ duration: 0.25 }}
+              onClick={(event) => event.stopPropagation()}
+              className="relative max-h-[90dvh] w-full max-w-3xl overflow-y-auto border border-border bg-background"
             >
               <button
+                type="button"
                 onClick={() => setSelectedTestimonial(null)}
-                className="absolute right-4 top-4 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                aria-label={localize(language, 'Close story', 'গল্প বন্ধ করুন')}
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center bg-card text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
               >
-                <X size={20} />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-              <FeaturedTestimonialCard testimonial={selectedTestimonial} language={language} />
+              <FeaturedStory testimonial={selectedTestimonial} language={language} />
             </motion.div>
           </motion.div>
         )}
