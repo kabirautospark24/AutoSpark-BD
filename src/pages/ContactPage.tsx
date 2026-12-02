@@ -1,7 +1,6 @@
 ﻿import { MapPin, Phone, Mail } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
@@ -19,6 +18,15 @@ export const ContactPage = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus({ type: 'idle' });
+    // Honeypot spam protection: if the hidden honeypot field is filled, reject
+    const honeypotInput = (e.target as HTMLFormElement).elements['honeypot'] as HTMLInputElement;
+    if (honeypotInput && honeypotInput.value.trim()) {
+      setStatus({
+        type: 'error',
+        message: language === 'en' ? 'Submission blocked. Please try again.' : 'জমা বন্ধ। অনুগ্রহ করে আবার চেষ্টা করুন।',
+      });
+      return;
+    }
     if (!name.trim() || !email.trim() || !phone.trim() || !message.trim()) {
       setStatus({
         type: 'error',
@@ -255,6 +263,15 @@ export const ContactPage = () => {
                   required
                   aria-required="true"
                   className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                {/* Honeypot field for spam protection - hidden from humans, filled by bots */}
+                <input
+                  id="honeypot"
+                  name="honeypot"
+                  type="text"
+                  className="absolute left--[-1000px] opacity-0 pointer-events-none w-1 h-1"
+                  aria-hidden="true"
+                  value=""
                 />
               </div>
               <Button type="submit" size="lg" className="w-full" disabled={submitting}>

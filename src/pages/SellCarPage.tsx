@@ -33,6 +33,15 @@ export const SellCarPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Honeypot spam protection: if the hidden honeypot field is filled, reject
+    const honeypotInput = (e.target as HTMLFormElement).elements['honeypot'] as HTMLInputElement;
+    if (honeypotInput && honeypotInput.value.trim()) {
+      setStatus({
+        type: 'error',
+        message: language === 'en' ? 'Submission blocked. Please try again.' : 'জমা বন্ধ। অনুগ্রহ করে আবার চেষ্টা করুন।',
+      });
+      return;
+    }
     if (submitting) return; // guard against double-submit
     setSubmitting(true);
     setStatus({ type: 'idle' });

@@ -173,20 +173,20 @@ export function FinanceCalculator({ language }: Props) {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col justify-between bg-[#0a0a0a] p-6 text-white sm:p-8">
+          <div className="flex min-w-0 flex-col justify-between bg-[#0a0a0a] p-6 text-gray-100 sm:p-8">
             <div>
-              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
+              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-100">
                 <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
                 {bn ? 'আনুমানিক হিসাব' : 'Indicative estimate'}
               </p>
 
-              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-100">
                 {lbl.emi}
               </p>
               <p className="mt-2 font-display text-[clamp(2.5rem,5vw,3.75rem)] font-bold leading-none tracking-[-0.05em]">
                 {formatPrice(numbers.emi, language)}
               </p>
-              <p className="mt-2 text-xs text-white/50">
+              <p className="mt-2 text-xs text-gray-100">
                 {bn ? 'প্রতি মাসে' : 'per month'} · {formatNumber(months, language)}{' '}
                 {bn ? 'মাস' : 'months'}
               </p>
@@ -199,7 +199,7 @@ export function FinanceCalculator({ language }: Props) {
                   { term: lbl.total, value: formatPrice(numbers.totalPayable, language) },
                 ].map((item) => (
                   <div key={item.term} className="bg-[#0a0a0a] p-4">
-                    <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/40">
+                    <dt className="text-[9px] font-semibold uppercase tracking-[0.18em] text-gray-100">
                       {item.term}
                     </dt>
                     <dd className="mt-2 text-sm font-semibold tracking-tight">{item.value}</dd>
@@ -218,7 +218,7 @@ export function FinanceCalculator({ language }: Props) {
                     style={{ width: `${numbers.interestShare}%` }}
                   />
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.16em] text-white/45">
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.16em] text-gray-100">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 bg-white/70" aria-hidden="true" />
                     {lbl.principal}
@@ -244,7 +244,7 @@ export function FinanceCalculator({ language }: Props) {
               </Link>
               <Link
                 to="/inventory"
-                className="inline-flex h-11 flex-1 items-center justify-center border border-white/25 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                className="inline-flex h-11 flex-1 items-center justify-center border border-white/25 px-4 text-sm font-semibold text-gray-100 transition-colors hover:bg-white/10"
               >
                 {lbl.inventory}
               </Link>

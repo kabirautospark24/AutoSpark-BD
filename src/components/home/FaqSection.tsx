@@ -156,8 +156,8 @@ export function FaqSection({ language, hours }: Props) {
             })}
           </div>
 
-          <aside className="h-fit min-w-0 bg-[#0a0a0a] p-6 text-white sm:p-7">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          <aside className="h-fit min-w-0 bg-[#0a0a0a] p-6 text-gray-100 sm:p-7">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-100">
               {bn ? 'এখনও প্রশ্ন আছে?' : 'Still have a question?'}
             </p>
             <p className="mt-3 font-display text-2xl font-semibold leading-tight tracking-tight">
@@ -167,11 +167,11 @@ export function FaqSection({ language, hours }: Props) {
             <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
               <a
                 href="tel:+8801760401605"
-                className="group flex items-start gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                className="group flex items-start gap-3 text-sm text-gray-100 transition-colors hover:text-gray-100"
               >
                 <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-white/35">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-gray-100">
                     {bn ? 'ফোন' : 'Phone'}
                   </span>
                   +880 1760-401605
@@ -181,29 +181,29 @@ export function FaqSection({ language, hours }: Props) {
                 href="https://wa.me/8801760401605"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-start gap-3 text-sm text-white/75 transition-colors hover:text-white"
+                className="group flex items-start gap-3 text-sm text-gray-100 transition-colors hover:text-gray-100"
               >
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-white/35">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-gray-100">
                     WhatsApp
                   </span>
                   {bn ? 'মেসেজ করুন' : 'Message the showroom'}
                 </span>
               </a>
-              <div className="flex items-start gap-3 text-sm text-white/75">
+              <div className="flex items-start gap-3 text-sm text-gray-100">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-white/35">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-gray-100">
                     {bn ? 'সময়' : 'Hours'}
                   </span>
                   {hours}
                 </span>
               </div>
-              <div className="flex items-start gap-3 text-sm text-white/75">
+              <div className="flex items-start gap-3 text-sm text-gray-100">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-[10px] uppercase tracking-[0.18em] text-white/35">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-gray-100">
                     {bn ? 'শোরুম' : 'Showroom'}
                   </span>
                   Station Road, Boalia, Rajshahi

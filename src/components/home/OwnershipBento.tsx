@@ -101,20 +101,20 @@ export function OwnershipBento({ language, hours }: Props) {
               aria-hidden="true"
             />
             <span className="relative z-10">
-              <span className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center border border-white/25 text-gray-100">
                 <Wrench className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span className="mt-5 block max-w-sm font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl">
+              <span className="mt-5 block max-w-sm font-display text-2xl font-semibold leading-tight tracking-tight text-gray-100 sm:text-3xl">
                 {bn
                   ? 'যে দল গাড়িটি চেনে, তারাই সার্ভিস দেয়।'
                   : 'Serviced by the team that knows the car.'}
               </span>
-              <span className="mt-3 block max-w-md text-sm leading-relaxed text-white/60">
+              <span className="mt-3 block max-w-md text-sm leading-relaxed text-gray-100">
                 {bn
                   ? 'মেহেরচণ্ডী সার্ভিস সেন্টারে মাস্টার সার্ভিস, ডায়াগনস্টিকস, এসি, ব্রেক ও ব্যাটারি সেবা।'
                   : 'Master service, diagnostics, A/C, brakes and battery work at the Meherchandi service center.'}
               </span>
-              <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white">
+              <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-100">
                 {bn ? 'সার্ভিস দেখুন' : 'Explore service'}
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -231,8 +231,8 @@ export function OwnershipBento({ language, hours }: Props) {
             </span>
           </Link>
 
-          <div className="flex min-h-[210px] flex-col justify-between bg-[#0a0a0a] p-6 text-white sm:p-7 lg:col-span-3">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          <div className="flex min-h-[210px] flex-col justify-between bg-[#0a0a0a] p-6 text-gray-100 sm:p-7 lg:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-100">
               {bn ? 'কথা বলুন' : 'Talk to the team'}
             </p>
             <div>
@@ -242,17 +242,17 @@ export function OwnershipBento({ language, hours }: Props) {
               <div className="mt-4 flex flex-col gap-2 text-sm">
                 <a
                   href={PHONE_HREF}
-                  className="inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white"
+                  className="inline-flex items-center gap-2 text-gray-100 transition-colors hover:text-gray-100"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   {PHONE}
                 </a>
-                <p className="text-white/45">{hours}</p>
+                <p className="text-gray-100">{hours}</p>
               </div>
             </div>
             <Link
               to="/contact"
-              className="group mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white"
+              className="group mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-100"
             >
               {bn ? 'যোগাযোগ করুন' : 'Contact the showroom'}
               <ArrowUpRight

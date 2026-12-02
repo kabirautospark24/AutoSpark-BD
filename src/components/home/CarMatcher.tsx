@@ -245,7 +245,7 @@ export function CarMatcher({ language }: Props) {
                         <span className="relative h-14 w-20 shrink-0 overflow-hidden border border-border bg-muted">
                           <img
                             src={encodeURI(car.image)}
-                            alt=""
+                            alt={car.title}
                             loading="lazy"
                             decoding="async"
                             width={160}

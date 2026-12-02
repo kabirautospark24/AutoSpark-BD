@@ -204,6 +204,243 @@
   </head>
   <body>
     <div id="root"></div>
+    <div
+      id="cookie-consent-banner"
+      style="
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #050505;
+        color: #f5f5f4;
+        padding: 16px 24px;
+        z-index: 9999;
+        border-top: 1px solid #333;
+        display: block;
+        align-items: center;
+        justify-content: space-between;
+        font-family: Outfit, system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+      "
+      role="alert"
+      aria-live="polite"
+    >
+      <p style="margin: 0; flex: 1">
+        We use cookies to enhance your browsing experience. Necessary cookies are always enabled. <span style="color: #D6001C; font-weight: bold">
+          You can Accept All, Reject Optional, or Customize Preferences.
+        </span>
+      </p>
+      <div style="display: flex; gap: 12px">
+        <button
+          id="accept-all"
+          style="
+            background: #D6001C;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+          "
+        >
+          Accept All
+        </button>
+        <button
+          id="reject-optional"
+          style="
+            background: transparent;
+            color: #888;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+          "
+        >
+          Reject Optional
+        </button>
+        <button
+          id="customize"
+          style="
+            background: transparent;
+            color: #888;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+          "
+        >
+          Customize
+        </button>
+      </div>
+    </div>
+    <script type="module">
+      // Cookie consent handler - manages banner interaction and script loading
+      (function () {
+        'use strict';
+
+        const banner = document.getElementById('cookie-consent-banner');
+        if (!banner) return;
+
+        const stored = localStorage.getItem('autosparkbd-cookie-consent');
+        let consentState = {
+          necessary: true,
+          analytics: false,
+          marketing: false,
+          hasConsented: false,
+          hasRejectedOptional: false,
+        };
+
+        // Restore from storage if available
+        try {
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (
+              parsed.necessary !== undefined &&
+              parsed.analytics !== undefined &&
+              parsed.marketing !== undefined
+            ) {
+              consentState = { ...consentState, ...parsed };
+            }
+          }
+        } catch (e) {
+          // Ignore
+        };
+
+        // Save state to localStorage
+        const saveState = (state) => {
+          try {
+            localStorage.setItem('autosparkbd-cookie-consent', JSON.stringify(state));
+          } catch (e) {
+            // Ignore localStorage errors
+          }
+        };
+
+        // Update banner text based on consent state
+        const updateBannerText = (state) => {
+          const textNode = banner.querySelector('p')?.firstChild;
+          if (!textNode) return;
+
+          let middle = '';
+          if (state.analytics && state.marketing) {
+            middle = 'Analytics and marketing cookies are also accepted.';
+          } else if (state.analytics) {
+            middle = 'Analytics cookies are also accepted.';
+          } else if (state.marketing) {
+            middle = 'Marketing cookies are also accepted.';
+          } else {
+            middle = 'You can accept all optional cookies or customize your preferences.';
+          }
+
+          // Reconstruct the paragraph while preserving the necessary cookie part
+          const prefix = 'We use cookies to enhance your browsing experience. Necessary cookies are always enabled. ';
+          textNode.nodeValue = prefix + middle;
+        };
+
+        // Set initial banner text
+        updateBannerText(consentState);
+
+        // Button event handlers
+        document.getElementById('accept-all')?.addEventListener('click', () => {
+          consentState = {
+            necessary: true,
+            analytics: true,
+            marketing: true,
+            hasConsented: true,
+            hasRejectedOptional: true,
+          };
+          saveState(consentState);
+          updateBannerText(consentState);
+          loadConsentedScripts();
+        });
+
+        document.getElementById('reject-optional')?.addEventListener('click', () => {
+          consentState = {
+            necessary: true,
+            analytics: false,
+            marketing: false,
+            hasConsented: true,
+            hasRejectedOptional: true,
+          };
+          saveState(consentState);
+          updateBannerText(consentState);
+          loadConsentedScripts();
+        });
+
+        document.getElementById('customize')?.addEventListener('click', () => {
+          const allowAnalytics = window.confirm(
+            'Allow analytics cookies? This data helps us understand how visitors use the site.'
+          );
+          const allowMarketing = window.confirm(
+            'Allow marketing cookies? This data may be used for personalized advertising.'
+          );
+          consentState = {
+            necessary: true,
+            analytics: allowAnalytics,
+            marketing: allowMarketing,
+            hasConsented: true,
+            hasRejectedOptional: true,
+          };
+          saveState(consentState);
+          updateBannerText(consentState);
+          loadConsentedScripts();
+        });
+
+        // Load non-essential scripts after valid consent
+        const loadConsentedScripts = () => {
+          // Mark that consent has been given
+          consentState.hasConsented = true;
+          saveState(consentState);
+
+          // Hide the banner after consent
+          banner.style.display = 'none';
+
+          // Dispatch analytics initialization event with consent state
+          const analyticsInitEvent = new CustomEvent('autospark-analytics:init', {
+            detail: { provider: consentState.analytics ? 'ga4' : 'none', consent: consentState },
+            bubbles: true,
+          });
+          window.dispatchEvent(analyticsInitEvent);
+
+          // Load analytics script only if explicitly configured via VITE_GA4_MEASUREMENT_ID.
+          // To enable Google Analytics 4: set VITE_GA4_MEASUREMENT_ID in your environment.
+          // Without this ID, analytics will not load (privacy-first approach).
+          if (consentState.analytics && import.meta.env.VITE_GA4_MEASUREMENT_ID) {
+            const gaId = import.meta.env.VITE_GA4_MEASUREMENT_ID;
+            const existing = document.getElementById('google-analytics');
+            if (!existing) {
+              const script = document.createElement('script');
+              script.id = 'google-analytics';
+              script.async = true;
+              script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+              script.onload = () => {
+                window.dataLayer = window.dataLayer || [];
+                function gtag() {
+                  (window.dataLayer = window.dataLayer || []).arguments.push(arguments);
+                }
+                gtag('js', new Date());
+                gtag('config', gaId);
+              };
+              document.head.appendChild(script);
+            }
+          }
+
+          // Load marketing pixels if consented
+          if (consentState.marketing) {
+            const existing = document.getElementById('facebook-pixel');
+            if (!existing) {
+              const script = document.createElement('script');
+              script.id = 'facebook-pixel';
+              script.async = true;
+              script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+              document.head.appendChild(script);
+            }
+          }
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx" fetchpriority="high"></script>
   </body>
 </html>

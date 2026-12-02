@@ -48,7 +48,7 @@ export function SparkPilotSpotlight({ language }: Props) {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#050505] py-20 text-white sm:py-28"
+      className="relative overflow-hidden bg-[#050505] py-20 text-gray-100 sm:py-28"
       aria-labelledby="sparkpilot-heading"
     >
       <div
@@ -77,12 +77,12 @@ export function SparkPilotSpotlight({ language }: Props) {
               </p>
               <h2
                 id="sparkpilot-heading"
-                className="max-w-2xl font-display text-[clamp(2.2rem,4.4vw,4rem)] font-bold leading-[0.98] tracking-[-0.05em] text-white"
+                className="max-w-2xl font-display text-[clamp(2.2rem,4.4vw,4rem)] font-bold leading-[0.98] tracking-[-0.05em] text-gray-100"
               >
                 {bn ? 'গাড়ি বেছে নেওয়ার নতুন উপায়।' : 'A faster way to ask the showroom.'}
               </h2>
             </div>
-            <p className="max-w-xl text-base leading-relaxed text-white/60">
+            <p className="max-w-xl text-base leading-relaxed text-gray-100">
               {bn
                 ? 'স্পার্কপাইলট এই সাইটের ভেতরেই কাজ করে—স্টক, দাম, আমদানি বা সার্ভিস নিয়ে সহজ ভাষায় জিজ্ঞেস করুন। নিচের একটি প্রশ্ন বেছে নিলেই কথোপকথন শুরু হবে।'
                 : 'SparkPilot works inside this site. Ask about stock, pricing, import costs or service in plain language. Pick a starter below and the conversation opens with it.'}
@@ -100,18 +100,18 @@ export function SparkPilotSpotlight({ language }: Props) {
                     <span className="h-2 w-2 rounded-full bg-white/20" />
                     <span className="h-2 w-2 rounded-full bg-brand-red-light" />
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/45">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-gray-100">
                     sparkpilot / showroom console
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-gray-100">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   {bn ? 'সক্রিয়' : 'live'}
                 </span>
               </div>
 
               <div className="p-4 sm:p-5">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-white/35">
+                <div className="flex items-center gap-2 font-mono text-[11px] text-gray-100">
                   <Sparkles className="h-3.5 w-3.5 text-brand-red-light" aria-hidden="true" />
                   {bn ? 'একটি প্রশ্ন দিয়ে শুরু করুন' : 'Start with one of these'}
                 </div>
@@ -131,16 +131,16 @@ export function SparkPilotSpotlight({ language }: Props) {
                           <span className="flex h-8 w-8 items-center justify-center border border-white/15 text-brand-red-light">
                             <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                           </span>
-                          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-gray-100">
                             {bn ? prompt.tag.bn : prompt.tag.en}
                           </span>
                         </span>
                         <span className="mt-4 flex items-end justify-between gap-4">
-                          <span className="text-sm leading-relaxed text-white/75 transition-colors group-hover:text-white">
+                          <span className="text-sm leading-relaxed text-gray-100 transition-colors group-hover:text-gray-100">
                             {text}
                           </span>
                           <ArrowUpRight
-                            className="h-4 w-4 shrink-0 text-white/30 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-red-light"
+                            className="h-4 w-4 shrink-0 text-gray-100 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-red-light"
                             aria-hidden="true"
                           />
                         </span>
@@ -149,7 +149,7 @@ export function SparkPilotSpotlight({ language }: Props) {
                   })}
                 </div>
 
-                <p className="mt-4 font-mono text-[10px] leading-relaxed text-white/30">
+                <p className="mt-4 font-mono text-[10px] leading-relaxed text-gray-100">
                   {bn
                     ? '// প্রতিটি প্রশ্ন স্পার্কপাইলটে পাঠানো হবে এবং সেখানেই উত্তর দেওয়া হবে।'
                     : '// Each prompt opens SparkPilot with the question already written.'}
@@ -161,7 +161,7 @@ export function SparkPilotSpotlight({ language }: Props) {
           <ScrollReveal delay={0.1}>
             <div className="flex h-full flex-col justify-between border border-white/10 bg-white/[0.02] p-6 sm:p-7">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gray-100">
                   {bn ? 'যা করতে পারে' : 'What it handles'}
                 </p>
                 <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
@@ -173,7 +173,7 @@ export function SparkPilotSpotlight({ language }: Props) {
                   ].map((item) => (
                     <li key={item.en} className="flex items-center gap-3 py-3">
                       <span className="h-1 w-1 bg-brand-red-light" aria-hidden="true" />
-                      <span className="text-sm text-white/65">{bn ? item.bn : item.en}</span>
+                      <span className="text-sm text-gray-100">{bn ? item.bn : item.en}</span>
                     </li>
                   ))}
                 </ul>
@@ -199,7 +199,7 @@ export function SparkPilotSpotlight({ language }: Props) {
                         : 'I would like help choosing a car from AutoSpark.'
                     )
                   }
-                  className="inline-flex h-11 items-center justify-center border border-white/20 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="inline-flex h-11 items-center justify-center border border-white/20 px-4 text-sm font-semibold text-gray-100 transition-colors hover:bg-white/10"
                 >
                   {bn ? 'এখানেই জিজ্ঞেস করুন' : 'Ask without leaving'}
                 </button>
