@@ -199,11 +199,11 @@ export function CookieConsentBanner() {
         <p style={{ margin: 0, fontSize: '14px' }}>
           We use cookies to enhance your browsing experience.{' '}
           <span style={{ color: '#D6001C', fontWeight: 'bold' }}>{'Necessary cookies are always enabled.'}</span>{' '}
-          {state.acceptedCategories.analytics ? (
-            'Analytics cookies are also accepted.'
-          : state.acceptedCategories.marketing ? (
-            'Marketing cookies are also accepted.'
-          : 'You can accept all optional cookies or customize your preferences.')}
+                              {state.acceptedCategories.analytics 
+            ? 'Analytics cookies are also accepted.'
+            : state.acceptedCategories.marketing 
+              ? 'Marketing cookies are also accepted.'
+              : 'You can accept all optional cookies or customize your preferences.'}
         </p>
       </div>
       <div style={{ display: 'flex', gap: '12px' }}>
