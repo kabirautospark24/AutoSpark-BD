@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 type CookieCategory =
   | 'necessary'
@@ -84,9 +84,9 @@ export function useCookieConsent() {
   const customizePreferences = (categories: Partial<Record<CookieCategory, boolean>>) => {
     setState({
       acceptedCategories: {
-        necessary: true, // Necessary always on
         ...state.acceptedCategories,
         ...categories,
+        necessary: true, // Necessary always on
       },
       hasConsented: true,
       hasRejectedOptional: true,
@@ -143,7 +143,7 @@ export const ConsentedScript = ({
   if (!hasConsent) return null;
 
   // If already loaded, just render children or src
-  const alreadyLoaded = React.useRef(false);
+  const alreadyLoaded = useRef<boolean>(false);
 
   if (!alreadyLoaded.current && children) {
     alreadyLoaded.current = true;
@@ -154,8 +154,6 @@ export const ConsentedScript = ({
     <script
       src={src}
       {...props}
-      strategy="afterInteractive"
-      // Skip loading if not consented
     />
   );
 };
@@ -169,8 +167,6 @@ export function CookieConsentBanner() {
     acceptAll,
     rejectOptional,
     customizePreferences,
-    NecessaryCookies,
-    OptionalCookies,
   } = useCookieConsent();
 
   return (

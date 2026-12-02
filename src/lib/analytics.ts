@@ -5,6 +5,8 @@
 // - Keeps tracking IDs in environment configuration, not hardcoded
 // - Can be swapped without changing component code
 
+import { useRef } from 'react';
+
 // Supported analytics providers
 export type AnalyticsProvider = 'plausible' | 'cloudflare' | 'ga4' | 'none';
 
@@ -107,7 +109,7 @@ export const ConsentedAnalytics = ({
   if (config.provider !== provider) return null;
 
   // If already loaded, don't re-render
-  const alreadyLoaded = React.useRef<boolean>(false);
+  const alreadyLoaded = useRef<boolean>(false);
   if (alreadyLoaded.current) return null;
   alreadyLoaded.current = true;
 
@@ -121,13 +123,6 @@ export const ConsentedAnalytics = ({
  * Pre-built consented script component for common providers.
  * Used in the cookie consent banner's loadConsentedScripts function.
  */
-
-// Factory function to create a pageview tracker for the given provider
-function createPageviewTracker(provider: AnalyticsProvider) {
-  return (path: string, title: string) => {
-    trackPageView(path, title);
-  };
-}
 
 /**
  * Analytics banner placeholder - shown when analytics are blocked by cookie consent.

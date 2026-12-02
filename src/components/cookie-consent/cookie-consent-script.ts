@@ -9,8 +9,9 @@
 
     const checkAndInitialize = () => {
       attempt++;
-      if (window.AutoSparkCookieConsentInitialized) return;
-      window.AutoSparkCookieConsentInitialized = true;
+      const win = window as Window & { AutoSparkCookieConsentInitialized?: boolean };
+      if (win.AutoSparkCookieConsentInitialized) return;
+      win.AutoSparkCookieConsentInitialized = true;
 
       const banner = document.getElementById('cookie-consent-banner');
       if (!banner) return;
@@ -44,20 +45,10 @@
       }
 
       // Apply initial state - necessary cookies always active
-      const setCookieState = (newState: any) => {
-        state = newState;
-        try {
-          localStorage.setItem('autosparkbd-cookie-consent', JSON.stringify(state));
-        } catch (e) {
-          // Ignore
-        }
-        updateBannerUI(state);
-      };
-
       const updateBannerUI = (s: any) => {
-        const acceptAllBtn = document.getElementById('accept-all');
-        const rejectOptionalBtn = document.getElementById('reject-optional');
-        const customizeBtn = document.getElementById('customize');
+        const acceptAllBtn = document.getElementById('accept-all') as HTMLButtonElement | null;
+        const rejectOptionalBtn = document.getElementById('reject-optional') as HTMLButtonElement | null;
+        const customizeBtn = document.getElementById('customize') as HTMLButtonElement | null;
         const p = banner.querySelector('p');
 
         // Show necessary status
@@ -127,8 +118,12 @@
           gaScript.src = 'https://www.googletagmanager.com/gtag/js?id-GA_MEASUREMENT_ID';
           gaScript.async = true;
           gaScript.onload = () => {
-            window.dataLayer = window.dataLayer || [];
-            function gtag() { (window.dataLayer = window.dataLayer || []).arguments.push(arguments); }
+            const w = window as Window & { dataLayer?: unknown[] };
+            w.dataLayer = w.dataLayer || [];
+            const gtag = (...args: unknown[]) => {
+              w.dataLayer = w.dataLayer || [];
+              w.dataLayer.push(args);
+            };
             gtag('js', new Date());
             gtag('config', 'GTM-ID');
           };
