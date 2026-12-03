@@ -1,122 +1,95 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { XCircle, Home, AlertTriangle } from 'lucide-react';
-import { useTheme } from '../contexts/ThemeContext';
+import { AlertTriangle, Home, XCircle } from 'lucide-react';
 
 const PaymentFailPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { theme } = useTheme();
   const [transactionId] = useState<string | null>(() => searchParams.get('tran_id'));
 
   return (
-    <div
-      className={`min-h-screen flex items-center justify-center p-4 ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`}
-    >
-      <div
-        className={`max-w-md w-full rounded-xl shadow-lg p-8 text-center ${theme === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}
-      >
-        <div className="flex justify-center mb-6">
-          <XCircle className="w-20 h-20 text-red-500" aria-hidden />
+    <div className="min-h-dvh bg-background text-foreground">
+      <section className="border-b border-border bg-black py-20 text-white sm:py-28">
+        <div className="container max-w-3xl">
+          <p className="mb-6 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 sm:text-[11px]">
+            <span className="h-px w-10 bg-primary" aria-hidden="true" />
+            Payment
+          </p>
+          <div className="flex items-center gap-4">
+            <XCircle className="h-10 w-10 text-primary" aria-hidden="true" />
+            <h1 className="font-display text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white">
+              Payment failed.
+            </h1>
+          </div>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/70">
+            Unfortunately, your payment could not be processed. Your cart is still saved.
+          </p>
         </div>
+      </section>
 
-        <h1
-          className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-        >
-          Payment Failed
-        </h1>
-        <p className={`text-gray-600 dark:text-gray-400 mb-4`}>
-          Unfortunately, your payment could not be processed.
-        </p>
+      <section className="py-20 sm:py-28">
+        <div className="container max-w-3xl">
+          {transactionId && (
+            <div className="mb-8 border border-border bg-card p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Transaction ID</p>
+              <p className="mt-2 break-all font-mono text-sm text-foreground">{transactionId}</p>
+            </div>
+          )}
 
-        {transactionId && (
-          <div
-            className={`rounded-lg p-4 mb-6 text-left space-y-3 ${theme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-100'}`}
-          >
-            <div>
-              <p
-                className={`text-xs uppercase font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
-              >
-                Transaction ID
-              </p>
-              <p
-                className={`font-mono text-sm font-bold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-900'} break-all`}
-              >
-                {transactionId}
-              </p>
+          <div className="border border-border bg-card p-6">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 text-primary" aria-hidden="true" />
+              <div>
+                <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">What happened?</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Your payment was declined by the payment gateway. Please verify your payment details and try again.
+                </p>
+              </div>
             </div>
           </div>
-        )}
 
-        <div
-          className={`border rounded-lg p-4 mb-6 text-left ${theme === 'dark' ? 'bg-yellow-900/20 border-yellow-800' : 'bg-yellow-50 border-yellow-200'}`}
-        >
-          <div className="flex items-start">
-            <AlertTriangle
-              className={`w-5 h-5 ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'} mr-3 flex-shrink-0 mt-0.5`}
-              aria-hidden
-            />
-            <div>
-              <h3
-                className={`font-semibold mb-1 ${theme === 'dark' ? 'text-yellow-300' : 'text-yellow-900'}`}
-              >
-                What happened?
-              </h3>
-              <p className={`text-sm ${theme === 'dark' ? 'text-yellow-200' : 'text-yellow-800'}`}>
-                Your payment was declined by the payment gateway. Please verify your payment details
-                and try again.
-              </p>
-            </div>
+          <div className="mt-8 border-y border-border divide-y divide-border">
+            {[
+              'Check your payment card details.',
+              'Ensure sufficient balance.',
+              'Try a different payment method.',
+              'Contact your bank if problem persists.',
+            ].map((item, i) => (
+              <div key={item} className="flex gap-5 py-5">
+                <span className="text-[11px] font-semibold tracking-[0.24em] text-primary dark:text-brand-red-light">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <p className="text-sm leading-relaxed text-foreground">{item}</p>
+              </div>
+            ))}
           </div>
-        </div>
 
-        <div
-          className={`border rounded-lg p-4 mb-6 text-left ${theme === 'dark' ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200'}`}
-        >
-          <h3
-            className={`font-semibold mb-2 ${theme === 'dark' ? 'text-blue-300' : 'text-blue-900'}`}
-          >
-            Try these steps:
-          </h3>
-          <ul
-            className={`text-sm space-y-1 ${theme === 'dark' ? 'text-blue-200' : 'text-blue-800'}`}
-          >
-            <li>• Check your payment card details</li>
-            <li>• Ensure sufficient balance</li>
-            <li>• Try a different payment method</li>
-            <li>• Contact your bank if problem persists</li>
-          </ul>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <button
+              onClick={() => navigate('/checkout')}
+              className="inline-flex h-12 items-center justify-center bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Try Payment Again
+            </button>
+            <button
+              onClick={() => navigate('/cart')}
+              className="inline-flex h-12 items-center justify-center border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              Back to Cart
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="inline-flex h-12 items-center justify-center gap-2 border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+              Back to Home
+            </button>
+          </div>
+          <p className="mt-6 text-xs text-muted-foreground">
+            Need help? <Link to="/contact" className="text-primary underline underline-offset-4">Contact our support team</Link>
+          </p>
         </div>
-
-        <div className="space-y-3">
-          <button
-            onClick={() => navigate('/checkout')}
-            className="w-full py-3 text-white font-semibold rounded-lg hover:opacity-90 transition-opacity bg-[var(--brand-red,#D6001C)]"
-          >
-            Try Payment Again
-          </button>
-          <button
-            onClick={() => navigate('/cart')}
-            className={`w-full py-3 border-2 font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center justify-center ${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-gray-200' : 'bg-white border-[var(--brand-red,#D6001C)] text-[var(--brand-red,#D6001C)]'}`}
-          >
-            Back to Cart
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className={`w-full py-3 font-semibold rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center justify-center ${theme === 'dark' ? 'bg-gray-700 text-gray-200' : 'text-gray-600'}`}
-          >
-            <Home className="mr-2 w-5 h-5" aria-hidden />
-            Back to Home
-          </button>
-        </div>
-
-        <p className={`text-xs mt-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-          Need help?{' '}
-          <Link to="/contact" className="underline">
-            Contact our support team
-          </Link>
-        </p>
-      </div>
+      </section>
     </div>
   );
 };

@@ -922,7 +922,7 @@ const ServicesPage = () => {
     <div
       className={`min-h-screen bg-background pt-16 text-foreground sm:pt-20 ${language === 'bn' ? 'font-bengali' : ''}`}
     >
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-background via-primary/5 to-background">
+      <section className="relative overflow-hidden border-b border-border bg-black text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute left-[12%] top-[8%] h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
           <div className="absolute bottom-[10%] right-[12%] h-72 w-72 rounded-full bg-muted blur-3xl" />
@@ -933,15 +933,15 @@ const ServicesPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-4 py-2 text-sm font-medium text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 sm:text-[11px]">
               <Sparkles size={16} />
               {c.heroBadge}
             </span>
-            <h1 className="mt-6 text-4xl font-bold tracking-tight md:text-6xl">
+            <h1 className="mt-6 font-display text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white">
               {c.heroTitleLead}
               <span className="mt-2 block text-primary">{c.heroTitleAccent}</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground md:text-xl">
+            <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-white/70 sm:text-lg">
               {c.heroSubtitle}
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -950,7 +950,7 @@ const ServicesPage = () => {
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setShowBookingModal(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-4 font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+                className="inline-flex items-center gap-2  bg-primary px-8 py-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 <Calendar size={20} />
                 {c.bookNow}
@@ -961,13 +961,13 @@ const ServicesPage = () => {
                 href="https://wa.me/8801760401605"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-8 py-4 font-semibold text-foreground transition-colors hover:border-primary/50"
+                className="inline-flex items-center gap-2  border border-white/20 px-8 py-4 text-sm font-semibold text-white transition-colors hover:border-primary hover:text-primary"
               >
                 <MessageCircle size={20} />
                 {c.whatsapp}
               </motion.a>
             </div>
-            <div aria-hidden className="mt-12 flex justify-center gap-6 text-primary/60">
+            <div aria-hidden className="mt-12 flex justify-center gap-6 text-white/40">
               <Wrench size={28} />
               <Car size={28} />
               <Droplet size={28} />
@@ -988,12 +988,12 @@ const ServicesPage = () => {
                 onChange={(event) => setServiceStatusId(event.target.value)}
                 placeholder={c.trackPlaceholder}
                 aria-label={c.trackPlaceholder}
-                className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                className="min-w-0 flex-1  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
               />
               <button
                 type="button"
                 onClick={checkServiceStatus}
-                className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                className=" bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {c.trackButton}
               </button>
@@ -1002,7 +1002,7 @@ const ServicesPage = () => {
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-2xl border border-border bg-card p-6"
+                className="mt-6  border border-border bg-card p-6"
               >
                 <p className="text-sm text-muted-foreground">
                   {c.bookingIdLabel}:{' '}
@@ -1080,7 +1080,7 @@ const ServicesPage = () => {
                         toggleService(service.id);
                       }
                     }}
-                    className={`relative cursor-pointer rounded-2xl border bg-card p-6 transition-colors ${
+                    className={`relative cursor-pointer  border bg-card p-6 transition-colors ${
                       selected
                         ? 'border-primary ring-2 ring-primary/40'
                         : 'border-border hover:border-primary/40'
@@ -1096,7 +1096,7 @@ const ServicesPage = () => {
                         <Check size={16} />
                       </span>
                     )}
-                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-primary">
+                    <div className="mb-4 flex h-16 w-16 items-center justify-center  bg-muted text-primary">
                       <IconComponent size={32} />
                     </div>
                     <h3 className="text-xl font-bold">{tx(service.name, language)}</h3>
@@ -1166,7 +1166,7 @@ const ServicesPage = () => {
                       selectPackage(pkg.id);
                     }
                   }}
-                  className={`relative cursor-pointer overflow-hidden rounded-3xl border bg-card p-8 transition-colors ${
+                  className={`relative cursor-pointer overflow-hidden  border bg-card p-8 transition-colors ${
                     selected
                       ? 'border-primary ring-2 ring-primary/40'
                       : 'border-border hover:border-primary/40'
@@ -1211,7 +1211,7 @@ const ServicesPage = () => {
                       event.stopPropagation();
                       selectPackage(pkg.id);
                     }}
-                    className="mt-8 w-full rounded-xl bg-primary py-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    className="mt-8 w-full  bg-primary py-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     {c.selectPackage}
                   </button>
@@ -1226,7 +1226,7 @@ const ServicesPage = () => {
         <motion.div
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 backdrop-blur"
+          className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95"
         >
           <div className="container mx-auto px-4 pb-[max(env(safe-area-inset-bottom,0px),1rem)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1258,7 +1258,7 @@ const ServicesPage = () => {
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => setShowBookingModal(true)}
-                  className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground sm:px-8"
+                  className=" bg-primary px-6 py-3 font-semibold text-primary-foreground sm:px-8"
                 >
                   {c.bookNow}
                 </motion.button>
@@ -1289,7 +1289,7 @@ const ServicesPage = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -6 }}
-                className="overflow-hidden rounded-2xl border border-border bg-card"
+                className="overflow-hidden  border border-border bg-card"
               >
                 <div className="relative h-64 bg-muted">
                   <img
@@ -1357,7 +1357,7 @@ const ServicesPage = () => {
                 onChange={(event) => setFaqSearch(event.target.value)}
                 placeholder={c.faqSearchPlaceholder}
                 aria-label={c.faqSearchPlaceholder}
-                className="w-full rounded-xl border border-border bg-background py-4 pl-12 pr-4 text-foreground placeholder:text-muted-foreground"
+                className="w-full  border border-border bg-background py-4 pl-12 pr-4 text-foreground placeholder:text-muted-foreground"
               />
             </div>
 
@@ -1368,7 +1368,7 @@ const ServicesPage = () => {
               {filteredFaqs.map((faq) => (
                 <div
                   key={faq.id}
-                  className="overflow-hidden rounded-xl border border-border bg-card"
+                  className="overflow-hidden  border border-border bg-card"
                 >
                   <button
                     type="button"
@@ -1407,7 +1407,7 @@ const ServicesPage = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowBookingModal(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4-sm"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -1417,7 +1417,7 @@ const ServicesPage = () => {
               role="dialog"
               aria-modal="true"
               aria-labelledby="booking-modal-title"
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card text-card-foreground"
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto  border border-border bg-card text-card-foreground"
             >
               <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card p-6">
                 <h2 id="booking-modal-title" className="text-2xl font-bold">
@@ -1471,7 +1471,7 @@ const ServicesPage = () => {
                           key={index}
                           type="button"
                           onClick={() => setSelectedDate(date)}
-                          className={`w-20 shrink-0 rounded-xl p-3 text-center transition-colors ${
+                          className={`w-20 shrink-0  p-3 text-center transition-colors ${
                             selectedDate.toDateString() === date.toDateString()
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-muted text-foreground hover:bg-muted/70'
@@ -1500,7 +1500,7 @@ const ServicesPage = () => {
                           key={time}
                           type="button"
                           onClick={() => setSelectedTime(time)}
-                          className={`rounded-xl border px-2 py-3 text-center transition-colors ${
+                          className={` border px-2 py-3 text-center transition-colors ${
                             selectedTime === time
                               ? 'border-primary bg-primary text-primary-foreground'
                               : 'border-border bg-background text-foreground hover:border-primary/40'
@@ -1535,7 +1535,7 @@ const ServicesPage = () => {
                           setCustomerInfo({ ...customerInfo, name: event.target.value })
                         }
                         placeholder={c.enterName}
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                        className="w-full  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
@@ -1553,7 +1553,7 @@ const ServicesPage = () => {
                           setCustomerInfo({ ...customerInfo, phone: event.target.value })
                         }
                         placeholder={c.phonePlaceholder}
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                        className="w-full  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
@@ -1571,7 +1571,7 @@ const ServicesPage = () => {
                           setCustomerInfo({ ...customerInfo, email: event.target.value })
                         }
                         placeholder={c.emailPlaceholder}
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                        className="w-full  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
@@ -1589,7 +1589,7 @@ const ServicesPage = () => {
                           setCustomerInfo({ ...customerInfo, carModel: event.target.value })
                         }
                         placeholder={c.carModelPlaceholder}
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                        className="w-full  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     <div>
@@ -1607,7 +1607,7 @@ const ServicesPage = () => {
                           setCustomerInfo({ ...customerInfo, notes: event.target.value })
                         }
                         placeholder={c.notesPlaceholder}
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
+                        className="w-full  border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                   </div>
@@ -1615,7 +1615,7 @@ const ServicesPage = () => {
 
                 {bookingStep === 3 && (
                   <div className="space-y-6">
-                    <div className="rounded-xl border border-border bg-muted/40 p-6">
+                    <div className=" border border-border bg-muted/40 p-6">
                       <h3 className="mb-4 text-lg font-semibold">{c.bookingSummary}</h3>
                       <div className="space-y-3 text-sm">
                         <div className="flex justify-between gap-4">
@@ -1638,7 +1638,7 @@ const ServicesPage = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="rounded-xl border border-border bg-muted/40 p-6">
+                    <div className=" border border-border bg-muted/40 p-6">
                       <h3 className="mb-4 text-lg font-semibold">{c.customerInfoLabel}</h3>
                       <div className="space-y-2 text-sm text-muted-foreground">
                         <p>{customerInfo.name}</p>
@@ -1656,7 +1656,7 @@ const ServicesPage = () => {
                   <button
                     type="button"
                     onClick={() => setBookingStep(bookingStep - 1)}
-                    className="flex-1 rounded-xl bg-muted py-4 font-semibold text-foreground transition-colors hover:bg-muted/70"
+                    className="flex-1  bg-muted py-4 font-semibold text-foreground transition-colors hover:bg-muted/70"
                   >
                     {c.backButton}
                   </button>
@@ -1674,7 +1674,7 @@ const ServicesPage = () => {
                     (bookingStep === 1 && !selectedTime) ||
                     (bookingStep === 2 && (!customerInfo.name.trim() || !customerInfo.phone.trim()))
                   }
-                  className={`flex-1 rounded-xl py-4 font-semibold transition-colors ${
+                  className={`flex-1  py-4 font-semibold transition-colors ${
                     (bookingStep === 1 && !selectedTime) ||
                     (bookingStep === 2 && (!customerInfo.name.trim() || !customerInfo.phone.trim()))
                       ? 'cursor-not-allowed bg-muted text-muted-foreground'
@@ -1692,7 +1692,7 @@ const ServicesPage = () => {
       {bookingNotice && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-card-foreground shadow-xl"
+          className="fixed bottom-6 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-4  border border-border bg-card px-4 py-3 text-sm text-card-foreground"
         >
           <span>{bookingNotice}</span>
           <button

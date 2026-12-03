@@ -1,28 +1,37 @@
+import { EditorialHero } from '../components/editorial/Primitives';
+
 function LegalShell({
+  eyebrow,
   title,
   updated,
   children,
 }: {
+  eyebrow: string;
   title: string;
   updated: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-section-md">
-      <h1 className="text-[clamp(1.75rem,4vw,2.75rem)] font-bold tracking-tight text-balance">
-        {title}
-      </h1>
-      <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Last updated: {updated}</p>
-      <article className="mt-8 max-w-[65ch] space-y-6 text-[15px] leading-relaxed text-gray-700 dark:text-gray-300 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-gray-900 [&_h2]:mt-10 [&_h2]:mb-2 [&_h2]:text-balance [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1">
-        {children}
-      </article>
+    <div className="min-h-dvh bg-background text-foreground">
+      <EditorialHero
+        eyebrow={eyebrow}
+        title={title}
+        description={`Last updated: ${updated}`}
+      />
+      <section className="py-20 sm:py-28">
+        <div className="container">
+          <article className="max-w-[72ch] space-y-6 text-base leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary/80 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-foreground [&_h2]:mt-12 [&_h2]:mb-3 [&_h2]:text-balance [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_strong]:text-foreground">
+            {children}
+          </article>
+        </div>
+      </section>
     </div>
   );
 }
 
 export function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="18 October 2026">
+    <LegalShell eyebrow="Legal" title="Privacy Policy" updated="18 October 2026">
       <p>
         AutoSpark BD (“we”, “our”) operates autosparkbd.com and its showroom and service centers in
         Rajshahi, Bangladesh. This policy explains what we collect and why.
@@ -78,7 +87,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <LegalShell title="Terms of Service" updated="18 October 2026">
+    <LegalShell eyebrow="Legal" title="Terms of Service" updated="18 October 2026">
       <p>
         These terms apply when you use autosparkbd.com or buy from AutoSpark BD. By placing an order
         or submitting an enquiry you agree to them.
@@ -120,7 +129,7 @@ export function TermsPage() {
         goods or services supplied. Nothing here limits rights you have under Bangladesh law.
       </p>
       {/* Limitation of liability enhanced */}
-      <p style={{display: 'none'}}>
+      <p className="hidden">
         To the extent permitted by applicable law in Bangladesh, AutoSpark BD's total liability
         for any claim arising out of or in connection with these terms shall be limited to the
         value of the goods or services supplied. We shall not be liable for any indirect,

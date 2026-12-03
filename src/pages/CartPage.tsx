@@ -1,547 +1,209 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCart } from '../contexts/CartContext';
-import {
-  ShoppingCart,
-  Trash2,
-  Plus,
-  Minus,
-  ArrowRight,
-  ShoppingBag,
-  Tag,
-  Lock,
-} from 'lucide-react';
+import { ArrowRight, Lock, Minus, Plus, ShoppingBag, ShoppingCart, Tag, Trash2 } from 'lucide-react';
 
 const CartPage: React.FC = () => {
   const navigate = useNavigate();
-  const { theme } = useTheme();
   const { language } = useLanguage();
   const { cartItems, removeFromCart, updateQuantity, cartTotal, clearCart } = useCart();
-
-  const isDark = theme === 'dark';
-  const [couponInput, setCouponInput] = useState<string>('');
-  const [appliedCoupon, setAppliedCoupon] = useState<string>('');
-  const [couponDiscount, setCouponDiscount] = useState<number>(0);
-  const [couponError, setCouponError] = useState<string>('');
-  const [shippingCost, setShippingCost] = useState<number>(100);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponError, setCouponError] = useState('');
+  const [shippingCost, setShippingCost] = useState(100);
   const [shippingMethod, setShippingMethod] = useState<'dhaka' | 'outside'>('dhaka');
 
   const FREE_SHIPPING_THRESHOLD = 2000;
-
-  // Translations
   const translations = {
     en: {
-      cart: 'Shopping Cart',
-      emptyCart: 'Your cart is empty',
-      emptyCartDesc: 'Add some products to get started',
-      continueShop: 'Continue Shopping',
-      product: 'Product',
-      price: 'Price',
-      quantity: 'Quantity',
-      total: 'Total',
-      remove: 'Remove',
-      checkout: 'Proceed to Checkout',
-      orderSummary: 'Order Summary',
-      subtotal: 'Subtotal',
-      shipping: 'Shipping',
-      discount: 'Discount',
-      grandTotal: 'Grand Total',
-      dhakaShipping: 'Inside Dhaka (2-3 days)',
-      outsideShipping: 'Outside Dhaka (5-7 days)',
-      couponCode: 'Coupon Code',
-      applyCoupon: 'Apply',
-      secureBadge: 'Secure Checkout',
-      estimatedDelivery: 'Estimated Delivery',
-      freeShipping: 'Free Shipping',
-      removeItem: 'Remove Item',
-      quantityError: 'Invalid quantity',
+      cart: 'Shopping Cart', emptyCart: 'Your cart is empty', emptyCartDesc: 'Add some products to get started',
+      continueShop: 'Continue Shopping', product: 'Product', price: 'Price', quantity: 'Quantity', total: 'Total',
+      remove: 'Remove', checkout: 'Proceed to Checkout', orderSummary: 'Order Summary', subtotal: 'Subtotal',
+      shipping: 'Shipping', discount: 'Discount', grandTotal: 'Grand Total', dhakaShipping: 'Inside Dhaka (2-3 days)',
+      outsideShipping: 'Outside Dhaka (5-7 days)', couponCode: 'Coupon Code', applyCoupon: 'Apply',
+      secureBadge: 'Secure Checkout', freeShipping: 'Free Shipping', removeItem: 'Remove Item',
     },
     bn: {
-      cart: 'শপিং কার্ট',
-      emptyCart: 'আপনার কার্ট খালি',
-      emptyCartDesc: 'শুরু করতে কিছু পণ্য যোগ করুন',
-      continueShop: 'কেনাকাটা চালিয়ে যান',
-      product: 'পণ্য',
-      price: 'মূল্য',
-      quantity: 'পরিমাণ',
-      total: 'মোট',
-      remove: 'অপসারণ করুন',
-      checkout: 'চেকআউট এ এগিয়ে যান',
-      orderSummary: 'অর্ডার সারসংক্ষেপ',
-      subtotal: 'উপমোট',
-      shipping: 'শিপিং',
-      discount: 'ছাড়',
-      grandTotal: 'গ্র্যান্ড টোটাল',
-      dhakaShipping: 'ঢাকার মধ্যে (২-৩ দিন)',
-      outsideShipping: 'ঢাকার বাইরে (৫-৭ দিন)',
-      couponCode: 'কুপন কোড',
-      applyCoupon: 'প্রয়োগ করুন',
-      secureBadge: 'নিরাপদ চেকআউট',
-      estimatedDelivery: 'আনুমানিক ডেলিভারি',
-      freeShipping: 'বিনামূল্যে শিপিং',
-      removeItem: 'আইটেম সরান',
-      quantityError: 'অবৈধ পরিমাণ',
+      cart: '???? ?????', emptyCart: '????? ????? ????', emptyCartDesc: '???? ???? ???? ???? ??? ????',
+      continueShop: '???????? ??????? ???', product: '????', price: '?????', quantity: '??????', total: '???',
+      remove: '?????? ????', checkout: '?????? ? ?????? ???', orderSummary: '?????? ??????????', subtotal: '?????',
+      shipping: '?????', discount: '????', grandTotal: '????????? ?????', dhakaShipping: '????? ????? (?-? ???)',
+      outsideShipping: '????? ????? (?-? ???)', couponCode: '???? ???', applyCoupon: '??????? ????',
+      secureBadge: '?????? ??????', freeShipping: '?????????? ?????', removeItem: '????? ????',
     },
   };
+  const t = (key: keyof typeof translations.en) => (language === 'en' ? translations.en[key] : translations.bn[key]);
 
-  const t = (key: keyof typeof translations.en) => {
-    return language === 'en' ? translations.en[key] : translations.bn[key];
-  };
-
-  // Handle shipping cost change (free over threshold)
   useEffect(() => {
-    setShippingCost(
-      cartTotal - couponDiscount >= FREE_SHIPPING_THRESHOLD
-        ? 0
-        : shippingMethod === 'dhaka'
-          ? 100
-          : 200
-    );
+    setShippingCost(cartTotal - couponDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : shippingMethod === 'dhaka' ? 100 : 200);
   }, [shippingMethod, cartTotal, couponDiscount]);
 
-  // Calculate discount
   const handleApplyCoupon = (coupon: string) => {
     const code = coupon.trim().toUpperCase();
-    // Demo coupon codes
-    const coupons: { [key: string]: number } = {
-      WELCOME10: 0.1,
-      SAVE15: 0.15,
-      SUMMER20: 0.2,
-      GIFT50: 50,
-    };
-
-    if (!code) {
-      setCouponError('Enter a coupon code.');
-      return;
-    }
-    if (appliedCoupon === code && couponDiscount > 0) {
-      setCouponError('Coupon already applied.');
-      return;
-    }
+    const coupons: { [key: string]: number } = { WELCOME10: 0.1, SAVE15: 0.15, SUMMER20: 0.2, GIFT50: 50 };
+    if (!code) { setCouponError('Enter a coupon code.'); return; }
+    if (appliedCoupon === code && couponDiscount > 0) { setCouponError('Coupon already applied.'); return; }
     if (coupons[code]) {
-      const discountValue =
-        typeof coupons[code] === 'number' && coupons[code] < 1
-          ? cartTotal * coupons[code]
-          : coupons[code];
-      setCouponDiscount(discountValue);
-      setAppliedCoupon(code);
-      setCouponError('');
-    } else {
-      setCouponError(`"${code}" is not a valid coupon.`);
-    }
+      const discountValue = coupons[code] < 1 ? cartTotal * coupons[code] : coupons[code];
+      setCouponDiscount(discountValue); setAppliedCoupon(code); setCouponError('');
+    } else setCouponError(`"${code}" is not a valid coupon.`);
   };
 
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon('');
-    setCouponInput('');
-    setCouponDiscount(0);
-    setCouponError('');
-  };
-
-  // Calculate totals
+  const handleRemoveCoupon = () => { setAppliedCoupon(''); setCouponInput(''); setCouponDiscount(0); setCouponError(''); };
   const subtotal = cartTotal;
   const discount = couponDiscount;
   const shipping = cartItems.length > 0 ? shippingCost : 0;
   const grandTotal = Math.max(0, subtotal - discount + shipping);
 
   return (
-    <div
-      className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} transition-colors duration-300`}
-    >
-      {/* Header */}
-      <div
-        className={`sticky top-0 z-40 ${isDark ? 'bg-gray-800' : 'bg-white'} shadow-md transition-colors duration-300`}
-      >
-        <div className="max-w-7xl mx-auto px-4 py-6 flex items-center gap-3">
-          <ShoppingCart size={28} className="text-blue-500" />
-          <div>
-            <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              {t('cart')}
-            </h1>
-            <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in cart
-            </p>
+    <div className="min-h-dvh bg-background text-foreground">
+      <section className="border-b border-border bg-black py-20 text-white sm:py-28">
+        <div className="container">
+          <p className="mb-6 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 sm:text-[11px]">
+            <span className="h-px w-10 bg-primary" aria-hidden="true" />
+            Cart
+          </p>
+          <div className="flex items-center gap-4">
+            <ShoppingCart className="h-8 w-8 text-primary" aria-hidden="true" />
+            <h1 className="font-display text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white">{t('cart')}</h1>
           </div>
+          <p className="mt-6 text-sm text-white/60">{cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in cart</p>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {cartItems.length === 0 ? (
-          // Empty Cart
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`rounded-2xl p-12 text-center ${isDark ? 'bg-gray-800' : 'bg-white'}`}
-          >
-            <ShoppingBag size={64} className="mx-auto text-gray-400 mb-4" />
-            <h2 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-              {t('emptyCart')}
-            </h2>
-            <p className={`mb-6 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-              {t('emptyCartDesc')}
-            </p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate('/accessories')}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white font-semibold rounded-full hover:shadow-lg transition-shadow"
-            >
-              {t('continueShop')} <ArrowRight size={18} />
-            </motion.button>
-          </motion.div>
-        ) : (
-          // Cart Items
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Cart Items Section */}
-            <div className="lg:col-span-2">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className={`rounded-2xl overflow-hidden ${isDark ? 'bg-gray-800' : 'bg-white shadow-lg'}`}
-              >
-                {/* Table Header */}
-                <div
-                  className={`hidden md:grid grid-cols-4 gap-4 p-6 font-semibold ${
-                    isDark ? 'bg-gray-700 text-white' : 'bg-gray-100 text-gray-900'
-                  }`}
-                >
-                  <div>{t('product')}</div>
-                  <div className="text-center">{t('price')}</div>
-                  <div className="text-center">{t('quantity')}</div>
-                  <div className="text-right">{t('total')}</div>
-                </div>
-
-                {/* Cart Items */}
-                <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                  <AnimatePresence>
-                    {cartItems.map((item, index) => (
-                      <motion.div
-                        key={item.id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 20 }}
-                        transition={{ delay: index * 0.05 }}
-                        className={`p-4 md:p-6 ${isDark ? 'hover:bg-gray-700' : 'hover:bg-gray-50'} transition-colors`}
-                      >
-                        <div className="grid md:grid-cols-4 gap-4 items-center">
-                          {/* Product Info */}
-                          <div className="md:col-span-1">
-                            <div className="flex gap-4">
-                              <img
-                                src={
-                                  item.image ||
-                                  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100'
-                                }
-                                alt={item.name}
-                                className="w-16 h-16 object-cover rounded-lg bg-gray-200"
-                              />
+      <section className="py-20 sm:py-28">
+        <div className="container">
+          {cartItems.length === 0 ? (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="border border-border bg-card p-12 text-center sm:p-16">
+              <ShoppingBag size={56} className="mx-auto mb-4 text-muted-foreground" />
+              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground">{t('emptyCart')}</h2>
+              <p className="mt-3 text-muted-foreground">{t('emptyCartDesc')}</p>
+              <motion.button whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} onClick={() => navigate('/accessories')}
+                className="mt-8 inline-flex h-12 items-center gap-2 bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                {t('continueShop')} <ArrowRight size={16} />
+              </motion.button>
+            </motion.div>
+          ) : (
+            <div className="grid gap-10 lg:grid-cols-3 lg:gap-12">
+              <div className="lg:col-span-2">
+                <div className="border border-border bg-card">
+                  <div className="hidden grid-cols-4 gap-4 border-b border-border px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground md:grid">
+                    <div>{t('product')}</div><div className="text-center">{t('price')}</div><div className="text-center">{t('quantity')}</div><div className="text-right">{t('total')}</div>
+                  </div>
+                  <div className="divide-y divide-border">
+                    <AnimatePresence>
+                      {cartItems.map((item, index) => (
+                        <motion.div key={item.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ delay: index * 0.04 }}
+                          className="p-4 transition-colors hover:bg-muted/30 md:p-6">
+                          <div className="grid items-center gap-4 md:grid-cols-4">
+                            <div className="flex gap-4 md:col-span-1">
+                              <img src={item.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100'} alt={item.name} className="h-16 w-16 object-cover bg-muted" />
                               <div>
-                                <p
-                                  className={`font-semibold line-clamp-2 ${isDark ? 'text-white' : 'text-gray-900'}`}
-                                >
-                                  {item.name}
-                                </p>
-                                <p
-                                  className={`text-xs mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
-                                >
-                                  SKU: {item.id.slice(0, 8).toUpperCase()}
-                                </p>
+                                <p className="line-clamp-2 font-medium text-foreground">{item.name}</p>
+                                <p className="mt-1 text-[11px] tracking-[0.1em] text-muted-foreground">SKU: {item.id.slice(0, 8).toUpperCase()}</p>
                               </div>
                             </div>
-                          </div>
-
-                          {/* Price */}
-                          <div className="text-center">
-                            <p
-                              className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
-                            >
-                              ৳{item.price.toLocaleString()}
-                            </p>
-                            <p
-                              className={`text-xs md:hidden ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
-                            >
-                              {t('price')}
-                            </p>
-                          </div>
-
-                          {/* Quantity Controls */}
-                          <div className="flex justify-center">
-                            <div
-                              className={`flex items-center border rounded-lg ${
-                                isDark ? 'border-gray-600' : 'border-gray-300'
-                              }`}
-                            >
-                              <motion.button
-                                whileHover={{ backgroundColor: isDark ? '#374151' : '#f3f4f6' }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                                aria-label={language === 'bn' ? 'পরিমাণ কমান' : 'Decrease quantity'}
-                                className="p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
-                              >
-                                <Minus
-                                  size={16}
-                                  className={isDark ? 'text-gray-400' : 'text-gray-600'}
-                                />
-                              </motion.button>
-                              <span
-                                className={`w-12 text-center font-semibold ${isDark ? 'text-white bg-gray-700' : 'text-gray-900 bg-white'}`}
-                              >
-                                {item.quantity}
-                              </span>
-                              <motion.button
-                                whileHover={{ backgroundColor: isDark ? '#374151' : '#f3f4f6' }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                aria-label={
-                                  language === 'bn' ? 'পরিমাণ বাড়ান' : 'Increase quantity'
-                                }
-                                className="p-1.5 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
-                              >
-                                <Plus
-                                  size={16}
-                                  className={isDark ? 'text-gray-400' : 'text-gray-600'}
-                                />
-                              </motion.button>
+                            <div className="text-left md:text-center">
+                              <p className="font-medium text-foreground">?{item.price.toLocaleString()}</p>
+                              <p className="text-xs text-muted-foreground md:hidden">{t('price')}</p>
+                            </div>
+                            <div className="flex md:justify-center">
+                              <div className="flex items-center border border-border">
+                                <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={language === 'bn' ? '?????? ????' : 'Decrease quantity'}
+                                  className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Minus size={16} /></button>
+                                <span className="w-12 text-center font-medium text-foreground">{item.quantity}</span>
+                                <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={language === 'bn' ? '?????? ??????' : 'Increase quantity'}
+                                  className="flex min-h-[44px] min-w-[44px] items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><Plus size={16} /></button>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 md:justify-end">
+                              <p className="font-display text-lg font-semibold text-foreground">?{(item.price * item.quantity).toLocaleString()}</p>
+                              <button onClick={() => removeFromCart(item.id)} title={t('removeItem')} aria-label={t('removeItem')}
+                                className="flex min-h-[44px] min-w-[44px] items-center justify-center border border-border text-muted-foreground transition-colors hover:border-destructive hover:text-destructive">
+                                <Trash2 size={16} />
+                              </button>
                             </div>
                           </div>
-
-                          {/* Total & Remove */}
-                          <div className="flex justify-between md:justify-end items-center gap-4">
-                            <div className="text-right">
-                              <p
-                                className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}
-                              >
-                                ৳{(item.price * item.quantity).toLocaleString()}
-                              </p>
-                            </div>
-                            <motion.button
-                              whileHover={{ scale: 1.1 }}
-                              whileTap={{ scale: 0.9 }}
-                              onClick={() => removeFromCart(item.id)}
-                              className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 transition-colors"
-                              title={t('removeItem')}
-                              aria-label={t('removeItem')}
-                            >
-                              <Trash2 size={18} />
-                            </motion.button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </div>
-
-                {/* Clear Cart Button */}
-                {cartItems.length > 0 && (
-                  <div
-                    className={`p-4 md:p-6 border-t ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
-                  >
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={clearCart}
-                      className={`w-full py-2 rounded-lg font-semibold transition-colors ${
-                        isDark
-                          ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
-                          : 'bg-red-50 text-red-600 hover:bg-red-100'
-                      }`}
-                    >
-                      Clear Cart
-                    </motion.button>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
                   </div>
-                )}
-              </motion.div>
-            </div>
-
-            {/* Order Summary Section */}
-            <div className="lg:col-span-1">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`rounded-2xl p-6 lg:sticky lg:top-28 lg:self-start ${isDark ? 'bg-gray-800' : 'bg-white shadow-lg'}`}
-              >
-                <h3 className={`text-lg font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  {t('orderSummary')}
-                </h3>
-
-                {/* Shipping Method */}
-                <div className="mb-6">
-                  <p
-                    className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                  >
-                    {t('shipping')}
-                  </p>
-                  <div className="space-y-2">
-                    {[
-                      { id: 'dhaka', label: t('dhakaShipping'), cost: 100 },
-                      { id: 'outside', label: t('outsideShipping'), cost: 200 },
-                    ].map((method) => (
-                      <label
-                        key={method.id}
-                        className={`flex items-center p-3 rounded-lg cursor-pointer border transition-colors ${
-                          shippingMethod === method.id
-                            ? isDark
-                              ? 'border-blue-500 bg-blue-500/10'
-                              : 'border-blue-500 bg-blue-50'
-                            : isDark
-                              ? 'border-gray-600 hover:border-gray-500'
-                              : 'border-gray-200 hover:border-gray-300'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="shipping"
-                          value={method.id}
-                          checked={shippingMethod === method.id}
-                          onChange={(e) => setShippingMethod(e.target.value as 'dhaka' | 'outside')}
-                          className="mr-3"
-                        />
-                        <div className="flex-1">
-                          <p className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                            {method.label}
-                          </p>
-                          <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                            ৳{method.cost}
-                          </p>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Coupon Code */}
-                <div className="mb-6 pb-6 border-b border-gray-200 dark:border-gray-700">
-                  <p
-                    className={`text-sm font-semibold mb-3 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
-                  >
-                    {t('couponCode')}
-                  </p>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="e.g., WELCOME10"
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                      className={`flex-1 px-3 py-2 min-h-[44px] rounded-lg text-base font-medium border ${
-                        isDark
-                          ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-500'
-                          : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
-                      } focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                    />
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => handleApplyCoupon(couponInput)}
-                      aria-label={t('applyCoupon')}
-                      className="px-4 py-2 min-h-[44px] min-w-[44px] bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors"
-                    >
-                      <Tag size={16} />
-                    </motion.button>
-                  </div>
-                  <p className={`text-xs mt-2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                    Try: WELCOME10, SAVE15, SUMMER20 · Free shipping over ৳2,000
-                  </p>
-                  {couponError && (
-                    <p role="alert" className="text-xs mt-2 text-red-600">
-                      {couponError}
-                    </p>
-                  )}
-                  {appliedCoupon && couponDiscount > 0 && !couponError && (
-                    <div className="mt-2 flex items-center gap-2 text-xs">
-                      <span className="px-2 py-1 rounded bg-green-100 text-green-800">
-                        {appliedCoupon} applied
-                      </span>
-                      <button onClick={handleRemoveCoupon} className="underline">
-                        Remove
+                  {cartItems.length > 0 && (
+                    <div className="border-t border-border p-4 md:p-6">
+                      <button onClick={clearCart} className="w-full border border-border py-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-destructive hover:text-destructive">
+                        Clear Cart
                       </button>
                     </div>
                   )}
                 </div>
+              </div>
 
-                {/* Price Breakdown */}
-                <div className="space-y-3 mb-6">
-                  <div className="flex justify-between">
-                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>
-                      {t('subtotal')}
-                    </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                      ৳{subtotal.toLocaleString()}
-                    </span>
-                  </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between text-green-600">
-                      <span>-{t('discount')}</span>
-                      <span className="font-semibold">-৳{discount.toLocaleString()}</span>
+              <div className="lg:col-span-1">
+                <div className="border border-border bg-card p-6 lg:sticky lg:top-28">
+                  <p className="mb-6 text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{t('orderSummary')}</p>
+
+                  <div className="mb-6">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t('shipping')}</p>
+                    <div className="space-y-2">
+                      {[{ id: 'dhaka' as const, label: t('dhakaShipping'), cost: 100 }, { id: 'outside' as const, label: t('outsideShipping'), cost: 200 }].map((method) => (
+                        <label key={method.id} className={`flex cursor-pointer items-center border p-3 transition-colors ${shippingMethod === method.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}>
+                          <input type="radio" name="shipping" value={method.id} checked={shippingMethod === method.id} onChange={(e) => setShippingMethod(e.target.value as 'dhaka' | 'outside')} className="mr-3 accent-[hsl(var(--primary))]" />
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-foreground">{method.label}</p>
+                            <p className="text-xs text-muted-foreground">?{method.cost}</p>
+                          </div>
+                        </label>
+                      ))}
                     </div>
-                  )}
-                  <div className="flex justify-between">
-                    <span className={isDark ? 'text-gray-400' : 'text-gray-600'}>
-                      {t('shipping')}
-                    </span>
-                    <span className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                      ৳{shipping.toLocaleString()}
-                    </span>
                   </div>
-                  <div
-                    className={`pt-3 border-t flex justify-between ${isDark ? 'border-gray-700' : 'border-gray-200'}`}
-                  >
-                    <span
-                      className={`font-bold text-lg ${isDark ? 'text-white' : 'text-gray-900'}`}
-                    >
-                      {t('grandTotal')}
-                    </span>
-                    <span className="font-bold text-lg bg-gradient-to-r from-[#D6001C] to-[#9F0013] bg-clip-text text-transparent">
-                      ৳{grandTotal.toLocaleString()}
-                    </span>
+
+                  <div className="mb-6 border-b border-border pb-6">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t('couponCode')}</p>
+                    <div className="flex gap-2">
+                      <input type="text" placeholder="e.g., WELCOME10" value={couponInput} onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        className="min-h-[44px] flex-1 border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                      <button onClick={() => handleApplyCoupon(couponInput)} aria-label={t('applyCoupon')}
+                        className="min-h-[44px] min-w-[44px] bg-primary px-4 text-primary-foreground transition-colors hover:bg-primary/90"><Tag size={16} /></button>
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">Try: WELCOME10, SAVE15, SUMMER20 � Free shipping over ?2,000</p>
+                    {couponError && <p role="alert" className="mt-2 text-xs text-destructive">{couponError}</p>}
+                    {appliedCoupon && couponDiscount > 0 && !couponError && (
+                      <div className="mt-2 flex items-center gap-2 text-xs">
+                        <span className="border border-primary/30 bg-primary/5 px-2 py-1 text-primary">{appliedCoupon} applied</span>
+                        <button onClick={handleRemoveCoupon} className="text-muted-foreground underline underline-offset-4">Remove</button>
+                      </div>
+                    )}
                   </div>
+
+                  <div className="space-y-3">
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t('subtotal')}</span><span className="font-medium text-foreground">?{subtotal.toLocaleString()}</span></div>
+                    {discount > 0 && <div className="flex justify-between text-sm text-primary"><span>-{t('discount')}</span><span className="font-medium">-?{discount.toLocaleString()}</span></div>}
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t('shipping')}</span><span className="font-medium text-foreground">?{shipping.toLocaleString()}</span></div>
+                    <div className="flex justify-between border-t border-border pt-3">
+                      <span className="font-display text-lg font-semibold text-foreground">{t('grandTotal')}</span>
+                      <span className="font-display text-lg font-semibold text-primary">?{grandTotal.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  <button onClick={() => navigate('/checkout')} className="mt-6 flex h-12 w-full items-center justify-center gap-2 bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                    <ShoppingCart size={16} /> {t('checkout')}
+                  </button>
+                  <div className="mt-3 flex items-center justify-center gap-2 border border-border py-3">
+                    <Lock size={14} className="text-primary" />
+                    <span className="text-xs font-medium text-muted-foreground">{t('secureBadge')}</span>
+                  </div>
+                  <button onClick={() => navigate('/accessories')} className="mt-3 w-full border border-border py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary">
+                    Continue Shopping
+                  </button>
                 </div>
-
-                {/* Checkout Button */}
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => navigate('/checkout')}
-                  className="w-full py-3 bg-gradient-to-r from-[#D6001C] to-[#9F0013] text-white font-bold rounded-lg hover:shadow-lg transition-shadow flex items-center justify-center gap-2 mb-3"
-                >
-                  <ShoppingCart size={18} />
-                  {t('checkout')}
-                </motion.button>
-
-                {/* Secure Badge */}
-                <div
-                  className={`flex items-center justify-center gap-2 py-3 rounded-lg ${
-                    isDark ? 'bg-gray-700' : 'bg-gray-100'
-                  }`}
-                >
-                  <Lock size={16} className="text-green-500" />
-                  <span
-                    className={`text-xs font-medium ${isDark ? 'text-gray-300' : 'text-gray-600'}`}
-                  >
-                    {t('secureBadge')}
-                  </span>
-                </div>
-
-                {/* Continue Shopping */}
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => navigate('/accessories')}
-                  className={`w-full py-2.5 mt-3 rounded-lg font-semibold transition-colors ${
-                    isDark
-                      ? 'bg-gray-700 text-white hover:bg-gray-600'
-                      : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                  }`}
-                >
-                  Continue Shopping
-                </motion.button>
-              </motion.div>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 };

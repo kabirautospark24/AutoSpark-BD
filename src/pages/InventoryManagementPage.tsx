@@ -1,6 +1,6 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../contexts/ThemeContext';
+
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   Package,
@@ -16,11 +16,11 @@ import {
 import { getStockStatus, formatStockMessage } from '../lib/inventoryUtils';
 
 const STAT_COLOR_CLASSES: Record<string, string> = {
-  blue: 'text-blue-500',
-  green: 'text-green-500',
-  yellow: 'text-yellow-500',
-  red: 'text-red-500',
-  gold: 'text-amber-700',
+  blue: 'text-primary',
+  green: 'text-primary',
+  yellow: 'text-muted-foreground',
+  red: 'text-destructive',
+  gold: 'text-primary',
 };
 
 type FilterStatus = 'all' | 'in-stock' | 'low-stock' | 'out-of-stock';
@@ -41,9 +41,9 @@ interface EditingProduct extends Product {
 }
 
 const InventoryManagementPage: React.FC = () => {
-  const { theme } = useTheme();
+  
   const { language } = useLanguage();
-  const isDark = theme === 'dark';
+  
 
   const [products, setProducts] = useState<EditingProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,26 +76,26 @@ const InventoryManagementPage: React.FC = () => {
       outOfStockAlert: 'Out of stock',
     },
     bn: {
-      inventory: 'ইনভেন্টরি ব্যবস্থাপনা',
-      totalProducts: 'মোট পণ্য',
-      inStock: 'স্টকে আছে',
-      lowStock: 'কম স্টক',
-      outOfStock: 'স্টক শেষ',
-      totalValue: 'মোট ইনভেন্টরি মূল্য',
-      productName: 'পণ্যের নাম',
-      category: 'বিভাগ',
-      stock: 'স্টক',
-      status: 'অবস্থা',
-      price: 'মূল্য',
-      actions: 'পদক্ষেপ',
-      edit: 'সম্পাদনা',
-      save: 'সংরক্ষণ করুন',
-      cancel: 'বাতিল করুন',
-      delete: 'মুছে ফেলুন',
-      search: 'পণ্য খুঁজুন...',
-      noResults: 'কোন পণ্য পাওয়া যায়নি',
-      lowStockAlert: 'কম স্টক সতর্কতা',
-      outOfStockAlert: 'স্টক শেষ',
+      inventory: '????????? ???????????',
+      totalProducts: '??? ????',
+      inStock: '????? ???',
+      lowStock: '?? ????',
+      outOfStock: '???? ???',
+      totalValue: '??? ????????? ?????',
+      productName: '?????? ???',
+      category: '?????',
+      stock: '????',
+      status: '??????',
+      price: '?????',
+      actions: '???????',
+      edit: '????????',
+      save: '??????? ????',
+      cancel: '????? ????',
+      delete: '???? ?????',
+      search: '???? ??????...',
+      noResults: '??? ???? ?????? ??????',
+      lowStockAlert: '?? ???? ???????',
+      outOfStockAlert: '???? ???',
     },
   };
 
@@ -113,7 +113,7 @@ const InventoryManagementPage: React.FC = () => {
           {
             id: '1',
             name_en: 'Brake Pad Set',
-            name_bn: 'ব্রেক প্যাড সেট',
+            name_bn: '????? ????? ???',
             price: 4500,
             stock_quantity: 25,
             category: 'Accessories',
@@ -123,7 +123,7 @@ const InventoryManagementPage: React.FC = () => {
           {
             id: '2',
             name_en: 'Air Filter',
-            name_bn: 'এয়ার ফিল্টার',
+            name_bn: '????? ???????',
             price: 2500,
             stock_quantity: 8,
             category: 'Filters',
@@ -133,7 +133,7 @@ const InventoryManagementPage: React.FC = () => {
           {
             id: '3',
             name_en: 'Oil Filter',
-            name_bn: 'অয়েল ফিল্টার',
+            name_bn: '????? ???????',
             price: 1200,
             stock_quantity: 0,
             category: 'Filters',
@@ -143,7 +143,7 @@ const InventoryManagementPage: React.FC = () => {
           {
             id: '4',
             name_en: 'Spark Plugs',
-            name_bn: 'স্পার্ক প্লাগ',
+            name_bn: '??????? ?????',
             price: 3200,
             stock_quantity: 45,
             category: 'Engine',
@@ -153,7 +153,7 @@ const InventoryManagementPage: React.FC = () => {
           {
             id: '5',
             name_en: 'Battery',
-            name_bn: 'ব্যাটারি',
+            name_bn: '????????',
             price: 8500,
             stock_quantity: 3,
             category: 'Electrical',
@@ -219,10 +219,10 @@ const InventoryManagementPage: React.FC = () => {
   if (loading) {
     return (
       <div
-        className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-gray-900' : 'bg-gray-50'}`}
+        className={`min-h-dvh flex items-center justify-center bg-background`}
       >
         <div className="animate-spin">
-          <Package size={48} className="text-blue-500" />
+          <Package size={48} className="text-primary" />
         </div>
       </div>
     );
@@ -230,14 +230,14 @@ const InventoryManagementPage: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} transition-colors duration-300`}
+      className={`min-h-dvh bg-background transition-colors duration-300`}
     >
       {/* Header */}
       <div
-        className={`sticky top-0 z-40 ${isDark ? 'bg-gray-800' : 'bg-white'} shadow-md transition-colors duration-300`}
+        className={`sticky top-0 z-40 bg-card transition-colors duration-300`}
       >
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+          <h1 className={`text-3xl font-bold text-foreground`}>
             {t('inventory')}
           </h1>
         </div>
@@ -253,7 +253,7 @@ const InventoryManagementPage: React.FC = () => {
             { label: t('outOfStock'), value: stats.outOfStock, icon: Eye, color: 'red' },
             {
               label: t('totalValue'),
-              value: `৳${(stats.totalValue / 1000).toFixed(0)}K`,
+              value: `?${(stats.totalValue / 1000).toFixed(0)}K`,
               icon: Package,
               color: 'gold',
             },
@@ -263,20 +263,20 @@ const InventoryManagementPage: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
-              className={`rounded-lg p-4 ${isDark ? 'bg-gray-800' : 'bg-white shadow-md'}`}
+              className="border border-border bg-card p-4"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p className={`text-sm text-muted-foreground`}>
                     {stat.label}
                   </p>
-                  <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+                  <p className={`text-2xl font-bold text-foreground`}>
                     {stat.value}
                   </p>
                 </div>
                 <stat.icon
                   size={32}
-                  className={STAT_COLOR_CLASSES[stat.color] || 'text-gray-500'}
+                  className={STAT_COLOR_CLASSES[stat.color] || 'text-muted-foreground'}
                 />
               </div>
             </motion.div>
@@ -284,21 +284,17 @@ const InventoryManagementPage: React.FC = () => {
         </div>
 
         {/* Controls */}
-        <div className={`rounded-lg p-6 mb-8 ${isDark ? 'bg-gray-800' : 'bg-white shadow-md'}`}>
+        <div className="mb-8 border border-border bg-card p-6">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search size={20} className="absolute left-3 top-3 text-gray-400" />
+                <Search size={20} className="absolute left-3 top-3 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder={t('search')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-2 rounded-lg border font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                    isDark
-                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-500'
-                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
-                  }`}
+                  className={`w-full pl-10 pr-4 py-2 border font-medium focus:outline-none focus:ring-2 focus:ring-primary/30 bg-background border-border text-foreground`}
                 />
               </div>
             </div>
@@ -309,12 +305,10 @@ const InventoryManagementPage: React.FC = () => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setFilterStatus(status as FilterStatus)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`px-4 py-2 font-medium transition-all ${
                     filterStatus === status
-                      ? 'bg-blue-500 text-white shadow-lg'
-                      : isDark
-                        ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-primary text-white shadow-lg'
+                      : 'bg-background border-border text-foreground'
                   }`}
                 >
                   <Filter size={16} className="inline mr-2" />
@@ -338,32 +332,26 @@ const InventoryManagementPage: React.FC = () => {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className={`rounded-lg p-4 ${isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white shadow-md border border-gray-200'}`}
+                    className="border border-border bg-card p-4"
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
                         <p
-                          className={`font-medium truncate ${isDark ? 'text-white' : 'text-gray-900'}`}
+                          className={`font-medium truncate text-foreground`}
                         >
                           {product.name_en}
                         </p>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                          {product.category} · {product.sku}
+                        <p className={`text-xs text-muted-foreground`}>
+                          {product.category} � {product.sku}
                         </p>
                       </div>
                       <span
                         className={`ml-2 flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-bold ${
                           stockInfo.status === 'in-stock'
-                            ? isDark
-                              ? 'bg-green-500/20 text-green-400'
-                              : 'bg-green-50 text-green-700'
+                            ? 'bg-background border-border text-foreground'
                             : stockInfo.status === 'low-stock'
-                              ? isDark
-                                ? 'bg-yellow-500/20 text-yellow-400'
-                                : 'bg-yellow-50 text-yellow-700'
-                              : isDark
-                                ? 'bg-red-500/20 text-red-400'
-                                : 'bg-red-50 text-red-700'
+                              ? 'bg-background border-border text-foreground'
+                              : 'bg-background border-border text-foreground'
                         }`}
                       >
                         {formatStockMessage(stockInfo)}
@@ -372,11 +360,11 @@ const InventoryManagementPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <p
-                          className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                          className={`text-sm font-semibold text-foreground`}
                         >
-                          ৳{product.price.toLocaleString()}
+                          ?{product.price.toLocaleString()}
                         </p>
-                        <p className={`text-xs ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <p className={`text-xs text-muted-foreground`}>
                           {t('stock')}:{' '}
                           {isEditing ? (
                             <input
@@ -388,11 +376,7 @@ const InventoryManagementPage: React.FC = () => {
                                   [product.id]: Math.max(0, parseInt(e.target.value, 10) || 0),
                                 })
                               }
-                              className={`w-16 px-1 py-0.5 rounded text-center border text-xs ${
-                                isDark
-                                  ? 'bg-gray-700 border-gray-600 text-white'
-                                  : 'bg-white border-gray-300 text-gray-900'
-                              }`}
+                              className={`w-16 px-1 py-0.5 rounded text-center border text-xs bg-background border-border text-foreground`}
                             />
                           ) : (
                             product.stock_quantity
@@ -404,14 +388,14 @@ const InventoryManagementPage: React.FC = () => {
                           <>
                             <button
                               onClick={() => handleSave(product)}
-                              className="p-2 rounded bg-green-500 text-white"
+                              className="p-2 rounded bg-primary text-white"
                               aria-label="Save"
                             >
                               <Save size={14} />
                             </button>
                             <button
                               onClick={() => setEditingId(null)}
-                              className={`p-2 rounded ${isDark ? 'bg-gray-700' : 'bg-gray-200'}`}
+                              className={`p-2 rounded bg-muted`}
                               aria-label="Cancel"
                             >
                               <X size={14} />
@@ -420,7 +404,7 @@ const InventoryManagementPage: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => handleEdit(product)}
-                            className={`p-2 rounded ${isDark ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                            className={`p-2 rounded text-muted-foreground hover:bg-muted`}
                             aria-label={`Edit ${product.name_en}`}
                           >
                             <Edit2 size={14} />
@@ -433,9 +417,9 @@ const InventoryManagementPage: React.FC = () => {
               })
             ) : (
               <div
-                className={`rounded-lg p-8 text-center ${isDark ? 'bg-gray-800' : 'bg-white shadow-md'}`}
+                className="border border-border bg-card p-8 text-center"
               >
-                <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>{t('noResults')}</p>
+                <p className={'text-muted-foreground'}>{t('noResults')}</p>
               </div>
             )}
           </AnimatePresence>
@@ -445,39 +429,39 @@ const InventoryManagementPage: React.FC = () => {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className={`rounded-lg overflow-hidden hidden md:block ${isDark ? 'bg-gray-800' : 'bg-white shadow-md'}`}
+          className="hidden overflow-hidden border border-border bg-card md:block"
         >
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className={isDark ? 'bg-gray-700' : 'bg-gray-100'}>
+                <tr className={'bg-muted'}>
                   <th
-                    className={`px-6 py-3 text-left text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-left text-sm font-semibold text-muted-foreground`}
                   >
                     {t('productName')}
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-left text-sm font-semibold text-muted-foreground`}
                   >
                     {t('category')}
                   </th>
                   <th
-                    className={`px-6 py-3 text-center text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-center text-sm font-semibold text-muted-foreground`}
                   >
                     {t('stock')}
                   </th>
                   <th
-                    className={`px-6 py-3 text-left text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-left text-sm font-semibold text-muted-foreground`}
                   >
                     {t('status')}
                   </th>
                   <th
-                    className={`px-6 py-3 text-right text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-right text-sm font-semibold text-muted-foreground`}
                   >
                     {t('price')}
                   </th>
                   <th
-                    className={`px-6 py-3 text-center text-sm font-semibold ${isDark ? 'text-gray-300' : 'text-gray-700'}`}
+                    className={`px-6 py-3 text-center text-sm font-semibold text-muted-foreground`}
                   >
                     {t('actions')}
                   </th>
@@ -497,20 +481,20 @@ const InventoryManagementPage: React.FC = () => {
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ delay: index * 0.05 }}
-                          className={`border-t ${isDark ? 'border-gray-700 hover:bg-gray-700' : 'border-gray-200 hover:bg-gray-50'}`}
+                          className={`border-t border-border hover:bg-muted/40`}
                         >
                           <td
-                            className={`px-6 py-4 font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`px-6 py-4 font-medium text-foreground`}
                           >
                             {product.name_en}
                           </td>
                           <td
-                            className={`px-6 py-4 text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
+                            className={`px-6 py-4 text-sm text-muted-foreground`}
                           >
                             {product.category}
                           </td>
                           <td
-                            className={`px-6 py-4 text-center font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`px-6 py-4 text-center font-semibold text-foreground`}
                           >
                             {isEditing ? (
                               <input
@@ -522,11 +506,7 @@ const InventoryManagementPage: React.FC = () => {
                                     [product.id]: Math.max(0, parseInt(e.target.value, 10) || 0),
                                   })
                                 }
-                                className={`w-20 px-2 py-1 rounded text-center border ${
-                                  isDark
-                                    ? 'bg-gray-700 border-gray-600 text-white'
-                                    : 'bg-white border-gray-300 text-gray-900'
-                                }`}
+                                className={`w-20 px-2 py-1 rounded text-center border bg-background border-border text-foreground`}
                               />
                             ) : (
                               product.stock_quantity
@@ -536,25 +516,19 @@ const InventoryManagementPage: React.FC = () => {
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-bold ${
                                 stockInfo.status === 'in-stock'
-                                  ? isDark
-                                    ? 'bg-green-500/20 text-green-400'
-                                    : 'bg-green-50 text-green-700'
+                                  ? 'bg-background border-border text-foreground'
                                   : stockInfo.status === 'low-stock'
-                                    ? isDark
-                                      ? 'bg-yellow-500/20 text-yellow-400'
-                                      : 'bg-yellow-50 text-yellow-700'
-                                    : isDark
-                                      ? 'bg-red-500/20 text-red-400'
-                                      : 'bg-red-50 text-red-700'
+                                    ? 'bg-background border-border text-foreground'
+                                    : 'bg-background border-border text-foreground'
                               }`}
                             >
                               {formatStockMessage(stockInfo)}
                             </span>
                           </td>
                           <td
-                            className={`px-6 py-4 text-right font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                            className={`px-6 py-4 text-right font-semibold text-foreground`}
                           >
-                            ৳{product.price.toLocaleString()}
+                            ?{product.price.toLocaleString()}
                           </td>
                           <td className="px-6 py-4 text-center">
                             {isEditing ? (
@@ -563,7 +537,7 @@ const InventoryManagementPage: React.FC = () => {
                                   whileHover={{ scale: 1.1 }}
                                   whileTap={{ scale: 0.9 }}
                                   onClick={() => handleSave(product)}
-                                  className="p-2 rounded bg-green-500 text-white hover:bg-green-600"
+                                  className="p-2 rounded bg-primary text-white hover:bg-primary/90"
                                 >
                                   <Save size={16} />
                                 </motion.button>
@@ -571,7 +545,7 @@ const InventoryManagementPage: React.FC = () => {
                                   whileHover={{ scale: 1.1 }}
                                   whileTap={{ scale: 0.9 }}
                                   onClick={() => setEditingId(null)}
-                                  className={`p-2 rounded ${isDark ? 'bg-gray-700' : 'bg-gray-200'}`}
+                                  className={`p-2 rounded bg-muted`}
                                 >
                                   <X size={16} />
                                 </motion.button>
@@ -581,11 +555,7 @@ const InventoryManagementPage: React.FC = () => {
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
                                 onClick={() => handleEdit(product)}
-                                className={`p-2 rounded transition-colors ${
-                                  isDark
-                                    ? 'hover:bg-gray-700 text-gray-400 hover:text-primary'
-                                    : 'hover:bg-gray-100 text-gray-600 hover:text-primary'
-                                }`}
+                                className={`p-2 rounded transition-colors bg-background border-border text-foreground`}
                               >
                                 <Edit2 size={16} />
                               </motion.button>
@@ -597,7 +567,7 @@ const InventoryManagementPage: React.FC = () => {
                   ) : (
                     <tr>
                       <td colSpan={6} className="px-6 py-12 text-center">
-                        <p className={isDark ? 'text-gray-400' : 'text-gray-600'}>
+                        <p className={'text-muted-foreground'}>
                           {t('noResults')}
                         </p>
                       </td>
@@ -614,3 +584,4 @@ const InventoryManagementPage: React.FC = () => {
 };
 
 export default InventoryManagementPage;
+

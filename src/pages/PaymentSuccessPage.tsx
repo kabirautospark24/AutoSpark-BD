@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle, Home, ShoppingBag, Loader2 } from 'lucide-react';
+import { CheckCircle, Home, Loader2, ShoppingBag } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { appwritePaymentApi } from '../services/appwritePaymentApi';
-import { useTheme } from '../contexts/ThemeContext';
 
 const SUCCESS_STATES = new Set(['VALIDATED', 'COMPLETE', 'COMPLETED', 'PAID', 'SUCCESS']);
 
@@ -11,7 +10,6 @@ export const PaymentSuccessPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
-  const { theme } = useTheme();
   const [transactionId, setTransactionId] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<string>('PENDING');
   const [isValidated, setIsValidated] = useState(false);
@@ -21,7 +19,6 @@ export const PaymentSuccessPage = () => {
     let isMounted = true;
     let attempts = 0;
     const maxAttempts = 20;
-
     const tranId = searchParams.get('tran_id');
     setTransactionId(tranId);
 
@@ -44,19 +41,14 @@ export const PaymentSuccessPage = () => {
           )
             .toString()
             .toUpperCase();
-
           if (!isMounted) return;
-
           setPaymentStatus(status);
-
           if (SUCCESS_STATES.has(status)) {
-            setPaymentStatus(status);
             setIsValidated(true);
             clearCart();
             confirmed = true;
             return;
           }
-
           if (status === 'FAILED' || status === 'CANCELLED') {
             setError(`Payment status is ${status}. Please retry checkout.`);
             return;
@@ -65,23 +57,18 @@ export const PaymentSuccessPage = () => {
           if (!isMounted) return;
           console.warn('Could not read the payment status:', err);
         }
-
         await new Promise((resolve) => setTimeout(resolve, 3000));
       }
-
       if (isMounted && !confirmed) {
-        setError(
-          'Payment verification is taking longer than expected. Please check again in a moment.'
-        );
+        setError('Payment verification is taking longer than expected. Please check again in a moment.');
       }
     };
 
     pollStatus();
-
     return () => {
       isMounted = false;
     };
-  }, [searchParams, navigate, clearCart]);
+  }, [searchParams, clearCart]);
 
   useEffect(() => {
     if (!isValidated) return;
@@ -93,126 +80,88 @@ export const PaymentSuccessPage = () => {
   }, [isValidated, transactionId, navigate]);
 
   return (
-    <div
-      className={`min-h-screen flex items-center justify-center p-4 ${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-50'}`}
-    >
-      <div
-        className={`max-w-md w-full rounded-xl shadow-lg p-8 text-center ${theme === 'dark' ? 'bg-gray-800 border border-gray-700' : 'bg-white'}`}
-      >
-        <div className="flex justify-center mb-6">
-          <div className="relative">
+    <div className="min-h-dvh bg-background text-foreground">
+      <section className="border-b border-border bg-black py-20 text-white sm:py-28">
+        <div className="container max-w-3xl">
+          <p className="mb-6 flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 sm:text-[11px]">
+            <span className="h-px w-10 bg-primary" aria-hidden="true" />
+            Payment
+          </p>
+          <div className="flex items-center gap-4">
             {isValidated ? (
-              <CheckCircle className="w-20 h-20 text-[var(--brand-red,#D6001C)]" aria-hidden />
+              <CheckCircle className="h-10 w-10 text-primary" aria-hidden="true" />
             ) : (
-              <Loader2
-                className="w-20 h-20 text-[var(--brand-red,#D6001C)] animate-spin"
-                aria-hidden
-              />
+              <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden="true" />
             )}
+            <h1 className="font-display text-[clamp(2.4rem,6vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white">
+              {isValidated ? 'Payment successful.' : 'Verifying payment.'}
+            </h1>
           </div>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/70">
+            {isValidated
+              ? 'Thank you for your purchase. Your payment has been verified.'
+              : 'We are verifying your payment with the gateway. This may take a moment.'}
+          </p>
         </div>
+      </section>
 
-        <h1
-          className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-        >
-          {isValidated ? 'Payment Successful!' : 'Verifying Payment…'}
-        </h1>
-        <p
-          className={`text-gray-600 dark:text-gray-400 mb-4 ${isValidated ? '' : 'animate-pulse'}`}
-        >
-          {isValidated
-            ? 'Thank you for your purchase. Your payment has been verified.'
-            : 'We are verifying your payment with the gateway. This may take a moment.'}
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className={`bg-red-900/20 border border-red-500/30 rounded-lg p-4 mb-6 ${theme === 'dark' ? 'bg-red-900/20' : 'bg-red-50'}`}
-          >
-            <p className={`text-sm ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>
+      <section className="py-20 sm:py-28">
+        <div className="container max-w-3xl">
+          {error && (
+            <div role="alert" className="mb-6 border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
               {error}
-            </p>
-          </div>
-        )}
-
-        <div
-          className={`rounded-lg p-4 mb-6 text-left space-y-3 ${theme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-100'}`}
-        >
-          <div>
-            <p
-              className={`text-xs uppercase font-semibold ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}
-            >
-              Verification Status
-            </p>
-            <p
-              className={`text-sm font-bold ${isValidated ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}
-            >
-              {isValidated ? 'Verified' : paymentStatus}
-            </p>
-          </div>
-          {!isValidated && (
-            <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              Waiting for secure server confirmation from SSLCommerz...
-            </p>
+            </div>
           )}
-        </div>
 
-        {transactionId && (
-          <div
-            className={`rounded-lg p-4 mb-6 ${theme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-100'}`}
-          >
-            <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mb-1`}>
-              Transaction ID:
-            </p>
-            <p
-              className={`font-mono text-sm font-semibold ${theme === 'dark' ? 'text-gray-200' : 'text-gray-900'} break-all`}
-            >
-              {transactionId}
-            </p>
+          <div className="grid gap-px border border-border bg-border sm:grid-cols-2">
+            <div className="bg-card p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Verification status</p>
+              <p className={`mt-2 text-sm font-semibold ${isValidated ? 'text-primary' : 'text-foreground'}`}>
+                {isValidated ? 'Verified' : paymentStatus}
+              </p>
+            </div>
+            <div className="bg-card p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Transaction ID</p>
+              <p className="mt-2 break-all font-mono text-sm text-foreground">{transactionId || '�'}</p>
+            </div>
           </div>
-        )}
 
-        <div
-          className={`border rounded-lg p-4 mb-6 text-left ${theme === 'dark' ? 'bg-blue-900/20 border-blue-800' : 'bg-blue-50 border-blue-200'}`}
-        >
-          <h3
-            className={`font-semibold mb-2 ${theme === 'dark' ? 'text-blue-300' : 'text-blue-900'}`}
-          >
-            What's Next?
-          </h3>
-          <ul
-            className={`text-sm space-y-1 ${theme === 'dark' ? 'text-blue-200' : 'text-blue-800'}`}
-          >
-            <li>✓ Payment verification is handled server-side only</li>
-            <li>✓ Your order moves forward after Verified status</li>
-            <li>✓ Contact support if status remains pending for long</li>
-          </ul>
+          <div className="mt-8 border-y border-border divide-y divide-border">
+            {[
+              'Payment verification is handled server-side only.',
+              'Your order moves forward after verified status.',
+              'Contact support if status remains pending for long.',
+            ].map((item, i) => (
+              <div key={item} className="flex gap-5 py-5">
+                <span className="text-[11px] font-semibold tracking-[0.24em] text-primary dark:text-brand-red-light">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <p className="text-sm leading-relaxed text-foreground">{item}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <button
+              onClick={() => navigate('/accessories')}
+              className="inline-flex h-12 items-center justify-center gap-2 border border-border px-6 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              Continue Shopping
+            </button>
+            <button
+              onClick={() => navigate('/')}
+              className="inline-flex h-12 items-center justify-center gap-2 bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+              Back to Home
+            </button>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            {isValidated ? 'Redirecting to Thank You page in 5 seconds�' : 'Waiting for payment validation�'}
+          </p>
         </div>
-
-        <div className="space-y-3">
-          <button
-            onClick={() => navigate('/accessories')}
-            className={`w-full py-3 border-2 font-semibold rounded-lg flex items-center justify-center transition-colors ${theme === 'dark' ? 'bg-gray-700 border-gray-600 text-gray-200 hover:bg-gray-600' : 'bg-white border-[var(--brand-red,#D6001C)] text-[var(--brand-red,#D6001C)] hover:bg-gray-50'}`}
-          >
-            <ShoppingBag className="mr-2 w-5 h-5" aria-hidden />
-            Continue Shopping
-          </button>
-          <button
-            onClick={() => navigate('/')}
-            className="w-full py-3 text-white font-semibold rounded-lg flex items-center justify-center hover:opacity-90 transition-opacity bg-[var(--brand-red,#D6001C)]"
-          >
-            <Home className="mr-2 w-5 h-5" aria-hidden />
-            Back to Home
-          </button>
-        </div>
-
-        <p className={`text-xs mt-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
-          {isValidated
-            ? 'Redirecting to Thank You page in 5 seconds…'
-            : 'Waiting for payment validation…'}
-        </p>
-      </div>
+      </section>
     </div>
   );
 };

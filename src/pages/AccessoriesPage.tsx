@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   ShoppingCart,
@@ -3841,8 +3840,7 @@ const PriceRangeSlider: React.FC<{
   max: number;
   value: [number, number];
   onChange: (value: [number, number]) => void;
-  isDark: boolean;
-}> = ({ min, max, value, onChange, isDark }) => {
+  }> = ({ min, max, value, onChange }) => {
   const [localValue, setLocalValue] = useState(value);
 
   useEffect(() => {
@@ -3870,7 +3868,7 @@ const PriceRangeSlider: React.FC<{
     <div className="space-y-4">
       <div className="relative h-2">
         <div
-          className={`absolute w-full h-2 rounded-full ${isDark ? 'bg-muted' : 'bg-secondary'}`}
+          className={`absolute w-full h-2 rounded-full ${'bg-secondary'}`}
         />
         <div
           className="absolute h-2 bg-gradient-to-r from-primary to-brand-red-dark rounded-full"
@@ -3898,10 +3896,10 @@ const PriceRangeSlider: React.FC<{
         />
       </div>
       <div className="flex justify-between">
-        <span className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
+        <span className={`text-sm ${'text-muted-foreground'}`}>
           {formatPrice(localValue[0])}
         </span>
-        <span className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
+        <span className={`text-sm ${'text-muted-foreground'}`}>
           {formatPrice(localValue[1])}
         </span>
       </div>
@@ -3912,8 +3910,7 @@ const PriceRangeSlider: React.FC<{
 // Product Card Component
 const ProductCard: React.FC<{
   product: AccessoryProduct;
-  isDark: boolean;
-  language: Language;
+    language: Language;
   onQuickView: (product: AccessoryProduct) => void;
   onAddToCart: (product: AccessoryProduct) => void;
   onToggleWishlist: (product: AccessoryProduct) => void;
@@ -3923,7 +3920,6 @@ const ProductCard: React.FC<{
   index: number;
 }> = ({
   product,
-  isDark,
   language,
   onQuickView,
   onAddToCart,
@@ -3949,7 +3945,7 @@ const ProductCard: React.FC<{
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`group relative rounded-2xl overflow-hidden ${
-        isDark ? 'bg-card' : 'bg-card shadow-lg'
+        'bg-card shadow-lg'
       } transition-all duration-300 ${isHovered ? 'shadow-2xl scale-[1.02]' : ''}`}
     >
       {/* Badges */}
@@ -3984,9 +3980,7 @@ const ProductCard: React.FC<{
           className={`p-2 rounded-full shadow-lg transition-colors ${
             isInWishlist
               ? 'bg-primary text-primary-foreground'
-              : isDark
-                ? 'bg-muted text-primary-foreground hover:bg-primary'
-                : 'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
+              : 'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
           }`}
         >
           <Heart size={18} className={isInWishlist ? 'fill-current' : ''} />
@@ -3996,9 +3990,7 @@ const ProductCard: React.FC<{
           whileTap={{ scale: 0.9 }}
           onClick={() => onQuickView(product)}
           className={`p-2 rounded-full shadow-lg ${
-            isDark
-              ? 'bg-muted text-primary-foreground hover:bg-primary'
-              : 'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
+            'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
           }`}
         >
           <Eye size={18} />
@@ -4010,9 +4002,7 @@ const ProductCard: React.FC<{
           className={`p-2 rounded-full shadow-lg transition-colors ${
             isInCompare
               ? 'bg-primary text-primary-foreground'
-              : isDark
-                ? 'bg-muted text-primary-foreground hover:bg-primary'
-                : 'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
+              : 'bg-card text-muted-foreground hover:bg-primary hover:text-primary-foreground'
           }`}
         >
           <RefreshCw size={18} />
@@ -4022,7 +4012,7 @@ const ProductCard: React.FC<{
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => handleImageSearch(product)}
-        className={`absolute top-3 right-14 z-10 p-2 rounded-full shadow-lg transition-colors backdrop-blur-sm ${isDark ? 'bg-card/80 text-foreground hover:bg-secondary' : 'bg-card/80 text-foreground hover:bg-secondary'}`}
+        className={`absolute top-3 right-14 z-10 p-2 rounded-full shadow-lg transition-colors backdrop-blur-sm ${'bg-card/80 text-foreground hover:bg-secondary'}`}
         aria-label={tr(language, 'searchImages')}
       >
         <Search size={18} />
@@ -4063,7 +4053,7 @@ const ProductCard: React.FC<{
         {product.stock_quantity <= 10 && product.stock_quantity > 0 && (
           <div className="absolute bottom-3 left-3 right-3">
             <div
-              className={`text-xs font-medium mb-1 ${isDark ? 'text-primary-foreground' : 'text-primary-foreground'}`}
+              className={`text-xs font-medium mb-1 ${'text-primary-foreground'}`}
             >
               {interpolate(tr(language, 'onlyLeft'), { count: product.stock_quantity })}
             </div>
@@ -4084,14 +4074,14 @@ const ProductCard: React.FC<{
         <div className="flex items-center justify-between mb-2">
           <span
             className={`text-xs px-2 py-0.5 rounded-full ${
-              isDark ? 'bg-muted text-muted-foreground' : 'bg-muted text-muted-foreground'
+              'bg-muted text-muted-foreground'
             }`}
           >
             {localizedCategory(product.category, language)}
           </span>
           {product.brand && (
             <span
-              className={`text-xs ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+              className={`text-xs ${'text-muted-foreground'}`}
             >
               {product.brand}
             </span>
@@ -4100,7 +4090,7 @@ const ProductCard: React.FC<{
 
         {/* Title */}
         <h3
-          className={`font-bold mb-2 line-clamp-2 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+          className={`font-bold mb-2 line-clamp-2 ${'text-foreground'}`}
         >
           {localizedName(product, language)}
         </h3>
@@ -4119,7 +4109,7 @@ const ProductCard: React.FC<{
               <span
                 key={i}
                 className={`text-xs px-1.5 py-0.5 rounded ${
-                  isDark ? 'bg-primary/10 text-primary' : 'bg-primary/10 text-primary'
+                  'bg-primary/10 text-primary'
                 }`}
               >
                 {comp}
@@ -4127,7 +4117,7 @@ const ProductCard: React.FC<{
             ))}
             {product.compatibility.length > 2 && (
               <span
-                className={`text-xs ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                className={`text-xs ${'text-muted-foreground'}`}
               >
                 +{product.compatibility.length - 2} {tr(language, 'more')}
               </span>
@@ -4138,13 +4128,13 @@ const ProductCard: React.FC<{
         {/* Price */}
         <div className="flex items-center gap-2 mb-3">
           <span
-            className={`text-xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+            className={`text-xl font-bold ${'text-foreground'}`}
           >
             {formatPrice(finalPrice)}
           </span>
           {product.discount && product.discount > 0 && (
             <span
-              className={`text-sm line-through ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+              className={`text-sm line-through ${'text-muted-foreground'}`}
             >
               {formatPrice(product.price)}
             </span>
@@ -4155,22 +4145,22 @@ const ProductCard: React.FC<{
         <div className="flex items-center gap-2">
           <div
             className={`flex items-center rounded-lg overflow-hidden ${
-              isDark ? 'bg-muted' : 'bg-muted'
+              'bg-muted'
             }`}
           >
             <button
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className={`p-2 min-w-[44px] min-h-[44px] flex items-center justify-center ${isDark ? 'hover:bg-secondary' : 'hover:bg-secondary'}`}
+              className={`p-2 min-w-[44px] min-h-[44px] flex items-center justify-center ${'hover:bg-secondary'}`}
               aria-label={tr(language, 'decreaseQty')}
             >
               <Minus size={14} />
             </button>
-            <span className={`px-3 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}>
+            <span className={`px-3 ${'text-foreground'}`}>
               {quantity}
             </span>
             <button
               onClick={() => setQuantity(Math.min(product.stock_quantity, quantity + 1))}
-              className={`p-2 min-w-[44px] min-h-[44px] flex items-center justify-center ${isDark ? 'hover:bg-secondary' : 'hover:bg-secondary'}`}
+              className={`p-2 min-w-[44px] min-h-[44px] flex items-center justify-center ${'hover:bg-secondary'}`}
               aria-label={tr(language, 'increaseQty')}
             >
               <Plus size={14} />
@@ -4201,8 +4191,7 @@ const QuickViewModal: React.FC<{
   product: AccessoryProduct | null;
   isOpen: boolean;
   onClose: () => void;
-  isDark: boolean;
-  language: Language;
+    language: Language;
   onAddToCart: (product: AccessoryProduct, quantity: number) => void;
   onToggleWishlist: (product: AccessoryProduct) => void;
   isInWishlist: boolean;
@@ -4210,7 +4199,6 @@ const QuickViewModal: React.FC<{
   product,
   isOpen,
   onClose,
-  isDark,
   language,
   onAddToCart,
   onToggleWishlist,
@@ -4241,18 +4229,18 @@ const QuickViewModal: React.FC<{
             exit={{ scale: 0.9, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
             className={`relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl ${
-              isDark ? 'bg-card' : 'bg-card'
+              'bg-card'
             }`}
           >
             {/* Close Button */}
             <button
               onClick={onClose}
               className={`absolute top-4 right-4 z-10 p-2 rounded-full ${
-                isDark ? 'bg-muted hover:bg-secondary' : 'bg-muted hover:bg-secondary'
+                'bg-muted hover:bg-secondary'
               }`}
               aria-label={tr(language, 'closeQuickView')}
             >
-              <X size={20} className={isDark ? 'text-primary-foreground' : 'text-foreground'} />
+              <X size={20} className={'text-foreground'} />
             </button>
 
             <div className="grid md:grid-cols-2 gap-6 p-6">
@@ -4283,14 +4271,14 @@ const QuickViewModal: React.FC<{
                 <div className="flex items-center gap-2">
                   <span
                     className={`text-sm px-3 py-1 rounded-full ${
-                      isDark ? 'bg-primary/10 text-primary' : 'bg-primary/10 text-primary'
+                      'bg-primary/10 text-primary'
                     }`}
                   >
                     {localizedCategory(product.category, language)}
                   </span>
                   {product.brand && (
                     <span
-                      className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                      className={`text-sm ${'text-muted-foreground'}`}
                     >
                       {tr(language, 'by')} {product.brand}
                     </span>
@@ -4299,7 +4287,7 @@ const QuickViewModal: React.FC<{
 
                 {/* Title */}
                 <h2
-                  className={`text-2xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                  className={`text-2xl font-bold ${'text-foreground'}`}
                 >
                   {localizedName(product, language)}
                 </h2>
@@ -4312,13 +4300,13 @@ const QuickViewModal: React.FC<{
                 {/* Price */}
                 <div className="flex items-center gap-3">
                   <span
-                    className={`text-3xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`text-3xl font-bold ${'text-foreground'}`}
                   >
                     {formatPrice(finalPrice)}
                   </span>
                   {product.discount && product.discount > 0 && (
                     <span
-                      className={`text-xl line-through ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                      className={`text-xl line-through ${'text-muted-foreground'}`}
                     >
                       {formatPrice(product.price)}
                     </span>
@@ -4350,7 +4338,7 @@ const QuickViewModal: React.FC<{
                 {product.compatibility && product.compatibility.length > 0 && (
                   <div>
                     <span
-                      className={`text-sm font-medium ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                      className={`text-sm font-medium ${'text-muted-foreground'}`}
                     >
                       {tr(language, 'compatibleWith')}
                     </span>
@@ -4359,9 +4347,7 @@ const QuickViewModal: React.FC<{
                         <span
                           key={i}
                           className={`text-sm px-2 py-1 rounded ${
-                            isDark
-                              ? 'bg-muted text-muted-foreground'
-                              : 'bg-muted text-muted-foreground'
+                            'bg-muted text-muted-foreground'
                           }`}
                         >
                           {comp}
@@ -4373,7 +4359,7 @@ const QuickViewModal: React.FC<{
 
                 {/* Tabs */}
                 <div
-                  className={`flex gap-4 border-b ${isDark ? 'border-border' : 'border-border'}`}
+                  className={`flex gap-4 border-b ${'border-border'}`}
                 >
                   {(['description', 'specs', 'reviews'] as const).map((tab) => (
                     <button
@@ -4382,9 +4368,7 @@ const QuickViewModal: React.FC<{
                       className={`pb-2 text-sm font-medium capitalize transition-colors ${
                         activeTab === tab
                           ? 'text-primary border-b-2 border-primary'
-                          : isDark
-                            ? 'text-muted-foreground'
-                            : 'text-muted-foreground'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {tr(
@@ -4401,7 +4385,7 @@ const QuickViewModal: React.FC<{
 
                 {/* Tab Content */}
                 <div
-                  className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                  className={`text-sm ${'text-muted-foreground'}`}
                 >
                   {activeTab === 'description' && (
                     <p>{localizedDescription(product, language) || tr(language, 'na')}</p>
@@ -4427,24 +4411,24 @@ const QuickViewModal: React.FC<{
                 <div className="flex items-center gap-4 pt-4">
                   <div
                     className={`flex items-center rounded-xl overflow-hidden ${
-                      isDark ? 'bg-muted' : 'bg-muted'
+                      'bg-muted'
                     }`}
                   >
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className={`p-3 ${isDark ? 'hover:bg-secondary' : 'hover:bg-secondary'}`}
+                      className={`p-3 ${'hover:bg-secondary'}`}
                       aria-label={tr(language, 'decreaseQty')}
                     >
                       <Minus size={18} />
                     </button>
                     <span
-                      className={`px-4 text-lg font-medium ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                      className={`px-4 text-lg font-medium ${'text-foreground'}`}
                     >
                       {quantity}
                     </span>
                     <button
                       onClick={() => setQuantity(Math.min(product.stock_quantity, quantity + 1))}
-                      className={`p-3 ${isDark ? 'hover:bg-secondary' : 'hover:bg-secondary'}`}
+                      className={`p-3 ${'hover:bg-secondary'}`}
                       aria-label={tr(language, 'increaseQty')}
                     >
                       <Plus size={18} />
@@ -4476,9 +4460,7 @@ const QuickViewModal: React.FC<{
                     className={`p-3 rounded-xl ${
                       isInWishlist
                         ? 'bg-primary text-primary-foreground'
-                        : isDark
-                          ? 'bg-muted text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
+                        : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <Heart size={20} className={isInWishlist ? 'fill-current' : ''} />
@@ -4488,19 +4470,19 @@ const QuickViewModal: React.FC<{
                 {/* Quick Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
                   <div
-                    className={`flex items-center gap-2 text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`flex items-center gap-2 text-sm ${'text-muted-foreground'}`}
                   >
                     <Truck size={16} />
                     <span>{tr(language, 'freeShipping')}</span>
                   </div>
                   <div
-                    className={`flex items-center gap-2 text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`flex items-center gap-2 text-sm ${'text-muted-foreground'}`}
                   >
                     <Shield size={16} />
                     <span>{tr(language, 'warranty1Year')}</span>
                   </div>
                   <div
-                    className={`flex items-center gap-2 text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`flex items-center gap-2 text-sm ${'text-muted-foreground'}`}
                   >
                     <RefreshCw size={16} />
                     <span>{tr(language, 'easyReturns')}</span>
@@ -4518,13 +4500,12 @@ const QuickViewModal: React.FC<{
 // Compare Panel Component
 const ComparePanel: React.FC<{
   items: CompareItem[];
-  isDark: boolean;
-  language: Language;
+    language: Language;
   onRemove: (productId: string) => void;
   onClear: () => void;
   isOpen: boolean;
   onToggle: () => void;
-}> = ({ items, isDark, language, onRemove, onClear, isOpen, onToggle }) => {
+}> = ({ items, language, onRemove, onClear, isOpen, onToggle }) => {
   if (items.length === 0) return null;
 
   return (
@@ -4532,19 +4513,19 @@ const ComparePanel: React.FC<{
       initial={{ y: 100 }}
       animate={{ y: 0 }}
       className={`fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] left-4 right-4 md:left-auto md:right-4 md:w-96 z-40 rounded-2xl shadow-2xl ${
-        isDark ? 'bg-card border border-border' : 'bg-card border border-border'
+        'bg-card border border-border'
       }`}
     >
       <div
         onClick={onToggle}
         className={`flex items-center justify-between p-4 cursor-pointer ${
-          isDark ? 'border-b border-border' : 'border-b border-border'
+          'border-b border-border'
         }`}
       >
         <div className="flex items-center gap-2">
           <RefreshCw className="text-primary" size={20} />
           <span
-            className={`font-semibold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+            className={`font-semibold ${'text-foreground'}`}
           >
             {tr(language, 'compare')} ({items.length})
           </span>
@@ -4555,7 +4536,7 @@ const ComparePanel: React.FC<{
               e.stopPropagation();
               onClear();
             }}
-            className={`text-sm ${isDark ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`text-sm ${'text-muted-foreground hover:text-foreground'}`}
           >
             {tr(language, 'clearAll')}
           </button>
@@ -4576,7 +4557,7 @@ const ComparePanel: React.FC<{
                 <div
                   key={item.product.id}
                   className={`flex items-center gap-3 p-2 rounded-lg ${
-                    isDark ? 'bg-muted' : 'bg-background'
+                    'bg-background'
                   }`}
                 >
                   <img
@@ -4591,26 +4572,26 @@ const ComparePanel: React.FC<{
                   />
                   <div className="flex-1">
                     <p
-                      className={`text-sm font-medium line-clamp-1 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                      className={`text-sm font-medium line-clamp-1 ${'text-foreground'}`}
                     >
                       {localizedName(item.product, language)}
                     </p>
                     <p
-                      className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                      className={`text-sm ${'text-muted-foreground'}`}
                     >
                       {formatPrice(item.product.price)}
                     </p>
                   </div>
                   <button
                     onClick={() => onRemove(item.product.id)}
-                    className={`p-1 rounded-full ${isDark ? 'hover:bg-secondary' : 'hover:bg-secondary'}`}
+                    className={`p-1 rounded-full ${'hover:bg-secondary'}`}
                     aria-label={interpolate(tr(language, 'removeFromCompare'), {
                       name: localizedName(item.product, language),
                     })}
                   >
                     <X
                       size={16}
-                      className={isDark ? 'text-muted-foreground' : 'text-muted-foreground'}
+                      className={'text-muted-foreground'}
                     />
                   </button>
                 </div>
@@ -4636,11 +4617,10 @@ const ComparePanel: React.FC<{
 // Floating Cart Bar Component
 const FloatingCartBar: React.FC<{
   items: CartItem[];
-  isDark: boolean;
-  language: Language;
+    language: Language;
   onOpenCart: () => void;
   onClearCart: () => void;
-}> = ({ items, isDark, language, onOpenCart, onClearCart }) => {
+}> = ({ items, language, onOpenCart, onClearCart }) => {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => {
     const price = item.product.discount
@@ -4656,7 +4636,7 @@ const FloatingCartBar: React.FC<{
       initial={{ y: 100 }}
       animate={{ y: 0 }}
       className={`fixed bottom-0 left-0 right-0 z-50 pb-[max(env(safe-area-inset-bottom,0px),1rem)] ${
-        isDark ? 'bg-card border-t border-border' : 'bg-card shadow-2xl'
+        'bg-card shadow-2xl'
       }`}
     >
       <div className="container mx-auto px-4 pt-4">
@@ -4664,7 +4644,7 @@ const FloatingCartBar: React.FC<{
           <div className="flex items-center gap-4">
             <div className="relative">
               <ShoppingCart
-                className={`${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                className={`${'text-foreground'}`}
                 size={28}
               />
               <span className="absolute -top-2 -right-2 w-6 h-6 bg-primary text-primary-foreground text-xs font-bold rounded-full flex items-center justify-center">
@@ -4673,12 +4653,12 @@ const FloatingCartBar: React.FC<{
             </div>
             <div>
               <p
-                className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                className={`text-sm ${'text-muted-foreground'}`}
               >
                 {totalItems} {tr(language, 'itemsInCart')}
               </p>
               <p
-                className={`text-xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                className={`text-xl font-bold ${'text-foreground'}`}
               >
                 {formatPrice(totalPrice)}
               </p>
@@ -4688,11 +4668,11 @@ const FloatingCartBar: React.FC<{
           <div className="flex items-center gap-3">
             <button
               onClick={onClearCart}
-              className={`p-2 rounded-lg ${isDark ? 'hover:bg-muted' : 'hover:bg-muted'}`}
+              className={`p-2 rounded-lg ${'hover:bg-muted'}`}
             >
               <Trash2
                 size={20}
-                className={isDark ? 'text-muted-foreground' : 'text-muted-foreground'}
+                className={'text-muted-foreground'}
               />
             </button>
             <motion.button
@@ -4716,8 +4696,7 @@ const SideCartDrawer: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
-  isDark: boolean;
-  language: Language;
+    language: Language;
   onUpdateQuantity: (productId: string, quantity: number) => void;
   onRemoveItem: (productId: string) => void;
   onCheckout?: () => void;
@@ -4726,7 +4705,6 @@ const SideCartDrawer: React.FC<{
   isOpen,
   onClose,
   items,
-  isDark,
   language,
   onUpdateQuantity,
   onRemoveItem,
@@ -4757,25 +4735,25 @@ const SideCartDrawer: React.FC<{
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25 }}
             className={`fixed right-0 top-0 bottom-0 w-full max-w-md z-50 flex flex-col ${
-              isDark ? 'bg-card' : 'bg-card'
+              'bg-card'
             }`}
           >
             {/* Header */}
             <div
               className={`flex items-center justify-between p-6 border-b shrink-0 ${
-                isDark ? 'border-border' : 'border-border'
+                'border-border'
               }`}
             >
               <h2
-                className={`text-xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                className={`text-xl font-bold ${'text-foreground'}`}
               >
                 {tr(language, 'shoppingCart')} ({items.length})
               </h2>
               <button
                 onClick={onClose}
-                className={`p-2 rounded-full ${isDark ? 'hover:bg-muted' : 'hover:bg-muted'}`}
+                className={`p-2 rounded-full ${'hover:bg-muted'}`}
               >
-                <X size={24} className={isDark ? 'text-primary-foreground' : 'text-foreground'} />
+                <X size={24} className={'text-foreground'} />
               </button>
             </div>
 
@@ -4788,7 +4766,7 @@ const SideCartDrawer: React.FC<{
                 <div className="text-center py-12">
                   <ShoppingCart
                     size={48}
-                    className={`mx-auto mb-4 ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`mx-auto mb-4 ${'text-muted-foreground'}`}
                   />
                   <p className="text-muted-foreground">{tr(language, 'cartEmpty')}</p>
                 </div>
@@ -4802,7 +4780,7 @@ const SideCartDrawer: React.FC<{
                     <motion.div
                       key={item.product.id}
                       layout
-                      className={`flex gap-4 p-4 rounded-xl ${isDark ? 'bg-muted' : 'bg-background'}`}
+                      className={`flex gap-4 p-4 rounded-xl ${'bg-background'}`}
                     >
                       <img
                         src={getPrimaryProductImage(item.product)}
@@ -4816,19 +4794,19 @@ const SideCartDrawer: React.FC<{
                       />
                       <div className="flex-1">
                         <h3
-                          className={`font-medium line-clamp-2 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                          className={`font-medium line-clamp-2 ${'text-foreground'}`}
                         >
                           {localizedName(item.product, language)}
                         </h3>
                         <p
-                          className={`text-lg font-bold mt-1 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                          className={`text-lg font-bold mt-1 ${'text-foreground'}`}
                         >
                           {formatPrice(finalPrice)}
                         </p>
                         <div className="flex items-center gap-3 mt-2">
                           <div
                             className={`flex items-center rounded-lg overflow-hidden ${
-                              isDark ? 'bg-secondary' : 'bg-secondary'
+                              'bg-secondary'
                             }`}
                           >
                             <button
@@ -4865,12 +4843,12 @@ const SideCartDrawer: React.FC<{
             {/* Footer */}
             {items.length > 0 && (
               <div
-                className={`p-6 border-t shrink-0 ${isDark ? 'border-border' : 'border-border'}`}
+                className={`p-6 border-t shrink-0 ${'border-border'}`}
               >
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-lg text-muted-foreground">{tr(language, 'total')}</span>
                   <span
-                    className={`text-2xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`text-2xl font-bold ${'text-foreground'}`}
                   >
                     {formatPrice(totalPrice)}
                   </span>
@@ -4902,15 +4880,14 @@ const SideCartDrawer: React.FC<{
 
 const CheckoutModal: React.FC<{
   isOpen: boolean;
-  isDark: boolean;
-  language: Language;
+    language: Language;
   formData: CheckoutFormData;
   error: string | null;
   isSubmitting: boolean;
   onClose: () => void;
   onChange: (field: keyof CheckoutFormData, value: string) => void;
   onSubmit: () => void;
-}> = ({ isOpen, isDark, language, formData, error, isSubmitting, onClose, onChange, onSubmit }) => {
+}> = ({ isOpen, language, formData, error, isSubmitting, onClose, onChange, onSubmit }) => {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -4941,11 +4918,11 @@ const CheckoutModal: React.FC<{
             aria-modal="true"
             aria-label={tr(language, 'checkoutDetails')}
             className={`fixed inset-0 z-[61] m-auto flex w-[calc(100vw-1rem)] max-w-xl max-h-[calc(100dvh-1rem)] flex-col overflow-hidden rounded-2xl shadow-2xl sm:w-[92vw] sm:max-h-[92vh] ${
-              isDark ? 'bg-card border border-border' : 'bg-card border border-border'
+              'bg-card border border-border'
             }`}
           >
             <div
-              className={`flex items-center justify-between px-6 py-4 border-b ${isDark ? 'border-border' : 'border-border'}`}
+              className={`flex items-center justify-between px-6 py-4 border-b ${'border-border'}`}
             >
               <h3 className="text-xl font-bold text-foreground">
                 {tr(language, 'checkoutDetails')}
@@ -4953,12 +4930,12 @@ const CheckoutModal: React.FC<{
               <button
                 onClick={onClose}
                 disabled={isSubmitting}
-                className={`p-2 rounded-full ${isDark ? 'hover:bg-muted' : 'hover:bg-muted'} disabled:opacity-50`}
+                className={`p-2 rounded-full ${'hover:bg-muted'} disabled:opacity-50`}
                 aria-label={tr(language, 'closeCheckout')}
               >
                 <X
                   size={20}
-                  className={isDark ? 'text-muted-foreground' : 'text-muted-foreground'}
+                  className={'text-muted-foreground'}
                 />
               </button>
             </div>
@@ -4977,7 +4954,7 @@ const CheckoutModal: React.FC<{
                   autoComplete="name"
                   value={formData.customer_name}
                   onChange={(e) => onChange('customer_name', e.target.value)}
-                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${isDark ? 'bg-card border-border text-primary-foreground' : 'bg-card border-border text-foreground'}`}
+                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${'bg-card border-border text-foreground'}`}
                   placeholder={tr(language, 'fullNamePlaceholder')}
                 />
               </div>
@@ -4995,7 +4972,7 @@ const CheckoutModal: React.FC<{
                   autoComplete="tel"
                   value={formData.mobile}
                   onChange={(e) => onChange('mobile', e.target.value)}
-                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${isDark ? 'bg-card border-border text-primary-foreground' : 'bg-card border-border text-foreground'}`}
+                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${'bg-card border-border text-foreground'}`}
                   placeholder={tr(language, 'mobilePlaceholder')}
                 />
               </div>
@@ -5013,7 +4990,7 @@ const CheckoutModal: React.FC<{
                   autoComplete="address-level2"
                   value={formData.district}
                   onChange={(e) => onChange('district', e.target.value)}
-                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${isDark ? 'bg-card border-border text-primary-foreground' : 'bg-card border-border text-foreground'}`}
+                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${'bg-card border-border text-foreground'}`}
                   placeholder={tr(language, 'districtPlaceholder')}
                 />
               </div>
@@ -5030,7 +5007,7 @@ const CheckoutModal: React.FC<{
                   type="text"
                   value={formData.thana}
                   onChange={(e) => onChange('thana', e.target.value)}
-                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${isDark ? 'bg-card border-border text-primary-foreground' : 'bg-card border-border text-foreground'}`}
+                  className={`w-full px-3 py-1 min-h-[44px] rounded-lg border text-base leading-tight ${'bg-card border-border text-foreground'}`}
                   placeholder={tr(language, 'thanaPlaceholder')}
                 />
               </div>
@@ -5047,7 +5024,7 @@ const CheckoutModal: React.FC<{
                   rows={2}
                   value={formData.address}
                   onChange={(e) => onChange('address', e.target.value)}
-                  className={`w-full px-3 py-2 min-h-[44px] rounded-lg border text-base leading-tight ${isDark ? 'bg-card border-border text-primary-foreground' : 'bg-card border-border text-foreground'}`}
+                  className={`w-full px-3 py-2 min-h-[44px] rounded-lg border text-base leading-tight ${'bg-card border-border text-foreground'}`}
                   placeholder={tr(language, 'addressPlaceholder')}
                 />
               </div>
@@ -5060,12 +5037,12 @@ const CheckoutModal: React.FC<{
             </div>
 
             <div
-              className={`sticky bottom-0 flex flex-col-reverse gap-3 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6 border-t ${isDark ? 'border-border bg-card' : 'border-border bg-card'}`}
+              className={`sticky bottom-0 flex flex-col-reverse gap-3 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end sm:px-6 border-t ${'border-border bg-card'}`}
             >
               <button
                 onClick={onClose}
                 disabled={isSubmitting}
-                className={`w-full sm:w-auto px-4 py-2 rounded-lg ${isDark ? 'bg-card text-muted-foreground' : 'bg-muted text-muted-foreground'} disabled:opacity-50`}
+                className={`w-full sm:w-auto px-4 py-2 rounded-lg ${'bg-muted text-muted-foreground'} disabled:opacity-50`}
               >
                 {tr(language, 'cancel')}
               </button>
@@ -5088,9 +5065,7 @@ const CheckoutModal: React.FC<{
 // Main AccessoriesPage Component
 function AccessoriesPage() {
   // ...state declarations...
-  const { theme } = useTheme();
   const { language } = useLanguage();
-  const isDark = theme === 'dark';
 
   // State
   const [products, setProducts] = useState<AccessoryProduct[]>([]);
@@ -5604,22 +5579,20 @@ function AccessoriesPage() {
   );
 
   return (
-    <div className={`min-h-screen pt-16 sm:pt-20 ${isDark ? 'bg-transparent' : 'bg-background'}`}>
+    <div className={`min-h-screen pt-16 sm:pt-20 ${'bg-background'}`}>
       {/* Ultra Premium Hero Section */}
       <section
         className={`relative min-h-[50vh] sm:min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center overflow-hidden ${
-          isDark
-            ? 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-muted via-background to-black'
-            : 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-background via-card to-background'
+          'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-background via-card to-background'
         }`}
       >
         {/* Animated Grid Background */}
         <div className="absolute inset-0 overflow-hidden">
           <div
-            className={`absolute inset-0 ${isDark ? 'opacity-20' : 'opacity-10'}`}
+            className={`absolute inset-0 ${'opacity-10'}`}
             style={{
-              backgroundImage: `linear-gradient(${isDark ? 'rgba(251,191,36,0.1)' : 'rgba(251,191,36,0.2)'} 1px, transparent 1px),
-                               linear-gradient(90deg, ${isDark ? 'rgba(251,191,36,0.1)' : 'rgba(251,191,36,0.2)'} 1px, transparent 1px)`,
+              backgroundImage: `linear-gradient(${'rgba(251,191,36,0.2)'} 1px, transparent 1px),
+                               linear-gradient(90deg, ${'rgba(251,191,36,0.2)'} 1px, transparent 1px)`,
               backgroundSize: '60px 60px',
             }}
           />
@@ -5627,7 +5600,7 @@ function AccessoriesPage() {
           <motion.div
             className="absolute inset-0"
             animate={{
-              background: isDark
+              background: false
                 ? [
                     'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.15) 0%, transparent 50%)',
                     'radial-gradient(circle at 80% 50%, rgba(251,191,36,0.15) 0%, transparent 50%)',
@@ -5689,7 +5662,7 @@ function AccessoriesPage() {
                     />
                     {/* Label */}
                     <div
-                      className={`absolute top-1/4 left-1/2 -translate-x-1/2 w-[90%] h-[50%] ${isDark ? 'bg-card/90' : 'bg-card'} rounded-sm flex flex-col items-center justify-center p-1`}
+                      className={`absolute top-1/4 left-1/2 -translate-x-1/2 w-[90%] h-[50%] ${'bg-card'} rounded-sm flex flex-col items-center justify-center p-1`}
                     >
                       <span className="text-[8px] font-black text-foreground leading-none">
                         {comp.brand}
@@ -5745,11 +5718,11 @@ function AccessoriesPage() {
                     </div>
                     {/* Battery label */}
                     <div
-                      className={`absolute inset-2 ${isDark ? 'bg-card/80' : 'bg-card/90'} rounded flex flex-col items-center justify-center`}
+                      className={`absolute inset-2 ${'bg-card/90'} rounded flex flex-col items-center justify-center`}
                     >
                       <span className={`text-[9px] font-black text-primary`}>HYBRID</span>
                       <span
-                        className={`text-[7px] font-bold ${isDark ? 'text-primary' : 'text-primary'}`}
+                        className={`text-[7px] font-bold ${'text-primary'}`}
                       >
                         Li-Ion {comp.voltage}
                       </span>
@@ -5964,7 +5937,7 @@ function AccessoriesPage() {
                   <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-5 h-3 bg-gradient-to-b from-yellow-400 to-yellow-600 rounded-t-md" />
                   {/* Label */}
                   <div
-                    className={`absolute top-[20%] left-1/2 -translate-x-1/2 w-[85%] h-[40%] ${isDark ? 'bg-card/90' : 'bg-card'} rounded-sm flex flex-col items-center justify-center`}
+                    className={`absolute top-[20%] left-1/2 -translate-x-1/2 w-[85%] h-[40%] ${'bg-card'} rounded-sm flex flex-col items-center justify-center`}
                   >
                     <span className="text-[6px] font-black text-primary">PRESTONE</span>
                     <span className="text-[5px] font-bold text-primary">COOLANT</span>
@@ -5989,7 +5962,7 @@ function AccessoriesPage() {
             <motion.div
               key={`particle-${i}`}
               className={`absolute w-1 h-1 rounded-full ${
-                isDark ? 'bg-primary/30' : 'bg-primary/30'
+                'bg-primary/30'
               }`}
               style={{
                 left: `${Math.random() * 100}%`,
@@ -6020,7 +5993,7 @@ function AccessoriesPage() {
           >
             <span
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6 ${
-                isDark ? 'bg-primary/10 text-primary' : 'bg-primary/10 text-primary'
+                'bg-primary/10 text-primary'
               }`}
             >
               <Droplet size={16} />
@@ -6028,7 +6001,7 @@ function AccessoriesPage() {
             </span>
 
             <h1
-              className={`text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-6 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+              className={`text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-6 ${'text-foreground'}`}
             >
               {tr(language, 'heroLine1')}
               <br />
@@ -6038,7 +6011,7 @@ function AccessoriesPage() {
             </h1>
 
             <p
-              className={`text-xl mb-10 max-w-2xl mx-auto ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+              className={`text-xl mb-10 max-w-2xl mx-auto ${'text-muted-foreground'}`}
             >
               {tr(language, 'heroDesc')}
             </p>
@@ -6047,11 +6020,11 @@ function AccessoriesPage() {
             <div className="max-w-2xl mx-auto mb-8">
               <div
                 className={`relative flex items-center rounded-2xl overflow-hidden shadow-xl ${
-                  isDark ? 'bg-card' : 'bg-card'
+                  'bg-card'
                 }`}
               >
                 <Search
-                  className={`absolute left-4 ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                  className={`absolute left-4 ${'text-muted-foreground'}`}
                   size={22}
                 />
                 <input
@@ -6071,9 +6044,7 @@ function AccessoriesPage() {
                     }
                   }}
                   className={`w-full pl-12 pr-4 py-4 text-lg outline-none ${
-                    isDark
-                      ? 'bg-card text-primary-foreground placeholder:text-muted-foreground'
-                      : 'bg-card text-foreground placeholder:text-muted-foreground'
+                    'bg-card text-foreground placeholder:text-muted-foreground'
                   }`}
                 />
                 <motion.button
@@ -6116,9 +6087,7 @@ function AccessoriesPage() {
                       setSearchTerm(tag);
                     }}
                     className={`px-4 py-2 rounded-full text-sm transition-colors ${
-                      isDark
-                        ? 'bg-card text-muted-foreground hover:bg-primary/20 hover:text-primary'
-                        : 'bg-card/80 text-muted-foreground hover:bg-primary/10 hover:text-primary'
+                      'bg-card/80 text-muted-foreground hover:bg-primary/10 hover:text-primary'
                     }`}
                   >
                     {localizedTag(tag, language)}
@@ -6147,19 +6116,19 @@ function AccessoriesPage() {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.5 + i * 0.1 }}
-                  className={`p-4 rounded-2xl ${isDark ? 'bg-card/5 backdrop-blur-sm' : 'bg-card/80 backdrop-blur-sm shadow-lg'}`}
+                  className={`p-4 rounded-2xl ${'bg-card/80 backdrop-blur-sm shadow-lg'}`}
                 >
                   <stat.icon
-                    className={`mx-auto mb-2 ${isDark ? 'text-primary' : 'text-primary'}`}
+                    className={`mx-auto mb-2 ${'text-primary'}`}
                     size={28}
                   />
                   <div
-                    className={`text-2xl font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`text-2xl font-bold ${'text-foreground'}`}
                   >
                     {stat.value}
                   </div>
                   <div
-                    className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`text-sm ${'text-muted-foreground'}`}
                   >
                     {stat.label}
                   </div>
@@ -6204,10 +6173,10 @@ function AccessoriesPage() {
 
       {/* Category Showcase - Hide during search to focus on results */}
       {!searchTerm && (
-        <section className={`py-12 ${isDark ? 'bg-card/50' : 'bg-card'}`}>
+        <section className={`py-12 ${'bg-card'}`}>
           <div className="container mx-auto px-4">
             <h2
-              className={`text-2xl font-bold mb-8 text-center ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+              className={`text-2xl font-bold mb-8 text-center ${'text-foreground'}`}
             >
               {tr(language, 'shopByCategory')}
             </h2>
@@ -6226,9 +6195,7 @@ function AccessoriesPage() {
                     className={`p-6 rounded-2xl text-center transition-all ${
                       isActive
                         ? `bg-gradient-to-br ${cat.color} text-primary-foreground shadow-xl`
-                        : isDark
-                          ? 'bg-card text-muted-foreground hover:bg-muted'
-                          : 'bg-background text-muted-foreground hover:bg-muted'
+                        : 'bg-background text-muted-foreground hover:bg-muted'
                     }`}
                   >
                     <Icon size={32} className="mx-auto mb-3" />
@@ -6250,17 +6217,17 @@ function AccessoriesPage() {
             {/* Filters Sidebar */}
             <div className={`lg:w-72 flex-shrink-0 ${showFilters ? 'block' : 'hidden lg:block'}`}>
               <div
-                className={`sticky top-24 p-6 rounded-2xl ${isDark ? 'bg-card' : 'bg-card shadow-lg'}`}
+                className={`sticky top-24 p-6 rounded-2xl ${'bg-card shadow-lg'}`}
               >
                 <div className="flex items-center justify-between mb-6">
                   <h3
-                    className={`text-lg font-bold ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`text-lg font-bold ${'text-foreground'}`}
                   >
                     {tr(language, 'filters')}
                   </h3>
                   <button
                     onClick={clearAllFilters}
-                    className={`text-sm ${isDark ? 'text-primary' : 'text-primary'}`}
+                    className={`text-sm ${'text-primary'}`}
                   >
                     {tr(language, 'clearAllCaps')}
                   </button>
@@ -6269,7 +6236,7 @@ function AccessoriesPage() {
                 {/* Price Range */}
                 <div className="mb-6">
                   <h4
-                    className={`font-medium mb-4 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`font-medium mb-4 ${'text-foreground'}`}
                   >
                     {tr(language, 'priceRange')}
                   </h4>
@@ -6278,14 +6245,14 @@ function AccessoriesPage() {
                     max={50000}
                     value={priceRange}
                     onChange={setPriceRange}
-                    isDark={isDark}
+                    false={}
                   />
                 </div>
 
                 {/* Brands */}
                 <div className="mb-6">
                   <h4
-                    className={`font-medium mb-4 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`font-medium mb-4 ${'text-foreground'}`}
                   >
                     {tr(language, 'brands')}
                   </h4>
@@ -6310,7 +6277,7 @@ function AccessoriesPage() {
                           className="w-4 h-4 rounded text-primary"
                         />
                         <span
-                          className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                          className={`text-sm ${'text-muted-foreground'}`}
                         >
                           {brand}
                         </span>
@@ -6322,7 +6289,7 @@ function AccessoriesPage() {
                 {/* Rating */}
                 <div className="mb-6">
                   <h4
-                    className={`font-medium mb-4 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`font-medium mb-4 ${'text-foreground'}`}
                   >
                     {tr(language, 'minimumRating')}
                   </h4>
@@ -6334,14 +6301,12 @@ function AccessoriesPage() {
                         className={`flex items-center gap-2 w-full p-2 rounded-lg transition-colors ${
                           minRating === rating
                             ? 'bg-primary/10'
-                            : isDark
-                              ? 'hover:bg-muted'
-                              : 'hover:bg-background'
+                            : 'hover:bg-background'
                         }`}
                       >
                         <StarRating rating={rating} />
                         <span
-                          className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                          className={`text-sm ${'text-muted-foreground'}`}
                         >
                           {interpolate(tr(language, 'starsPlus'), { count: rating })}
                         </span>
@@ -6354,14 +6319,14 @@ function AccessoriesPage() {
                 <div className="mb-6">
                   <label className="flex items-center justify-between cursor-pointer">
                     <span
-                      className={`font-medium ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                      className={`font-medium ${'text-foreground'}`}
                     >
                       {tr(language, 'inStockOnly')}
                     </span>
                     <div
                       onClick={() => setInStockOnly(!inStockOnly)}
                       className={`relative w-12 h-6 rounded-full transition-colors ${
-                        inStockOnly ? 'bg-primary' : isDark ? 'bg-secondary' : 'bg-border'
+                        inStockOnly ? 'bg-primary' : 'bg-border'
                       }`}
                     >
                       <motion.div
@@ -6379,21 +6344,21 @@ function AccessoriesPage() {
               {/* Toolbar */}
               <div
                 className={`flex flex-wrap items-center justify-between gap-4 mb-6 p-4 rounded-xl ${
-                  isDark ? 'bg-card' : 'bg-card shadow'
+                  'bg-card shadow'
                 }`}
               >
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setShowFilters(!showFilters)}
                     className={`lg:hidden flex items-center gap-2 px-4 py-2 rounded-lg ${
-                      isDark ? 'bg-muted text-primary-foreground' : 'bg-muted text-muted-foreground'
+                      'bg-muted text-muted-foreground'
                     }`}
                   >
                     <Filter size={18} />
                     {tr(language, 'filters')}
                   </button>
                   <span
-                    className={`text-sm ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`text-sm ${'text-muted-foreground'}`}
                   >
                     {filteredProducts.length} {tr(language, 'found')}
                   </span>
@@ -6405,9 +6370,7 @@ function AccessoriesPage() {
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     className={`px-4 py-2 rounded-lg border ${
-                      isDark
-                        ? 'bg-muted border-border text-primary-foreground'
-                        : 'bg-card border-border text-foreground'
+                      'bg-card border-border text-foreground'
                     }`}
                   >
                     <option value="newest">{tr(language, 'newestFirst')}</option>
@@ -6418,7 +6381,7 @@ function AccessoriesPage() {
 
                   {/* View Mode */}
                   <div
-                    className={`flex rounded-lg overflow-hidden ${isDark ? 'bg-muted' : 'bg-muted'}`}
+                    className={`flex rounded-lg overflow-hidden ${'bg-muted'}`}
                   >
                     <button
                       onClick={() => setViewMode('grid')}
@@ -6471,38 +6434,38 @@ function AccessoriesPage() {
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
-                      className={`rounded-2xl overflow-hidden animate-pulse ${isDark ? 'bg-card' : 'bg-card shadow-lg'}`}
+                      className={`rounded-2xl overflow-hidden animate-pulse ${'bg-card shadow-lg'}`}
                     >
-                      <div className={`h-56 ${isDark ? 'bg-muted' : 'bg-secondary'}`} />
+                      <div className={`h-56 ${'bg-secondary'}`} />
                       <div className="p-4 space-y-3">
                         <div
-                          className={`h-4 w-20 rounded-full ${isDark ? 'bg-muted' : 'bg-secondary'}`}
+                          className={`h-4 w-20 rounded-full ${'bg-secondary'}`}
                         />
                         <div
-                          className={`h-5 w-3/4 rounded ${isDark ? 'bg-muted' : 'bg-secondary'}`}
+                          className={`h-5 w-3/4 rounded ${'bg-secondary'}`}
                         />
                         <div
-                          className={`h-6 w-24 rounded ${isDark ? 'bg-muted' : 'bg-secondary'}`}
+                          className={`h-6 w-24 rounded ${'bg-secondary'}`}
                         />
                         <div
-                          className={`h-10 w-full rounded-lg ${isDark ? 'bg-muted' : 'bg-secondary'}`}
+                          className={`h-10 w-full rounded-lg ${'bg-secondary'}`}
                         />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <div className={`text-center py-20 rounded-2xl ${isDark ? 'bg-card' : 'bg-card'}`}>
+                <div className={`text-center py-20 rounded-2xl ${'bg-card'}`}>
                   <Package
                     size={64}
-                    className={`mx-auto mb-4 ${isDark ? 'text-muted-foreground' : 'text-muted-foreground'}`}
+                    className={`mx-auto mb-4 ${'text-muted-foreground'}`}
                   />
                   <h3
-                    className={`text-xl font-bold mb-2 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`text-xl font-bold mb-2 ${'text-foreground'}`}
                   >
                     {tr(language, 'noProducts')}
                   </h3>
-                  <p className={isDark ? 'text-muted-foreground' : 'text-muted-foreground'}>
+                  <p className={'text-muted-foreground'}>
                     {tr(language, 'adjustFilters')}
                   </p>
                   <button
@@ -6524,7 +6487,7 @@ function AccessoriesPage() {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      isDark={isDark}
+                      false={}
                       language={language}
                       onQuickView={openQuickView}
                       onAddToCart={(p) => addToCart(p, 1)}
@@ -6544,10 +6507,10 @@ function AccessoriesPage() {
 
       {/* Recently Viewed - Hide when search is active */}
       {recentlyViewed.length > 0 && !searchTerm && (
-        <section className={`py-12 ${isDark ? 'bg-card/50' : 'bg-muted'}`}>
+        <section className={`py-12 ${'bg-muted'}`}>
           <div className="container mx-auto px-4">
             <h2
-              className={`text-2xl font-bold mb-8 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+              className={`text-2xl font-bold mb-8 ${'text-foreground'}`}
             >
               {tr(language, 'recentlyViewed')}
             </h2>
@@ -6558,7 +6521,7 @@ function AccessoriesPage() {
                   whileHover={{ y: -5 }}
                   onClick={() => openQuickView(product)}
                   className={`flex-shrink-0 w-48 p-4 rounded-xl cursor-pointer ${
-                    isDark ? 'bg-card' : 'bg-card shadow'
+                    'bg-card shadow'
                   }`}
                 >
                   <img
@@ -6572,12 +6535,12 @@ function AccessoriesPage() {
                     decoding="async"
                   />
                   <h3
-                    className={`font-medium text-sm line-clamp-2 ${isDark ? 'text-primary-foreground' : 'text-foreground'}`}
+                    className={`font-medium text-sm line-clamp-2 ${'text-foreground'}`}
                   >
                     {localizedName(product, language)}
                   </h3>
                   <p
-                    className={`text-sm font-bold mt-1 ${isDark ? 'text-primary' : 'text-primary'}`}
+                    className={`text-sm font-bold mt-1 ${'text-primary'}`}
                   >
                     {formatPrice(product.price)}
                   </p>
@@ -6593,7 +6556,7 @@ function AccessoriesPage() {
         product={quickViewProduct}
         isOpen={showQuickView}
         onClose={() => setShowQuickView(false)}
-        isDark={isDark}
+        false={}
         language={language}
         onAddToCart={addToCart}
         onToggleWishlist={toggleWishlist}
@@ -6603,7 +6566,7 @@ function AccessoriesPage() {
       {/* Compare Panel */}
       <ComparePanel
         items={compareItems}
-        isDark={isDark}
+        false={}
         language={language}
         onRemove={removeFromCompare}
         onClear={clearCompare}
@@ -6614,7 +6577,7 @@ function AccessoriesPage() {
       {/* Floating Cart Bar */}
       <FloatingCartBar
         items={cart}
-        isDark={isDark}
+        false={}
         language={language}
         onOpenCart={() => setShowCartDrawer(true)}
         onClearCart={clearCart}
@@ -6625,7 +6588,7 @@ function AccessoriesPage() {
         isOpen={showCartDrawer}
         onClose={() => setShowCartDrawer(false)}
         items={cart}
-        isDark={isDark}
+        false={}
         language={language}
         onUpdateQuantity={updateCartQuantity}
         onRemoveItem={removeFromCart}
@@ -6635,7 +6598,7 @@ function AccessoriesPage() {
 
       <CheckoutModal
         isOpen={showCheckoutModal}
-        isDark={isDark}
+        false={}
         language={language}
         formData={checkoutForm}
         error={checkoutError}
