@@ -42,10 +42,11 @@ export function useDeviceCapability(): DeviceCapability {
     // --- 4. network (best-effort) ---
     const conn = (
       navigator as Navigator & {
-        connection?: { effectiveType?: string };
+        connection?: { effectiveType?: string; saveData?: boolean };
       }
     ).connection;
     const slowNetwork = conn?.effectiveType === '2g' || conn?.effectiveType === 'slow-2g';
+    const saveData = conn?.saveData === true;
 
     // --- 5. WebGL support ---
     const hasWebGL = (() => {
@@ -59,7 +60,12 @@ export function useDeviceCapability(): DeviceCapability {
     })();
 
     const isLowEnd =
-      prefersReducedMotion || slowNetwork || memory <= 2 || cores <= 2 || (isMobile && memory <= 3);
+      prefersReducedMotion ||
+      slowNetwork ||
+      saveData ||
+      memory <= 2 ||
+      cores <= 2 ||
+      (isMobile && memory <= 3);
 
     return {
       isLowEnd,

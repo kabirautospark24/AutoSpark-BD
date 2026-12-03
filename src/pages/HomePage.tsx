@@ -82,85 +82,225 @@ const HeroContent = ({ language, t }: { language: string; t: Translation }) => (
   </div>
 );
 
+const HERO_POSTER_URL = `${import.meta.env.BASE_URL}hero/hero-poster.webp`;
+const HERO_VIDEO_URL = `${import.meta.env.BASE_URL}hero/toyota-promo`;
+
+interface HeroVideoSource {
+  primary: string;
+  fallback: string | null;
+}
+
+const getHeroVideoSource = (): HeroVideoSource => {
+  const width = typeof window === 'undefined' ? 1280 : window.innerWidth;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { effectiveType?: string; saveData?: boolean };
+    }
+  ).connection;
+  const constrained =
+    conn?.saveData === true ||
+    conn?.effectiveType === '2g' ||
+    conn?.effectiveType === 'slow-2g';
+  const tier = constrained || width < 768 ? '480p' : width < 1600 ? '720p' : '1080p';
+  const webm = `${HERO_VIDEO_URL}-${tier}.webm`;
+  const mp4 = `${HERO_VIDEO_URL}-${tier}.mp4`;
+
+  let supportsWebm = false;
+  if (typeof document !== 'undefined') {
+    const probe = document.createElement('video');
+    const support = probe.canPlayType('video/webm; codecs="vp9"');
+    supportsWebm = support === 'probably' || support === 'maybe';
+  }
+
+  return supportsWebm ? { primary: webm, fallback: mp4 } : { primary: mp4, fallback: null };
+};
+
 const VideoHero = ({ children }: { children: React.ReactNode }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isInViewRef = useRef(true);
+  const sourceInitializedRef = useRef(false);
+  const fallbackSrcRef = useRef<string | null>(null);
+  const attemptedFallbackRef = useRef(false);
+  const retryTimerRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const [hasVideoError, setHasVideoError] = useState(false);
+
+  const clearRetry = useCallback(() => {
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+  }, []);
+
+  const playIfVisible = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || hasVideoError || prefersReducedMotion) return;
+    if (document.hidden || !isInViewRef.current) return;
+
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+
+    if (!video.paused) return;
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          clearRetry();
+        })
+        .catch(() => {
+          clearRetry();
+          retryTimerRef.current = window.setTimeout(() => {
+            retryTimerRef.current = null;
+            playIfVisible();
+          }, 600);
+        });
+    }
+  }, [clearRetry, hasVideoError, prefersReducedMotion]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || sourceInitializedRef.current) return;
+    sourceInitializedRef.current = true;
+
+    const source = getHeroVideoSource();
+    fallbackSrcRef.current = source.fallback;
+    attemptedFallbackRef.current = false;
+    video.src = source.primary;
+    video.load();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
     if (prefersReducedMotion) {
+      clearRetry();
       video.pause();
       return;
     }
 
-    const resume = () => {
-      if (video.paused && !document.hidden) {
-        void video.play().catch(() => {});
+    playIfVisible();
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        video.pause();
+      } else {
+        playIfVisible();
       }
     };
+    const handleResume = () => playIfVisible();
+    const handleGesture = () => playIfVisible();
+    const handleStall = () => playIfVisible();
 
-    resume();
-    const onVisibility = () => {
-      if (!document.hidden) resume();
-    };
-    const onFocus = () => resume();
-    const onPageShow = () => resume();
-    const onPopState = () => window.setTimeout(resume, 50);
-
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('pageshow', onPageShow);
-    window.addEventListener('popstate', onPopState);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pageshow', handleResume);
+    window.addEventListener('focus', handleResume);
+    window.addEventListener('pointerdown', handleGesture, { passive: true });
+    window.addEventListener('touchstart', handleGesture, { passive: true });
+    window.addEventListener('keydown', handleGesture);
+    video.addEventListener('stalled', handleStall);
+    video.addEventListener('suspend', handleStall);
+    video.addEventListener('waiting', handleStall);
 
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('pageshow', onPageShow);
-      window.removeEventListener('popstate', onPopState);
+      clearRetry();
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pageshow', handleResume);
+      window.removeEventListener('focus', handleResume);
+      window.removeEventListener('pointerdown', handleGesture);
+      window.removeEventListener('touchstart', handleGesture);
+      window.removeEventListener('keydown', handleGesture);
+      video.removeEventListener('stalled', handleStall);
+      video.removeEventListener('suspend', handleStall);
+      video.removeEventListener('waiting', handleStall);
     };
-  }, [prefersReducedMotion]);
+  }, [clearRetry, playIfVisible, prefersReducedMotion]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        isInViewRef.current = entry.isIntersecting;
+        const video = videoRef.current;
+        if (!video) return;
+
+        if (entry.isIntersecting) {
+          playIfVisible();
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [playIfVisible]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black">
-      <div
-        className="absolute inset-[-2%] will-change-transform"
-        style={{
-          transform: prefersReducedMotion ? 'none' : 'scale(1.02)',
-          transition: 'transform 8s linear',
-        }}
-      >
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-black">
+      <img
+        src={HERO_POSTER_URL}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover"
+        loading="eager"
+        decoding="async"
+        {...({ fetchpriority: 'high' } as Record<string, string>)}
+      />
+      <div className="absolute inset-[-2%]" style={{ transform: 'scale(1.02)' }}>
         <video
           ref={videoRef}
           autoPlay
           muted
           loop
           playsInline
-          poster={`${import.meta.env.BASE_URL}hero/hero-poster.webp`}
-          preload="metadata"
-          {...({ fetchpriority: 'high' } as Record<string, string>)}
+          preload="auto"
           aria-hidden="true"
           disablePictureInPicture
           disableRemotePlayback
-          className="absolute inset-0 h-full w-full object-cover"
-        >
-          <source
-            media="(max-width: 767px)"
-            src={`${import.meta.env.BASE_URL}hero/toyota-promo-480p.webm`}
-            type="video/webm"
-          />
-          <source
-            media="(min-width: 768px) and (max-width: 1599px)"
-            src={`${import.meta.env.BASE_URL}hero/toyota-promo-720p.webm`}
-            type="video/webm"
-          />
-          <source
-            media="(min-width: 1600px)"
-            src={`${import.meta.env.BASE_URL}hero/toyota-promo-1080p.webm`}
-            type="video/webm"
-          />
-          <source src={`${import.meta.env.BASE_URL}hero/toyota-promo-1080p.mp4`} type="video/mp4" />
-        </video>
+          onLoadedData={playIfVisible}
+          onLoadedMetadata={playIfVisible}
+          onPlaying={() => {
+            clearRetry();
+          }}
+          onPause={() => {
+            playIfVisible();
+          }}
+          onCanPlay={playIfVisible}
+          onStalled={playIfVisible}
+          onWaiting={playIfVisible}
+          onSuspend={playIfVisible}
+          onEnded={() => {
+            const video = videoRef.current;
+            if (video) video.currentTime = 0;
+            playIfVisible();
+          }}
+          onError={() => {
+            const video = videoRef.current;
+            const fallback = fallbackSrcRef.current;
+            if (video && fallback && !attemptedFallbackRef.current) {
+              attemptedFallbackRef.current = true;
+              fallbackSrcRef.current = null;
+              video.src = fallback;
+              video.load();
+              playIfVisible();
+              return;
+            }
+            setHasVideoError(true);
+          }}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+            hasVideoError ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
       </div>
       <div
         className="absolute inset-0"
@@ -182,7 +322,7 @@ const VideoHero = ({ children }: { children: React.ReactNode }) => {
 const LightweightHero = ({ language, t }: { language: string; t: Translation }) => (
   <div className="relative h-dvh overflow-hidden hero-lite-bg">
     <img
-      src={`${import.meta.env.BASE_URL}hero/hero-poster.webp`}
+      src={HERO_POSTER_URL}
       alt="Premium car showcase"
       className="absolute inset-0 h-full w-full object-cover opacity-40"
       loading="eager"
@@ -291,7 +431,7 @@ export const HomePage = () => {
   return (
     <div className="min-h-dvh bg-background text-foreground" data-no-motion>
       <section className="relative h-dvh overflow-hidden bg-black">
-        {mounted && device.supports3D && !device.isMobile ? (
+        {mounted ? (
           <VideoHero>
             <HeroContent language={language} t={t} />
           </VideoHero>
