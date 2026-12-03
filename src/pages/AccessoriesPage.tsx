@@ -5600,19 +5600,12 @@ function AccessoriesPage() {
           <motion.div
             className="absolute inset-0"
             animate={{
-              background: false
-                ? [
-                    'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.15) 0%, transparent 50%)',
-                    'radial-gradient(circle at 80% 50%, rgba(251,191,36,0.15) 0%, transparent 50%)',
-                    'radial-gradient(circle at 50% 80%, rgba(251,191,36,0.15) 0%, transparent 50%)',
-                    'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.15) 0%, transparent 50%)',
-                  ]
-                : [
-                    'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
-                    'radial-gradient(circle at 80% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
-                    'radial-gradient(circle at 50% 80%, rgba(251,191,36,0.1) 0%, transparent 50%)',
-                    'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
-                  ],
+              background: [
+                'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
+                'radial-gradient(circle at 80% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
+                'radial-gradient(circle at 50% 80%, rgba(251,191,36,0.1) 0%, transparent 50%)',
+                'radial-gradient(circle at 20% 50%, rgba(251,191,36,0.1) 0%, transparent 50%)',
+              ],
             }}
             transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
           />
@@ -6245,7 +6238,6 @@ function AccessoriesPage() {
                     max={50000}
                     value={priceRange}
                     onChange={setPriceRange}
-                    false={}
                   />
                 </div>
 
@@ -6487,7 +6479,6 @@ function AccessoriesPage() {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      false={}
                       language={language}
                       onQuickView={openQuickView}
                       onAddToCart={(p) => addToCart(p, 1)}
@@ -6556,7 +6547,6 @@ function AccessoriesPage() {
         product={quickViewProduct}
         isOpen={showQuickView}
         onClose={() => setShowQuickView(false)}
-        false={}
         language={language}
         onAddToCart={addToCart}
         onToggleWishlist={toggleWishlist}
@@ -6566,7 +6556,6 @@ function AccessoriesPage() {
       {/* Compare Panel */}
       <ComparePanel
         items={compareItems}
-        false={}
         language={language}
         onRemove={removeFromCompare}
         onClear={clearCompare}
@@ -6577,7 +6566,6 @@ function AccessoriesPage() {
       {/* Floating Cart Bar */}
       <FloatingCartBar
         items={cart}
-        false={}
         language={language}
         onOpenCart={() => setShowCartDrawer(true)}
         onClearCart={clearCart}
@@ -6588,7 +6576,6 @@ function AccessoriesPage() {
         isOpen={showCartDrawer}
         onClose={() => setShowCartDrawer(false)}
         items={cart}
-        false={}
         language={language}
         onUpdateQuantity={updateCartQuantity}
         onRemoveItem={removeFromCart}
@@ -6598,7 +6585,6 @@ function AccessoriesPage() {
 
       <CheckoutModal
         isOpen={showCheckoutModal}
-        false={}
         language={language}
         formData={checkoutForm}
         error={checkoutError}
