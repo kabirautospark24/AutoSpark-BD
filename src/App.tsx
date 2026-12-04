@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { RouteFallback } from './components/RouteFallback';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { HomePage } from './pages/HomePage';
+import { AuctionVerificationPage } from './pages/AuctionVerificationPage';
 const InventoryPage = lazyWithRetry(() =>
   import('./pages/InventoryPage').then((m) => ({ default: m.InventoryPage }))
 );
@@ -184,6 +185,14 @@ export function AppRoutes() {
         element={
           <Suspense fallback={<RouteFallback />}>
             <AboutPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auction-verification"
+        element={
+          <Suspense fallback={<RouteFallback />}>
+            <AuctionVerificationPage />
           </Suspense>
         }
       />
