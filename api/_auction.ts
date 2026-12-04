@@ -13,7 +13,7 @@
 
 export const AUCTION_PROVIDER = 'jp_sheet_business';
 export const AUCTION_SANDBOX_PROVIDER = 'sandbox';
-export const AUCTION_REPORT_PRICE_BDT = 499;
+export const AUCTION_REPORT_PRICE_BDT = 800;
 export const AUCTION_REPORT_REF_PATTERN = /^[a-f0-9]{24,64}$/i;
 
 const CHASSIS_PATTERN = /^[A-Z0-9-]{4,25}$/;

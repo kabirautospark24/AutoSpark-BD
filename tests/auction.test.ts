@@ -75,9 +75,9 @@ describe('report pricing', () => {
     delete process.env.AUCTION_REPORT_PRICE_BDT;
   });
 
-  it('falls back to 499 BDT', () => {
+  it('falls back to 800 BDT', () => {
     delete process.env.AUCTION_REPORT_PRICE_BDT;
-    expect(reportPriceBdt()).toBe(499);
+    expect(reportPriceBdt()).toBe(800);
   });
 
   it('honours a configured price', () => {
@@ -87,8 +87,8 @@ describe('report pricing', () => {
 
   it('ignores values outside the allowed range', () => {
     process.env.AUCTION_REPORT_PRICE_BDT = '5';
-    expect(reportPriceBdt()).toBe(499);
+    expect(reportPriceBdt()).toBe(800);
     process.env.AUCTION_REPORT_PRICE_BDT = 'not-a-number';
-    expect(reportPriceBdt()).toBe(499);
+    expect(reportPriceBdt()).toBe(800);
   });
 });

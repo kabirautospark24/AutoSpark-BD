@@ -32,7 +32,7 @@ import {
 } from '../lib/auction';
 import { getAuctionCopy, type AuctionCopy } from './auction/auctionContent';
 
-const DEFAULT_REPORT_PRICE_BDT = 499;
+const DEFAULT_REPORT_PRICE_BDT = 800;
 const CHASSIS_PATTERN = /^[A-Z0-9-]{4,25}$/;
 const WHATSAPP_NUMBER = '8801760401605';
 

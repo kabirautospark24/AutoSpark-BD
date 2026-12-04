@@ -21,7 +21,7 @@ create table if not exists public.auction_reports (
   chassis_number text not null,
   provider text not null default 'jp_sheet_business',
   sandbox boolean not null default false,
-  price_bdt integer not null default 499 check (price_bdt >= 0),
+  price_bdt integer not null default 800 check (price_bdt >= 0),
   paid boolean not null default false,
   paid_at timestamptz,
   preview jsonb not null default '{}'::jsonb,
@@ -32,7 +32,8 @@ create table if not exists public.auction_reports (
 
 -- Upgrade the earlier draft table in place when it already exists.
 alter table public.auction_reports add column if not exists sandbox boolean not null default false;
-alter table public.auction_reports add column if not exists price_bdt integer not null default 499;
+alter table public.auction_reports add column if not exists price_bdt integer not null default 800;
+alter table public.auction_reports alter column price_bdt set default 800;
 alter table public.auction_reports add column if not exists paid boolean not null default false;
 alter table public.auction_reports add column if not exists paid_at timestamptz;
 alter table public.auction_reports add column if not exists preview jsonb not null default '{}'::jsonb;
