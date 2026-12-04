@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { corsOrigin, setCors, handleCorsPreflight } from '../_helpers.js';
 import { getOrder } from '../../_db.js';
+import { getAuctionOrder } from '../../_auctionDb.js';
 
 const TRAN_ID = /^[A-Za-z0-9_-]{4,80}$/;
 
@@ -25,6 +26,18 @@ export default async function handler(request: VercelRequest, response: VercelRe
   try {
     const order = await getOrder(tranId);
     if (!order) {
+      // Auction report purchases may not have a generic order row if it could
+      // not be written; fall back to the auction order so the success page can
+      // still verify the payment.
+      const auctionOrder = await getAuctionOrder(tranId);
+      if (auctionOrder) {
+        return response.status(200).json({
+          tran_id: auctionOrder.tran_id,
+          status: auctionOrder.status,
+          amount: auctionOrder.amount,
+          gateway_status: auctionOrder.gateway_status ?? null,
+        });
+      }
       return response.status(404).json({ error: 'Transaction not found', tran_id: tranId });
     }
     return response.status(200).json({

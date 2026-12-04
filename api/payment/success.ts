@@ -11,6 +11,7 @@ import {
   getSiteUrl,
 } from './_helpers.js';
 import { updateOrderStatus } from '../_db.js';
+import { markAuctionOrderPaid } from '../_auctionDb.js';
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
@@ -78,12 +79,23 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     console.log('[payment/success] verified', { tran_id: tranId.slice(0, 40) });
-    const persisted = await updateOrderStatus(tranId, 'paid', {
+    const orderPersisted = await updateOrderStatus(tranId, 'paid', {
       val_id: valId,
       gateway_status: String(result.check.raw?.status ?? 'VALID'),
     });
 
-    if (!persisted) {
+    // Auction report purchases also have an auction_orders row. Unlock the
+    // report even if the generic order row was lost, and keep the normal shop
+    // flow working when there is no auction order.
+    const auctionPersisted = await markAuctionOrderPaid(tranId, {
+      val_id: valId,
+      gateway_status: String(result.check.raw?.status ?? 'VALID'),
+    }).catch((error) => {
+      console.error('[payment/success] auction unlock failed', error);
+      return false;
+    });
+
+    if (!orderPersisted && !auctionPersisted) {
       console.error(
         '[payment/success] verified but order status was not persisted',
         tranId.slice(0, 40)

@@ -10,6 +10,7 @@ import {
   getSiteUrl,
 } from './_helpers.js';
 import { updateOrderStatus } from '../_db.js';
+import { updateAuctionOrderStatus } from '../_auctionDb.js';
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
@@ -29,6 +30,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
   try {
     if (tranId) {
       await updateOrderStatus(tranId, 'failed');
+      await updateAuctionOrderStatus(tranId, 'failed', {
+        gateway_status: reason.slice(0, 120),
+      }).catch(() => undefined);
     }
   } catch (e) {
     console.error('Payment fail status update error', e);

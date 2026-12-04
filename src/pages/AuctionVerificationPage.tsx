@@ -1,747 +1,1041 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Info,
+  Languages,
+  Loader2,
+  Lock,
+  MessageCircle,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { EnhancedButton } from '../components/EnhancedButton';
-import { SectionEyebrow } from '../components/home/SectionEyebrow';
-import { FaqSection } from '../components/home/FaqSection';
 import type { Language } from '../types';
+import PageHead from '../components/PageHead';
+import {
+  formatAuctionPrice,
+  formatMileage,
+  gradeTone,
+  reportPath,
+  type AuctionFailureCode,
+  type AuctionReportPreview,
+  type AuctionSearchResponse,
+  type AuctionSearchSuccess,
+} from '../lib/auction';
+import { getAuctionCopy, type AuctionCopy } from './auction/auctionContent';
 
-type Translation = (key: string) => string;
+const DEFAULT_REPORT_PRICE_BDT = 499;
+const CHASSIS_PATTERN = /^[A-Z0-9-]{4,25}$/;
+const WHATSAPP_NUMBER = '8801760401605';
 
-/**
- * Premium hero section for the auction verification page.
- */
-const AuctionVerificationHero = ({
-  language,
-  t,
-}: {
+type SearchState =
+  | { status: 'idle' }
+  | { status: 'searching'; chassis: string }
+  | { status: 'found'; data: AuctionSearchSuccess }
+  | { status: 'failure'; code: AuctionFailureCode; chassis: string; message: string };
+
+function normalizeChassis(value: string): string {
+  return value.trim().toUpperCase();
+}
+
+function isValidChassis(value: string): boolean {
+  return CHASSIS_PATTERN.test(value) && value.replace(/-/g, '').length >= 4;
+}
+
+function whatsappLink(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Hero + search
+ * ------------------------------------------------------------------ */
+
+type SearchPanelProps = {
+  copy: AuctionCopy;
   language: Language;
-  t: Translation;
-}) => {
-  const [chassisNumber, setChassisNumber] = useState('');
-  const [searching, setSearching] = useState(false);
-  const [lastResult, setLastResult] = useState<
-    | { state: 'idle' | 'searching' | 'found' | 'not_found' | 'error' | 'invalid' | 'provider_unavailable'; data?: any }
-    | null
-  >(null);
-  const lastSubmitRef = useRef(Date.now());
+  chassis: string;
+  searching: boolean;
+  onChange: (value: string) => void;
+  onSearch: () => void;
+  onSample: (value: string) => void;
+};
 
-  const handleSearch = useCallback(
-    async (value: string) => {
-      const trimmed = value.trim();
+function SearchPanel({
+  copy,
+  language,
+  chassis,
+  searching,
+  onChange,
+  onSearch,
+  onSample,
+}: SearchPanelProps) {
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch();
+      }}
+      className="border border-white/15 bg-white/[0.04] p-5 backdrop-blur-sm sm:p-7"
+      noValidate
+    >
+      <label
+        htmlFor="auction-chassis"
+        className="block text-[10px] font-semibold uppercase tracking-[0.26em] text-white/60 sm:text-[11px]"
+      >
+        {copy.hero.searchLabel}
+      </label>
 
-      if (!trimmed) {
-        return;
-      }
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input
+          id="auction-chassis"
+          name="chassis"
+          type="text"
+          value={chassis}
+          onChange={(event) => onChange(normalizeChassis(event.target.value))}
+          placeholder={copy.hero.searchPlaceholder}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          inputMode="text"
+          maxLength={25}
+          disabled={searching}
+          aria-describedby="auction-chassis-help"
+          aria-busy={searching}
+          className="h-14 min-w-0 flex-1 border border-white/20 bg-black/50 px-4 font-mono text-lg uppercase tracking-[0.14em] text-white placeholder:text-white/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={searching || !chassis.trim()}
+          className="inline-flex h-14 shrink-0 items-center justify-center gap-2 bg-primary px-6 text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {searching ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Search className="h-4 w-4" aria-hidden="true" />
+          )}
+          {searching ? copy.hero.searching : copy.hero.searchCta}
+        </button>
+      </div>
 
-      const now = Date.now();
-      if (now - lastSubmitRef.current < 1000) {
-        return;
-      }
-      lastSubmitRef.current = now;
+      <p id="auction-chassis-help" className="mt-3 text-xs leading-relaxed text-white/45">
+        {copy.hero.helper}
+      </p>
 
-      setSearching(true);
-      setLastResult(null);
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+          {copy.hero.samplesLabel}
+        </span>
+        {copy.hero.samples.map((sample) => (
+          <button
+            key={sample}
+            type="button"
+            onClick={() => onSample(sample)}
+            disabled={searching}
+            className="border border-white/15 px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] text-white/65 transition-colors hover:border-white/40 hover:text-white disabled:opacity-50"
+          >
+            {sample}
+          </button>
+        ))}
+      </div>
 
-      try {
-        const response = await fetch('/api/auction/search', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ chassisNumber: trimmed }),
-          credentials: 'include',
-        });
+      <div className="sr-only" aria-live="polite">
+        {searching ? copy.hero.searching : ''}
+      </div>
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || 'Search failed');
-        }
-
-        if (data.found && data.vehicle) {
-          setLastResult({
-            state: 'found',
-            data: {
-              manufacturer: data.vehicle.manufacturer || '',
-              model: data.vehicle.model || '',
-              chassis: data.vehicle.chassis || trimmed,
-              year: data.vehicle.year || '',
-              engine_displacement: data.vehicle.engine_displacement || '',
-              exterior_color: data.vehicle.exterior_color || '',
-              transmission: data.vehicle.transmission || '',
-              auction_house: data.vehicle.auction_house || '',
-              auction_lot: data.vehicle.auction_lot || '',
-              auction_grade: data.vehicle.auction_grade || '',
-              mileage: data.vehicle.mileage || '',
-              thumbnail: data.vehicle.thumbnail || undefined,
-              provider: data.provider,
-              report_ref: data.report_ref,
-            },
-          });
-        } else if (data.no_record) {
-          setLastResult({
-            state: 'not_found',
-            data: {
-              chassis: trimmed,
-            },
-          });
-        } else if (data.invalid) {
-          setLastResult({
-            state: 'invalid',
-            data: {
-              message: data.message || 'Invalid chassis number format',
-            },
-          });
-        } else if (data.provider_unavailable) {
-          setLastResult({
-            state: 'provider_unavailable',
-            data: {
-              message:
-                'We are temporarily unable to retrieve auction records. Please try again shortly.',
-            },
-          });
-        } else {
-          setLastResult({
-            state: 'error',
-            data: {
-              message: data.error || 'An unexpected error occurred',
-            },
-          });
-        }
-      } catch (err: any) {
-        console.error('Chassis search error:', err);
-        setLastResult({
-          state: 'error',
-          data: {
-            message: err.message || 'Search failed. Please try again.',
-          },
-        });
-      } finally {
-        setSearching(false);
-      }
-    },
-    [language, t]
+      <p className="mt-5 border-t border-white/10 pt-4 text-[10px] leading-relaxed text-white/35">
+        {language === 'bn'
+          ? 'সার্চের জন্য কোনো চার্জ নেই। সম্পূর্ণ রিপোর্ট আনলক করার সময়ই পেমেন্ট।'
+          : 'No charge to check whether a record exists. You only pay to unlock the full report.'}
+      </p>
+    </form>
   );
+}
 
-  useEffect(() => {
-  }, [chassisNumber]);
+function TrustList({ copy }: { copy: AuctionCopy }) {
+  return (
+    <ul className="mt-10 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-3">
+      {copy.hero.trust.map((item, index) => (
+        <li key={item.title} className="bg-black/40 p-4">
+          <div className="flex items-center gap-2 text-primary">
+            {index === 0 ? (
+              <Languages className="h-4 w-4" aria-hidden="true" />
+            ) : index === 1 ? (
+              <Wrench className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Clock className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em]">
+              {item.title}
+            </span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-white/55">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * Result
+ * ------------------------------------------------------------------ */
+
+function gradeClasses(grade: string): string {
+  const tone = gradeTone(grade);
+  if (tone === 'strong') return 'text-emerald-400';
+  if (tone === 'good') return 'text-primary';
+  if (tone === 'average') return 'text-amber-400';
+  return 'text-white/70';
+}
+
+function PreviewSummary({
+  preview,
+  copy,
+  language,
+}: {
+  preview: AuctionReportPreview;
+  copy: AuctionCopy;
+  language: Language;
+}) {
+  const cells: Array<{ label: string; value: string }> = [
+    { label: copy.results.labels.chassis, value: preview.chassis },
+    {
+      label: copy.results.labels.vehicle,
+      value: [preview.manufacturer, preview.model].filter(Boolean).join(' '),
+    },
+    { label: copy.results.labels.year, value: preview.year },
+    { label: copy.results.labels.mileage, value: formatMileage(preview.mileageKm, language) },
+    { label: copy.results.labels.auction, value: preview.auctionHouse },
+    { label: copy.results.labels.lot, value: preview.lotNumber },
+    { label: copy.results.labels.date, value: preview.auctionDate },
+    { label: copy.results.labels.color, value: preview.color },
+    { label: copy.results.labels.engine, value: preview.engine },
+    { label: copy.results.labels.transmission, value: preview.transmission },
+    { label: copy.results.labels.body, value: preview.bodyType },
+  ].filter((cell) => cell.value);
 
   return (
-    <section className="relative py-24 sm:py-32 lg:py-40">
-      <div className="container mx-auto max-w-7xl">
-        <div
-          className="absolute inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_40%_50%_at_20%_40%,rgba(214,0,28,0.08),transparent)]"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80"
-        />
+    <dl className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+      {cells.map((cell) => (
+        <div key={cell.label} className="bg-[#070707] px-4 py-3.5">
+          <dt className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/40">
+            {cell.label}
+          </dt>
+          <dd className="mt-1 text-sm font-medium text-white">{cell.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
-        <div className="relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <SectionEyebrow>
-              {t('auctionVerification.heroTitleEn')}
-            </SectionEyebrow>
+function FoundResult({
+  data,
+  copy,
+  language,
+}: {
+  data: AuctionSearchSuccess;
+  copy: AuctionCopy;
+  language: Language;
+}) {
+  const preview = data.preview;
+  const price = data.priceBdt || DEFAULT_REPORT_PRICE_BDT;
+  const unlocked = data.paid === true;
 
-            <h1 className="font-display text-[clamp(3rem,6vw,5.5rem)] font-bold leading-[0.95] tracking-[-0.04em] text-white sm:text-2xl">
-              {t('auctionVerification.heroHeadlineEn')}
-            </h1>
+  return (
+    <div className="border border-white/15 bg-white/[0.04]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-7">
+        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-primary">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {copy.results.foundEyebrow}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {unlocked && (
+            <span className="border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-400">
+              {copy.results.paidBadge}
+            </span>
+          )}
+          {data.sandbox && (
+            <span className="border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">
+              Demo data
+            </span>
+          )}
+        </div>
+      </div>
 
-            <p className="mt-6 max-w-xl mx-auto text-base leading-relaxed text-white/60 sm:text-lg">
-              {t('auctionVerification.heroSubheadEn')}
+      <div className="p-5 sm:p-7">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              {[preview.manufacturer, preview.model].filter(Boolean).join(' ')}
+              {preview.year ? <span className="text-white/45"> · {preview.year}</span> : null}
+            </h2>
+            <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-white/50">
+              {preview.chassis}
+              {preview.auctionHouse ? ` · ${preview.auctionHouse}` : ''}
             </p>
+          </div>
+          <div className="shrink-0 sm:text-right">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">
+              {copy.results.labels.grade}
+            </p>
+            <p
+              className={`font-display text-5xl font-bold leading-none ${gradeClasses(preview.grade)}`}
+            >
+              {preview.grade || '—'}
+            </p>
+          </div>
+        </div>
 
-            <div className="mt-12 flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center sm:items-end">
-              <div className="w-full sm:max-w-4xl">
-                <ChassisSearchInput
-                  chassisNumber={chassisNumber}
-                  onChange={setChassisNumber}
-                  onSearch={handleSearch}
-                  searching={searching}
-                  t={t}
-                />
-              </div>
+        <div className="mt-7">
+          <PreviewSummary preview={preview} copy={copy} language={language} />
+        </div>
 
-              {lastResult && lastResult.state !== 'searching' && lastResult.state !== 'idle' && (
-                <p className="mt-3 text-xs text-muted-foreground text-center sm:text-sm">
-                  {getResultMessage(lastResult.state, language, t)}
-                </p>
-              )}
+        <div className="mt-5 border border-white/10 bg-black/30 px-4 py-3">
+          <p className="flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {data.sandbox ? copy.results.sandboxNote : copy.results.liveNote}
+          </p>
+        </div>
 
-              <p className="mt-4 text-xs text-muted-foreground text-center sm:text-sm">
-                Your chassis number is used to search available auction records. Searches do not guarantee that a historical auction record exists.
+        <div className="mt-6 grid gap-px border border-white/10 bg-white/10 lg:grid-cols-[1.25fr_0.75fr]">
+          <div className="bg-[#070707] p-5 sm:p-6">
+            <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-white">
+              <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
+              {copy.results.lockedTitle}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/55">{copy.results.lockedBody}</p>
+            <ul className="mt-5 space-y-2.5">
+              {copy.results.lockedRows.map((row) => (
+                <li key={row} className="flex items-start gap-2 text-sm text-white/70">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {row}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col justify-between gap-6 bg-[#070707] p-5 sm:p-6">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                {copy.results.priceLabel}
               </p>
+              <p className="mt-2 font-display text-3xl font-bold text-white">
+                {formatAuctionPrice(price, language)}
+              </p>
+              <p className="mt-2 break-all font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+                {copy.results.reportRefLabel}: {data.reportRef}
+              </p>
+            </div>
+            <div className="space-y-3">
+              <Link
+                to={reportPath(data.reportRef)}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                {unlocked ? copy.results.openCta : copy.results.unlockCta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a
+                href={whatsappLink(
+                  'Hello, I found a chassis on the auction verification page and need help.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {copy.results.askSpecialist}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FailureResult({
+  state,
+  copy,
+  onRetry,
+  onFocusSearch,
+}: {
+  state: Extract<SearchState, { status: 'failure' }>;
+  copy: AuctionCopy;
+  onRetry: () => void;
+  onFocusSearch: () => void;
+}) {
+  const map: Record<AuctionFailureCode, { title: string; body: string; icon: 'alert' | 'info' }> = {
+    invalid: { title: copy.results.invalidTitle, body: copy.results.invalidBody, icon: 'info' },
+    not_found: {
+      title: copy.results.notFoundTitle,
+      body: copy.results.notFoundBody,
+      icon: 'info',
+    },
+    provider_unavailable: {
+      title: copy.results.unavailableTitle,
+      body: copy.results.unavailableBody,
+      icon: 'alert',
+    },
+    rate_limited: {
+      title: copy.results.unavailableTitle,
+      body: state.message || copy.results.unavailableBody,
+      icon: 'alert',
+    },
+    error: { title: copy.results.errorTitle, body: copy.results.errorBody, icon: 'alert' },
+  };
+
+  const content = map[state.code] ?? map.error;
+  const Icon = content.icon === 'alert' ? AlertTriangle : Info;
+
+  return (
+    <div className="border border-white/15 bg-white/[0.04] p-5 sm:p-7">
+      <div className="flex items-start gap-4">
+        <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-primary">
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-semibold text-white sm:text-2xl">
+            {content.title}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">{content.body}</p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex h-11 items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              {copy.results.retry}
+            </button>
+            <button
+              type="button"
+              onClick={onFocusSearch}
+              className="inline-flex h-11 items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              {copy.results.notFoundCta}
+            </button>
+            <a
+              href={whatsappLink(
+                `Hello, I need a manual auction check for chassis ${state.chassis || ''}.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {copy.results.manualCheck}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * Content sections
+ * ------------------------------------------------------------------ */
+
+function SectionIntro({
+  eyebrow,
+  title,
+  body,
+  center = false,
+}: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  center?: boolean;
+}) {
+  return (
+    <div className={center ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
+      <p
+        className={`mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary sm:text-[11px] ${
+          center ? 'justify-center' : ''
+        }`}
+      >
+        <span className="h-px w-8 bg-primary" aria-hidden="true" />
+        {eyebrow}
+      </p>
+      <h2 className="font-display text-[clamp(1.9rem,4vw,2.9rem)] font-bold leading-[1.05] tracking-[-0.03em] text-foreground">
+        {title}
+      </h2>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">{body}</p>
+    </div>
+  );
+}
+
+function FeatureGrid({ copy }: { copy: AuctionCopy }) {
+  return (
+    <section className="border-t border-border py-20 sm:py-28" aria-labelledby="auction-features">
+      <div className="container">
+        <div id="auction-features">
+          <SectionIntro
+            eyebrow={copy.features.eyebrow}
+            title={copy.features.title}
+            body={copy.features.body}
+          />
+        </div>
+        <div className="mt-12 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {copy.features.items.map((item, index) => (
+            <article key={item.title} className="bg-card p-6 sm:p-7">
+              <span className="text-[11px] font-semibold tracking-[0.24em] text-primary">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-semibold tracking-tight text-foreground">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowItWorks({ copy }: { copy: AuctionCopy }) {
+  return (
+    <section
+      className="border-t border-border bg-muted/30 py-20 sm:py-28"
+      aria-labelledby="auction-how"
+    >
+      <div className="container">
+        <div id="auction-how">
+          <SectionIntro eyebrow={copy.how.eyebrow} title={copy.how.title} body={copy.how.body} />
+        </div>
+        <ol className="mt-12 grid gap-px border border-border bg-border md:grid-cols-3">
+          {copy.how.steps.map((step, index) => (
+            <li key={step.title} className="bg-card p-6 sm:p-8">
+              <p className="font-display text-5xl font-bold leading-none tracking-tight text-primary/20">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <h3 className="mt-5 font-display text-xl font-semibold tracking-tight text-foreground">
+                {step.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function SampleSheet({ copy }: { copy: AuctionCopy }) {
+  return (
+    <section className="border-t border-border py-20 sm:py-28" aria-labelledby="auction-sample">
+      <div className="container">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div id="auction-sample">
+            <SectionIntro
+              eyebrow={copy.sample.eyebrow}
+              title={copy.sample.title}
+              body={copy.sample.body}
+            />
+            <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              {copy.sample.disclaimer}
+            </p>
+          </div>
+
+          <div className="border border-border bg-black text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+                {copy.sample.demoLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                JP Sheet
+              </span>
+            </div>
+
+            <div className="grid grid-cols-[minmax(0,7rem)_1fr] gap-x-5 gap-y-3 px-5 py-5 sm:grid-cols-[minmax(0,8rem)_1fr]">
+              {copy.sample.rows.map((row) => (
+                <div key={row.label} className="contents">
+                  <dt className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">
+                    {row.label}
+                  </dt>
+                  <dd className="font-mono text-xs text-white/90">{row.value}</dd>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-px border-t border-white/10 bg-white/10">
+              <div className="bg-[#070707] px-5 py-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+                  {copy.sample.gradeLabel}
+                </p>
+                <p className="mt-1 font-display text-5xl font-bold leading-none text-primary">
+                  4.5
+                </p>
+              </div>
+              <div className="bg-[#070707] px-5 py-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+                  {copy.sample.damageLabel}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {copy.sample.damageCodes.map((code) => (
+                    <span
+                      key={code}
+                      className="border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary"
+                    >
+                      {code}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <p className="border-t border-white/10 px-5 py-4 text-xs leading-relaxed text-white/55">
+              {copy.sample.note}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Coverage({ copy }: { copy: AuctionCopy }) {
+  return (
+    <section
+      className="border-t border-border bg-muted/30 py-20 sm:py-28"
+      aria-labelledby="auction-coverage"
+    >
+      <div className="container">
+        <div id="auction-coverage">
+          <SectionIntro
+            eyebrow={copy.coverage.eyebrow}
+            title={copy.coverage.title}
+            body={copy.coverage.body}
+          />
+        </div>
+
+        <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+              {copy.coverage.makesLabel}
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {copy.coverage.makes.map((make) => (
+                <li
+                  key={make}
+                  className="border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground"
+                >
+                  {make}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+              {copy.coverage.housesLabel}
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {copy.coverage.houses.map((house) => (
+                <li
+                  key={house}
+                  className="border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground"
+                >
+                  {house}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className="mt-8 max-w-3xl border-l-2 border-primary pl-4 text-xs leading-relaxed text-muted-foreground">
+          {copy.coverage.note}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function Pricing({
+  copy,
+  language,
+  onFocusSearch,
+}: {
+  copy: AuctionCopy;
+  language: Language;
+  onFocusSearch: () => void;
+}) {
+  return (
+    <section className="border-t border-border py-20 sm:py-28" aria-labelledby="auction-pricing">
+      <div className="container">
+        <div className="grid gap-10 lg:grid-cols-[1fr_0.85fr] lg:gap-16">
+          <div id="auction-pricing">
+            <SectionIntro
+              eyebrow={copy.pricing.eyebrow}
+              title={copy.pricing.title}
+              body={copy.pricing.body}
+            />
+            <ul className="mt-8 space-y-3">
+              {copy.pricing.includes.map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border border-border bg-card">
+            <div className="border-b border-border px-6 py-5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+                {copy.pricing.eyebrow}
+              </p>
+              <p className="mt-2 flex items-baseline gap-2">
+                <span className="font-display text-5xl font-bold tracking-tight text-foreground">
+                  {formatAuctionPrice(DEFAULT_REPORT_PRICE_BDT, language)}
+                </span>
+                <span className="text-xs text-muted-foreground">{copy.pricing.priceSuffix}</span>
+              </p>
+            </div>
+            <div className="space-y-4 px-6 py-5">
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <CreditCardIcon />
+                {copy.pricing.paymentNote}
+              </p>
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {copy.pricing.deliveryNote}
+              </p>
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                {copy.pricing.refundNote}
+              </p>
+            </div>
+            <div className="border-t border-border px-6 py-5">
+              <button
+                type="button"
+                onClick={onFocusSearch}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                {copy.pricing.cta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
-
-/**
- * Get localized message for result states.
- */
-function getResultMessage(
-  state: string,
-  language: Language,
-  t: Translation
-): string {
-  if (state === 'not_found') {
-    return language === 'en'
-      ? t('auctionVerification.states.notFoundEn')
-      : t('auctionVerification.states.notFoundBn');
-  }
-  if (state === 'invalid') {
-    return language === 'en'
-      ? t('auctionVerification.states.invalidEn')
-      : t('auctionVerification.states.invalidBn');
-  }
-  if (state === 'provider_unavailable') {
-    return language === 'en'
-      ? t('auctionVerification.states.providerUnavailableEn')
-      : t('auctionVerification.states.providerUnavailableBn');
-  }
-  if (state === 'error') {
-    return language === 'en'
-      ? t('auctionVerification.states.errorEn')
-      : t('auctionVerification.states.errorBn');
-  }
-  if (state === 'found') {
-    return language === 'en'
-      ? t('auctionVerification.states.foundEn')
-      : t('auctionVerification.states.foundBn');
-  }
-  return '';
 }
 
-/**
- * Chassis search input component.
- */
-const ChassisSearchInput = ({
-  chassisNumber,
-  onChange,
-  onSearch,
-  searching,
-  t,
-}: {
-  chassisNumber: string;
-  onChange: (value: string) => void;
-  onSearch: (chassis: string) => void;
-  searching: boolean;
-  t: Translation;
-}) => {
-  const inputClassName = `block w-full rounded-bezel-lg bg-surface/80 backdrop-blur-xl border border-border/60 px-6 py-5 sm:px-8 sm:py-6 font-display text-3xl font-bold text-foreground placeholder:text-muted-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background ${searching ? 'disabled:opacity-50' : ''}`;
-
-  const buttonClassName = `inline-flex items-center justify-center rounded-bezel-lg bg-primary px-8 py-4.5 sm:px-10 sm:py-5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${searching ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`;
-
-  const labelClassName = `block mb-3 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground sm:mb-4 sm:text-sm`;
-
+function CreditCardIcon() {
   return (
-    <div className="relative w-full">
-      <label htmlFor="chassis-number" className={labelClassName}>
-        {t('auctionVerification.chassisLabel')}
-      </label>
-
-      <input
-        id="chassis-number"
-        type="text"
-        value={chassisNumber}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={t('auctionVerification.chassisPlaceholder')}
-        className={inputClassName}
-        disabled={searching}
-        autoComplete="off"
-        aria-label={t('auctionVerification.chassisAriaLabel')}
-      />
-
-      <button
-        type="button"
-        onClick={() => onSearch(chassisNumber)}
-        disabled={searching || !chassisNumber.trim()}
-        className={buttonClassName}
+    <span
+      className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-primary"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="h-4 w-4"
       >
-        {searching ? (
-          <Search className="h-5 w-5" />
-        ) : (
-          <Search className="h-5 w-5" />
-        )}
-        <span className="ml-2 font-semibold tracking-wider">
-          {t('auctionVerification.searchButton')}
-        </span>
-      </button>
-    </div>
+        <rect x="2" y="5" width="20" height="14" rx="0" />
+        <path d="M2 10h20" />
+      </svg>
+    </span>
   );
-};
-
-/**
- * Why Auction Verification Matters section.
- */
-const WhyVerificationMatters = ({
-  language,
-  t,
-}: {
-  language: Language;
-  t: Translation;
-}) => {
-  const enCopy = getEnCopy(t);
-  const bnCopy = getbnCopy(t);
-  const copy = language === 'en' ? enCopy : bnCopy;
-
-  return (
-    <section className="py-24 sm:py-32 lg:py-40 bg-background">
-      <div className="container mx-auto max-w-3xl">
-        <div className="max-w-2xl mx-auto text-center">
-          <SectionEyebrow>
-            {t('auctionVerification.whyTitleEn')}
-          </SectionEyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-2xl">
-            {copy.headline}
-          </h2>
-          <p className="mt-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {copy.description}
-          </p>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {copy.cards.map((card, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-3 rounded-bezel-lg bg-surface/50 border border-border/40 p-5 sm:p-6 transition-all duration-300 hover:bg-surface/80 hover:border-border/60"
-            >
-              <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-bezel-sm bg-primary/10 text-primary">
-                <Search className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-display font-semibold text-foreground tracking-tight">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {card.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/**
- * English copy for WhyVerificationMatters.
- */
-function getEnCopy(t: Translation) {
-  return {
-    headline: t('auctionVerification.whyHeadlineEn'),
-    description: t('auctionVerification.whyDescriptionEn'),
-    cards: [
-      {
-        title: t('auctionVerification.whyCard1TitleEn'),
-        text: t('auctionVerification.whyCard1TextEn'),
-      },
-      {
-        title: t('auctionVerification.whyCard2TitleEn'),
-        text: t('auctionVerification.whyCard2TextEn'),
-      },
-      {
-        title: t('auctionVerification.whyCard3TitleEn'),
-        text: t('auctionVerification.whyCard3TextEn'),
-      },
-      {
-        title: t('auctionVerification.whyCard4TitleEn'),
-        text: t('auctionVerification.whyCard4TextEn'),
-      },
-      {
-        title: t('auctionVerification.whyCard5TitleEn'),
-        text: t('auctionVerification.whyCard5TextEn'),
-      },
-    ],
-  };
 }
 
-/**
- * Bangla copy for WhyVerificationMatters.
- */
-function getbnCopy(t: Translation) {
-  return {
-    headline: t('auctionVerification.whyHeadlineBn'),
-    description: t('auctionVerification.whyDescriptionBn'),
-    cards: [
-      {
-        title: t('auctionVerification.whyCard1TitleBn'),
-        text: t('auctionVerification.whyCard1TextBn'),
-      },
-      {
-        title: t('auctionVerification.whyCard2TitleBn'),
-        text: t('auctionVerification.whyCard2TextBn'),
-      },
-      {
-        title: t('auctionVerification.whyCard3TitleBn'),
-        text: t('auctionVerification.whyCard3TextBn'),
-      },
-      {
-        title: t('auctionVerification.whyCard4TitleBn'),
-        text: t('auctionVerification.whyCard4TextBn'),
-      },
-      {
-        title: t('auctionVerification.whyCard5TitleBn'),
-        text: t('auctionVerification.whyCard5TextBn'),
-      },
-    ],
-  };
-}
-
-/**
- * Supported Manufacturers section.
- */
-const SupportedManufacturers = ({
-  t,
-}: {
-  t: Translation;
-}) => {
+function Faq({ copy }: { copy: AuctionCopy }) {
   return (
-    <section className="py-24 sm:py-32 lg:py-40 bg-background">
-      <div className="container mx-auto max-w-5xl">
-        <div className="max-w-2xl mx-auto text-center">
-          <SectionEyebrow>
-            {t('auctionVerification.manufacturersTitleEn')}
-          </SectionEyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-2xl">
-            {t('auctionVerification.manufacturersTitleEn')}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t('auctionVerification.manufacturersDescriptionEn')}
-          </p>
+    <section
+      className="border-t border-border bg-muted/30 py-20 sm:py-28"
+      aria-labelledby="auction-faq"
+    >
+      <div className="container">
+        <div id="auction-faq">
+          <SectionIntro eyebrow={copy.faq.eyebrow} title={copy.faq.title} body="" />
         </div>
-
-        <div className="mt-12 flex flex-wrap gap-3 justify-center">
-          {[
-            { id: 'toyota', label: t('manufacturers.toyota') },
-            { id: 'honda', label: t('manufacturers.honda') },
-            { id: 'nissan', label: t('manufacturers.nissan') },
-          ].map((man) => (
-            <button
-              key={man.id}
-              type="button"
-              className="inline-flex items-center gap-2 rounded-bezel-sm px-4 py-2 text-xs font-medium transition-colors hover:bg-primary/20 hover:text-primary border border-primary/20"
-              aria-label={man.label}
-            >
-              <span className="font-display">{man.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/**
- * How It Works section.
- */
-const HowItWorks = ({
-  language,
-  t,
-}: {
-  language: Language;
-  t: Translation;
-}) => {
-  const enSteps = [
-    {
-      number: '1',
-      title: t('auctionVerification.steps1TitleEn'),
-      text: t('auctionVerification.steps1TextEn'),
-    },
-    {
-      number: '2',
-      title: t('auctionVerification.steps2TitleEn'),
-      text: t('auctionVerification.steps2TextEn'),
-    },
-    {
-      number: '3',
-      title: t('auctionVerification.steps3TitleEn'),
-      text: t('auctionVerification.steps3TextEn'),
-    },
-  ];
-
-  const bnSteps = [
-    {
-      number: '১',
-      title: t('auctionVerification.steps1TitleBn'),
-      text: t('auctionVerification.steps1TextBn'),
-    },
-    {
-      number: '২',
-      title: t('auctionVerification.steps2TitleBn'),
-      text: t('auctionVerification.steps2TextBn'),
-    },
-    {
-      number: '৩',
-      title: t('auctionVerification.steps3TitleBn'),
-      text: t('auctionVerification.steps3TextBn'),
-    },
-  ];
-
-  const steps = language === 'en' ? enSteps : bnSteps;
-
-  return (
-    <section className="py-24 sm:py-32 lg:py-40 bg-background">
-      <div className="container mx-auto max-w-3xl">
-        <div className="max-w-2xl mx-auto">
-          <SectionEyebrow>
-            {t('auctionVerification.howItWorksTitleEn')}
-          </SectionEyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-2xl">
-            {language === 'en'
-              ? t('auctionVerification.howItWorksTitleEn')
-              : t('auctionVerification.howItWorksTitleBn')}
-          </h2>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3 lg:grid-cols-3">
-          {steps.map((step) => (
-            <div
-              key={step.number}
-              className="flex flex-col items-center text-center rounded-bezel-lg bg-surface/50 border border-border/40 p-6 sm:p-8 transition-all duration-300 hover:bg-surface/80 hover:border-border/60"
-            >
-              <span className="font-display text-5xl font-bold tracking-tight mb-3">
-                {step.number}
-              </span>
-              <h3 className="font-display font-semibold text-foreground mb-2">
-                {step.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {step.text}
+        <div className="mt-10 max-w-3xl border-t border-border">
+          {copy.faq.items.map((item) => (
+            <details key={item.question} className="group border-b border-border">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p className="max-w-2xl pb-5 text-sm leading-relaxed text-muted-foreground">
+                {item.answer}
               </p>
-            </div>
+            </details>
           ))}
         </div>
       </div>
     </section>
   );
-};
+}
 
-/**
- * What You'll Receive section.
- */
-const WhatYoullReceive = ({
-  language,
-  t,
-}: {
-  language: Language;
-  t: Translation;
-}) => {
-  const enFeatures = [
-    {
-      title: t('auctionVerification.receive1TitleEn'),
-      text: t('auctionVerification.receive1TextEn'),
-    },
-    {
-      title: t('auctionVerification.receive2TitleEn'),
-      text: t('auctionVerification.receive2TextEn'),
-    },
-    {
-      title: t('auctionVerification.receive3TitleEn'),
-      text: t('auctionVerification.receive3TextEn'),
-    },
-    {
-      title: t('auctionVerification.receive4TitleEn'),
-      text: t('auctionVerification.receive4TextEn'),
-    },
-    {
-      title: t('auctionVerification.receive5TitleEn'),
-      text: t('auctionVerification.receive5TextEn'),
-    },
-    {
-      title: t('auctionVerification.receive6TitleEn'),
-      text: t('auctionVerification.receive6TextEn'),
-    },
-  ];
-
-  const bnFeatures = [
-    {
-      title: t('auctionVerification.receive1TitleBn'),
-      text: t('auctionVerification.receive1TextBn'),
-    },
-    {
-      title: t('auctionVerification.receive2TitleBn'),
-      text: t('auctionVerification.receive2TextBn'),
-    },
-    {
-      title: t('auctionVerification.receive3TitleBn'),
-      text: t('auctionVerification.receive3TextBn'),
-    },
-    {
-      title: t('auctionVerification.receive4TitleBn'),
-      text: t('auctionVerification.receive4TextBn'),
-    },
-    {
-      title: t('auctionVerification.receive5TitleBn'),
-      text: t('auctionVerification.receive5TextBn'),
-    },
-    {
-      title: t('auctionVerification.receive6TitleBn'),
-      text: t('auctionVerification.receive6TextBn'),
-    },
-  ];
-
-  const features = language === 'en' ? enFeatures : bnFeatures;
-
+function FinalCta({ copy, onFocusSearch }: { copy: AuctionCopy; onFocusSearch: () => void }) {
   return (
-    <section className="py-24 sm:py-32 lg:py-40 bg-background">
-      <div className="container mx-auto max-w-3xl">
-        <div className="max-w-2xl mx-auto text-center">
-          <SectionEyebrow>
-            {t('auctionVerification.receiveTitleEn')}
-          </SectionEyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-2xl">
-            {language === 'en'
-              ? t('auctionVerification.receiveTitleEn')
-              : t('auctionVerification.receiveTitleBn')}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {language === 'en'
-              ? t('auctionVerification.receiveDescriptionEn')
-              : t('auctionVerification.receiveDescriptionBn')}
+    <section className="relative overflow-hidden border-t border-border bg-black py-20 text-white sm:py-28">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_20%_50%,rgba(214,0,28,0.16),transparent_65%)]"
+      />
+      <div className="container relative">
+        <div className="max-w-3xl">
+          <p className="mb-4 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary sm:text-[11px]">
+            <span className="h-px w-8 bg-primary" aria-hidden="true" />
+            {copy.hero.eyebrow}
           </p>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              className="flex items-start gap-3 rounded-bezel-lg bg-surface/50 border border-border/40 p-4 sm:p-5 transition-all duration-300 hover:bg-surface/80 hover:border-border/60"
+          <h2 className="font-display text-[clamp(2rem,5vw,3.8rem)] font-bold leading-[0.98] tracking-[-0.04em] text-white">
+            {copy.cta.title}
+          </h2>
+          <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">
+            {copy.cta.body}
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={onFocusSearch}
+              className="inline-flex h-12 items-center justify-center gap-2 bg-primary px-6 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-bezel-sm bg-primary/10 text-primary">
-                <Search className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-display font-semibold text-foreground tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  {feature.text}
-                </p>
-              </div>
-            </div>
-          ))}
+              <Search className="h-4 w-4" aria-hidden="true" />
+              {copy.cta.button}
+            </button>
+            <a
+              href={whatsappLink(
+                'Hello, I would like to talk to your team about auction sheet verification.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center gap-2 border border-white/20 px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {copy.cta.secondary}
+            </a>
+          </div>
         </div>
       </div>
     </section>
   );
-};
+}
 
-/**
- * USS Auction Information section.
- */
-const USSInfoSection = ({
-  t,
-}: {
-  t: Translation;
-}) => {
-  return (
-    <section className="py-24 sm:py-32 lg:py-40 bg-background">
-      <div className="container mx-auto max-w-3xl">
-        <div className="max-w-2xl mx-auto">
-          <SectionEyebrow>
-            {t('auctionVerification.ussTitleEn')}
-          </SectionEyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground sm:text-2xl">
-            {t('auctionVerification.ussTitleEn')}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t('auctionVerification.ussDescriptionEn')}
-          </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {t('auctionVerification.ussNoteEn')}
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-};
+/* ------------------------------------------------------------------ *
+ * Page
+ * ------------------------------------------------------------------ */
 
-/**
- * Final CTA section.
- */
-const FinalCTA = ({
-  language,
-  t,
-  onFocusChassis,
-}: {
-  language: Language;
-  t: Translation;
-  onFocusChassis: () => void;
-}) => {
-  return (
-    <section className="py-24 sm:py-32 lg:py-40">
-      <div className="container mx-auto max-w-4xl">
-        <div className="bg-primary/10 border-primary/20 border rounded-bezel-lg p-8 sm:p-10 text-center">
-          <h2 className="font-display text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[0.95] tracking-[-0.04em] text-primary mb-4">
-            {t('auctionVerification.ctaHeadlineEn')}
-          </h2>
-          <p className="mb-8 text-base leading-relaxed text-white/70 sm:text-lg">
-            {t('auctionVerification.ctaSubheadEn')}
-          </p>
-          <EnhancedButton
-            onClick={onFocusChassis}
-            theme={language === 'en' ? 'light' : 'dark'}
-            className="bg-primary px-8 py-3 sm:px-10 sm:py-4 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t('auctionVerification.ctaButtonEn')}
-          </EnhancedButton>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/**
- * Main page component.
- */
 export const AuctionVerificationPage = () => {
-  const { t, language } = useLanguage();
-  // @ts-ignore
-  const [chassisNumber, setChassisNumber] = useState('');
-  const [focusChassis, setFocusChassis] = useState(false);
+  const { language } = useLanguage();
+  const copy = getAuctionCopy(language);
+  const [chassis, setChassis] = useState('');
+  const [state, setState] = useState<SearchState>({ status: 'idle' });
+  const requestRef = useRef(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setFocusChassis(true);
-    }, 100);
-    return () => clearTimeout(timeoutId);
+  const focusSearch = useCallback(() => {
+    const input = document.getElementById('auction-chassis') as HTMLInputElement | null;
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => input?.focus(), 250);
   }, []);
 
-  useEffect(() => {
-    if (focusChassis) {
-      const timeout2 = setTimeout(() => {
-        setFocusChassis(false);
-      }, 200);
-      return () => clearTimeout(timeout2);
+  const runSearch = useCallback(
+    async (rawValue: string) => {
+      const value = normalizeChassis(rawValue);
+
+      if (!isValidChassis(value)) {
+        setState({
+          status: 'failure',
+          code: 'invalid',
+          chassis: value,
+          message: copy.results.invalidBody,
+        });
+        return;
+      }
+
+      const requestId = requestRef.current + 1;
+      requestRef.current = requestId;
+      setState({ status: 'searching', chassis: value });
+
+      try {
+        const response = await fetch('/api/auction/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chassisNumber: value }),
+          credentials: 'same-origin',
+        });
+
+        let payload: AuctionSearchResponse | null = null;
+        try {
+          payload = (await response.json()) as AuctionSearchResponse;
+        } catch {
+          payload = null;
+        }
+
+        if (requestRef.current !== requestId) return;
+
+        if (payload && payload.ok) {
+          setState({ status: 'found', data: payload });
+          return;
+        }
+
+        if (payload && payload.ok === false) {
+          setState({
+            status: 'failure',
+            code: payload.code,
+            chassis: value,
+            message: payload.message,
+          });
+          return;
+        }
+
+        setState({
+          status: 'failure',
+          code: 'error',
+          chassis: value,
+          message: copy.results.errorBody,
+        });
+      } catch {
+        if (requestRef.current !== requestId) return;
+        setState({
+          status: 'failure',
+          code: 'error',
+          chassis: value,
+          message: copy.results.errorBody,
+        });
+      }
+    },
+    [copy.results.errorBody, copy.results.invalidBody]
+  );
+
+  const handleSample = useCallback(
+    (value: string) => {
+      setChassis(value);
+      void runSearch(value);
+    },
+    [runSearch]
+  );
+
+  const handleRetry = useCallback(() => {
+    if (state.status === 'failure' && state.chassis) {
+      void runSearch(state.chassis);
+      return;
     }
-  }, [focusChassis]);
+    focusSearch();
+  }, [focusSearch, runSearch, state]);
+
+  useEffect(() => {
+    if (state.status === 'found' || state.status === 'failure') {
+      const node = resultsRef.current;
+      if (node) {
+        node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }, [state.status]);
+
+  const searching = state.status === 'searching';
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <AuctionVerificationHero
-        language={language}
-        t={t}
-      />
+    <div className="min-h-dvh bg-background text-foreground">
+      <PageHead path="/auction-verification" />
+      <section className="relative overflow-hidden border-b border-border bg-black text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_78%_18%,rgba(214,0,28,0.18),transparent_65%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:72px_72px]"
+        />
 
-      <WhyVerificationMatters language={language} t={t} />
-      <SupportedManufacturers t={t} />
-// @ts-expect-error
-      <HowItWorks language={language} t={t} />
-      <WhatYoullReceive language={language} t={t} />
-      <USSInfoSection t={t} />
-      {/* $FlowFixMe */}
-      <FaqSection language={language} hours={t('contact.hours_value')} />
+        <div className="container relative py-16 sm:py-24 lg:py-28">
+          <div className="grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-start lg:gap-16">
+            <div>
+              <p className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/60 sm:text-[11px]">
+                <span className="h-px w-9 bg-primary" aria-hidden="true" />
+                {copy.hero.eyebrow}
+              </p>
+              <h1 className="font-display text-[clamp(2.5rem,6vw,4.8rem)] font-bold leading-[0.94] tracking-[-0.045em] text-white">
+                {copy.hero.title}
+              </h1>
+              <p className="mt-6 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">
+                {copy.hero.subtitle}
+              </p>
+              <TrustList copy={copy} />
+            </div>
 
-      <FinalCTA
-        language={language}
-        t={t}
-        onFocusChassis={() => setFocusChassis(true)}
-      />
+            <div className="lg:pt-2">
+              <SearchPanel
+                copy={copy}
+                language={language}
+                chassis={chassis}
+                searching={searching}
+                onChange={setChassis}
+                onSearch={() => void runSearch(chassis)}
+                onSample={handleSample}
+              />
+            </div>
+          </div>
+
+          {state.status !== 'idle' && (
+            <div
+              ref={resultsRef}
+              id="auction-result"
+              className="scroll-mt-24 pt-12 sm:pt-16"
+              role="region"
+              aria-label={copy.results.resultsRegion}
+            >
+              {state.status === 'searching' ? (
+                <div className="border border-white/15 bg-white/[0.04] p-6 sm:p-8">
+                  <div className="flex items-center gap-3 text-white/60">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+                    <p className="text-sm">
+                      {copy.hero.searching}
+                      <span className="ml-1 font-mono uppercase tracking-[0.12em] text-white/40">
+                        {state.chassis}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                    {[0, 1, 2, 3, 4, 5].map((item) => (
+                      <div key={item} className="h-10 animate-pulse bg-white/[0.06]" />
+                    ))}
+                  </div>
+                </div>
+              ) : state.status === 'found' ? (
+                <FoundResult data={state.data} copy={copy} language={language} />
+              ) : (
+                <FailureResult
+                  state={state}
+                  copy={copy}
+                  onRetry={handleRetry}
+                  onFocusSearch={focusSearch}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <FeatureGrid copy={copy} />
+      <HowItWorks copy={copy} />
+      <SampleSheet copy={copy} />
+      <Coverage copy={copy} />
+      <Pricing copy={copy} language={language} onFocusSearch={focusSearch} />
+      <Faq copy={copy} />
+      <FinalCta copy={copy} onFocusSearch={focusSearch} />
     </div>
   );
 };
+
+export default AuctionVerificationPage;

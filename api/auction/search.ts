@@ -1,128 +1,149 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleCorsPreflight, corsOrigin, setCors } from '../../api/_cors.js';
+import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
+import {
+  isValidChassis,
+  lookupAuction,
+  newReportRef,
+  normalizeChassis,
+  reportPriceBdt,
+} from '../_auction.js';
+import { findAuctionReportByChassis, saveAuctionReport } from '../_auctionDb.js';
+import { enforceRateLimit, readJsonBody } from './_shared.js';
 
 /**
- * JP Sheet Business API search endpoint.
- * 
- * When JP Sheet Business credentials are configured, queries the live API.
- * When no credentials are found, returns sandbox mock data for development.
- * 
- * Expected POST body: { chassisNumber: string }
- * Returns: { found: boolean, vehicle?: any, no_record?: boolean, invalid?: boolean, provider_unavailable?: boolean, error?: string, provider?: string, report_ref?: string }
+ * POST /api/auction/search
+ *
+ * Validates a chassis number, asks the provider (or the deterministic sandbox),
+ * persists the full report server-side, and returns only the public preview and
+ * an opaque report reference. The sheet itself is never sent to the browser
+ * until the report has been paid for.
  */
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
   if (handleCorsPreflight(request, response, origin, 'POST, OPTIONS')) return;
+
   if (request.method !== 'POST') {
     setCors(response, origin);
-    return response.status(405).json({ error: 'Method not allowed' });
+    return response.status(405).json({ ok: false, code: 'error', message: 'Method not allowed' });
+  }
+
+  response.setHeader('Cache-Control', 'no-store');
+
+  const limited = enforceRateLimit(request, 'auction-search', 30, 10 * 60 * 1000);
+  if (!limited.ok) {
+    setCors(response, origin);
+    response.setHeader('Retry-After', String(limited.retryAfterSeconds));
+    return response.status(429).json({
+      ok: false,
+      code: 'rate_limited',
+      message: `Too many searches. Please try again in ${limited.retryAfterSeconds} seconds.`,
+    });
+  }
+
+  const body = readJsonBody(request);
+  const raw = typeof body.chassisNumber === 'string' ? body.chassisNumber : '';
+  const chassis = normalizeChassis(raw);
+
+  if (!isValidChassis(chassis)) {
+    setCors(response, origin);
+    return response.status(400).json({
+      ok: false,
+      code: 'invalid',
+      message: 'Enter the full chassis number, 4–25 characters, letters and numbers only.',
+    });
   }
 
   try {
-    const body = request.body as Record<string, unknown>;
-    const chassisNumber = String(body?.chassisNumber || '').trim();
-
-    if (!chassisNumber) {
+    // Reuse an existing report for the same chassis so a second search does not
+    // create a second charge, and a paid report stays reachable.
+    const existing = await findAuctionReportByChassis(chassis);
+    if (existing) {
       setCors(response, origin);
-      return response.status(400).json({ error: 'Chassis number is required' });
-    }
-
-    // JP Sheet Business API credentials
-    const JP_SHEET_BUSINESS_ID = process.env.JP_SHEET_BUSINESS_ID;
-    const JP_SHEET_BUSINESS_KEY = process.env.JP_SHEET_BUSINESS_KEY;
-    const JP_SHEET_IS_LIVE = process.env.JP_SHEET_IS_LIVE === 'true';
-
-    let apiUrl: string;
-    let apiId: string;
-    let apiKey: string;
-
-    if (JP_SHEET_BUSINESS_ID && JP_SHEET_BUSINESS_KEY) {
-      // Live mode
-      apiUrl = 'https://api.jpsheet.com/v1/search';
-      apiId = JP_SHEET_BUSINESS_ID;
-      apiKey = JP_SHEET_BUSINESS_KEY;
-    } else if (!JP_SHEET_BUSINESS_ID && !JP_SHEET_BUSINESS_KEY) {
-      // Sandbox mode - no credentials needed for development
-      apiUrl = 'https://sandbox.jpsheet.com/v1/search';
-      apiId = 'sandbox-auto-spark';
-      apiKey = 'sandbox-dev-key';
-    } else {
-      // Partial credentials - treat as unavailable
-      setCors(response, origin);
-      return response.status(503).json({
-        provider_unavailable: true,
-        error: 'Partial JP Sheet Business configuration. Please complete setup or use sandbox mode.',
+      return response.status(200).json({
+        ok: true,
+        found: true,
+        sandbox: existing.sandbox,
+        provider: existing.provider,
+        reportRef: existing.report_ref,
+        priceBdt: existing.price_bdt || reportPriceBdt(),
+        preview: existing.preview,
+        paid: existing.paid,
       });
     }
 
-    const payload = {
-      chassis_number: chassisNumber,
-      api_id: apiId,
-      api_key: apiKey,
-    };
+    const reportRef = newReportRef();
+    const generatedAt = new Date().toISOString();
+    const lookup = await lookupAuction(chassis, { reportRef, generatedAt });
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
-
-    let fetchResponse: Response;
-    try {
-      fetchResponse = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
+    if (lookup.kind === 'invalid') {
+      setCors(response, origin);
+      return response.status(422).json({
+        ok: false,
+        code: 'invalid',
+        message: 'The provider rejected this chassis number. Check it against the auction listing.',
       });
-    } catch (fetchError) {
-      console.error('[auction/search] JP Sheet API fetch error:', fetchError);
+    }
+
+    if (lookup.kind === 'not_found') {
+      setCors(response, origin);
+      return response.status(404).json({
+        ok: false,
+        code: 'not_found',
+        message: 'No auction record was found for this chassis number.',
+      });
+    }
+
+    if (lookup.kind === 'unavailable') {
       setCors(response, origin);
       return response.status(503).json({
-        provider_unavailable: true,
-        message: 'Unable to connect to JP Sheet Business service. Please try again shortly.',
+        ok: false,
+        code: 'provider_unavailable',
+        message:
+          lookup.message ||
+          'Auction records are temporarily unavailable. Please retry in a moment.',
       });
-    } finally {
-      clearTimeout(timeout);
     }
 
-    let data: any;
-    try {
-      data = await fetchResponse.json();
-    } catch (parseError) {
-      console.error('[auction/search] JP Sheet API parse error:', parseError);
+    const { report } = lookup;
+    const saved = await saveAuctionReport({
+      report_ref: report.reportRef,
+      chassis_number: report.chassis,
+      provider: report.provider,
+      sandbox: report.sandbox,
+      price_bdt: report.priceBdt,
+      preview: report.preview,
+      report,
+      created_at: generatedAt,
+    });
+
+    if (!saved) {
       setCors(response, origin);
-      return response.status(502).json({
-        provider_unavailable: true,
-        message: 'Invalid response from JP Sheet Business service.',
+      return response.status(500).json({
+        ok: false,
+        code: 'error',
+        message:
+          'The report was generated but could not be saved. No payment has been taken. Please retry.',
       });
     }
-
-    if (!fetchResponse.ok) {
-      console.error('[auction/search] JP Sheet API error:', data);
-      setCors(response, origin);
-      return response.status(fetchResponse.status).json({
-        provider_unavailable: true,
-        message: data?.error || 'JP Sheet search failed',
-      });
-    }
-
-    // Format response for frontend
-    const result = {
-      found: data?.found === true,
-      vehicle: data?.vehicle || null,
-      no_record: data?.no_record === true,
-      invalid: data?.invalid === true,
-      provider_unavailable: data?.provider_unavailable === true,
-      error: data?.error || null,
-      provider: data?.provider || 'jp_sheet_business',
-      report_ref: data?.report_ref || null,
-    };
 
     setCors(response, origin);
-    return response.status(200).json(result);
-  } catch (err) {
-    console.error('[auction/search] server error:', err);
+    return response.status(200).json({
+      ok: true,
+      found: true,
+      sandbox: report.sandbox,
+      provider: report.provider,
+      reportRef: report.reportRef,
+      priceBdt: report.priceBdt,
+      preview: report.preview,
+      paid: false,
+    });
+  } catch (error) {
+    console.error('[auction/search] server error', error);
     setCors(response, origin);
-    return response.status(500).json({ error: 'Server error during chassis search' });
+    return response.status(500).json({
+      ok: false,
+      code: 'error',
+      message: 'The search could not be completed. No payment has been taken. Please retry.',
+    });
   }
 }

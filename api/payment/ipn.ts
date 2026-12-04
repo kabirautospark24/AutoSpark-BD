@@ -7,6 +7,7 @@ import {
   readBody,
 } from './_helpers.js';
 import { updateOrderStatus } from '../_db.js';
+import { markAuctionOrderPaid, updateAuctionOrderStatus } from '../_auctionDb.js';
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
@@ -35,15 +36,26 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     let persisted = true;
     if (result.ok) {
-      persisted = await updateOrderStatus(tran, 'paid', {
+      const orderPersisted = await updateOrderStatus(tran, 'paid', {
         val_id: String(val_id),
         gateway_status: String(result.check.raw?.status ?? status ?? 'VALID'),
       });
+      const auctionPersisted = await markAuctionOrderPaid(tran, {
+        val_id: String(val_id),
+        gateway_status: String(result.check.raw?.status ?? status ?? 'VALID'),
+      }).catch((error) => {
+        console.error('[payment/ipn] auction unlock failed', error);
+        return false;
+      });
+      persisted = orderPersisted || auctionPersisted;
     } else if (paymentReason !== 'amount') {
       persisted = await updateOrderStatus(tran, 'failed', {
         val_id: String(val_id),
         gateway_status: String(status ?? 'FAILED'),
       });
+      await updateAuctionOrderStatus(tran, 'failed', {
+        gateway_status: String(status ?? 'FAILED'),
+      }).catch(() => undefined);
     }
 
     console.log('[payment/ipn]', { tran, verified: result.ok && persisted, reason: paymentReason });

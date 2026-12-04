@@ -8,7 +8,8 @@
   "rewrites": [
     { "source": "/vehicle/:id", "destination": "/spa-shell" },
     { "source": "/product/:id", "destination": "/spa-shell" },
-    { "source": "/brands/:id", "destination": "/spa-shell" }
+    { "source": "/brands/:id", "destination": "/spa-shell" },
+    { "source": "/auction-verification/report/:reportId", "destination": "/spa-shell" }
   ],
   "redirects": [
     { "source": "/shop", "destination": "/accessories", "permanent": true },
@@ -33,6 +34,13 @@
     {
       "source": "/api/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/auction-verification/report/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
     },
     {
       "source": "/(.*)",

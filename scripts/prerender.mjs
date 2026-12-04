@@ -255,6 +255,7 @@ Disallow: /payment-fail
 Disallow: /payment-cancel
 Disallow: /thank-you
 Disallow: /color-preview
+Disallow: /auction-verification/report/
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;

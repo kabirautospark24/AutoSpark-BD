@@ -53,6 +53,9 @@ const BrandPage = lazyWithRetry(() =>
 const CartPage = lazyWithRetry(() => import('./pages/CartPage'));
 const CheckoutPage = lazyWithRetry(() => import('./pages/CheckoutPage'));
 const InventoryManagementPage = lazyWithRetry(() => import('./pages/InventoryManagementPage'));
+const AuctionReportPage = lazyWithRetry(() =>
+  import('./pages/AuctionReportPage').then((m) => ({ default: m.AuctionReportPage }))
+);
 const PaymentSuccessPage = lazyWithRetry(() =>
   import('./pages/PaymentSuccessPage').then((m) => ({ default: m.PaymentSuccessPage }))
 );
@@ -193,6 +196,14 @@ export function AppRoutes() {
         element={
           <Suspense fallback={<RouteFallback />}>
             <AuctionVerificationPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/auction-verification/report/:reportId"
+        element={
+          <Suspense fallback={<RouteFallback />}>
+            <AuctionReportPage />
           </Suspense>
         }
       />

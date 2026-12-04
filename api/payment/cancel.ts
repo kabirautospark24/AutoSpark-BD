@@ -10,6 +10,7 @@ import {
   getSiteUrl,
 } from './_helpers.js';
 import { updateOrderStatus } from '../_db.js';
+import { updateAuctionOrderStatus } from '../_auctionDb.js';
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
@@ -25,6 +26,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
   try {
     if (tranId) {
       await updateOrderStatus(tranId, 'cancelled');
+      await updateAuctionOrderStatus(tranId, 'cancelled', {
+        gateway_status: gatewayStatus || 'cancelled',
+      }).catch(() => undefined);
     }
   } catch (e) {
     console.error('Payment cancel status update error', e);

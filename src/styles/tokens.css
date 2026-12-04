@@ -276,3 +276,66 @@
 .btn-primary-glow:hover {
   box-shadow: 0 14px 30px rgba(214, 0, 28, 0.3);
 }
+
+/* =============================================================
+   Auction report print layout
+   The private report is the only page expected to be printed or
+   saved as a PDF. Strip the site chrome and invert the dark hero
+   so the sheet stays readable on white paper.
+   ============================================================= */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  header,
+  footer,
+  .skip-link,
+  .fixed {
+    display: none !important;
+  }
+
+  .auction-report-print {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .auction-report-print .bg-black,
+  .auction-report-print .bg-card,
+  .auction-report-print .bg-background,
+  .auction-report-print .bg-muted,
+  .auction-report-print .bg-muted\/30,
+  .auction-report-print .bg-white\/\[0\.03\],
+  .auction-report-print .bg-white\/\[0\.04\],
+  .auction-report-print .bg-primary\/5,
+  .auction-report-print .bg-emerald-500\/10,
+  .auction-report-print .bg-amber-500\/10,
+  .auction-report-print .bg-destructive\/10 {
+    background: #ffffff !important;
+  }
+
+  .auction-report-print .text-white,
+  .auction-report-print .text-white\/70,
+  .auction-report-print .text-white\/60,
+  .auction-report-print .text-white\/55,
+  .auction-report-print .text-white\/50,
+  .auction-report-print .text-white\/45,
+  .auction-report-print .text-white\/35,
+  .auction-report-print .text-foreground,
+  .auction-report-print .text-muted-foreground,
+  .auction-report-print .text-primary {
+    color: #111111 !important;
+  }
+
+  .auction-report-print .border-border,
+  .auction-report-print .border-white\/15,
+  .auction-report-print .border-white\/10,
+  .auction-report-print .border-primary\/40 {
+    border-color: #cccccc !important;
+  }
+
+  .auction-report-print section,
+  .auction-report-print table {
+    break-inside: avoid;
+  }
+}
