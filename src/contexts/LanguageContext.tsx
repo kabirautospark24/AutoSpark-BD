@@ -88,6 +88,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.testimonials': 'Testimonials',
     'nav.sell': 'Sell Your Car',
     'nav.contact': 'Contact',
+    'nav.auction_verification': 'Auction Verification',
     'nav.vehicles': 'Vehicles',
     'nav.support': 'Support',
 
@@ -251,6 +252,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.testimonials': 'প্রশংসাপত্র',
     'nav.sell': 'গাড়ি বিক্রয়',
     'nav.contact': 'যোগাযোগ',
+    'nav.auction_verification': 'অ্যাকশন ভেরিফিকেশন',
     'nav.vehicles': 'যানবাহন',
     'nav.support': 'সহায়তা',
 

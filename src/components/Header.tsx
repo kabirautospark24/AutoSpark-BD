@@ -122,6 +122,7 @@ export const Header = () => {
     { to: '/japan-import', label: language === 'en' ? 'Japan import' : 'জাপান আমদানি' },
     { to: '/services', label: t('nav.services') },
     { to: '/about', label: t('nav.about') },
+    { to: '/auction-verification', label: language === 'en' ? 'Auction Verification' : 'অ্যাকশন ভেরিফিকেশন' },
   ];
 
   const secondaryLinks = [

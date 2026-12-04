@@ -122,6 +122,7 @@ export const GlassmorphismNavbar = () => {
     { to: '/about', label: t('nav.about') },
     { to: '/testimonials', label: t('nav.testimonials') },
     { to: '/contact', label: t('nav.contact') },
+    { to: '/auction-verification', label: t('nav.auction_verification') },
   ];
 
   const toggleLanguage = () => {
