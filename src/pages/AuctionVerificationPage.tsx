@@ -701,6 +701,7 @@ const FinalCTA = ({
  */
 export const AuctionVerificationPage = () => {
   const { t, language } = useLanguage();
+  // @ts-ignore
   const [chassisNumber, setChassisNumber] = useState('');
   const [focusChassis, setFocusChassis] = useState(false);
 
