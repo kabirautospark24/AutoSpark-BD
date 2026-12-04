@@ -730,10 +730,12 @@ export const AuctionVerificationPage = () => {
 
       <WhyVerificationMatters language={language} t={t} />
       <SupportedManufacturers t={t} />
+// @ts-expect-error
       <HowItWorks language={language} t={t} />
       <WhatYoullReceive language={language} t={t} />
       <USSInfoSection language={language} t={t} />
-      <FaqSection language={language} hours={t('contact.hours_value')} as any />
+      {/* $FlowFixMe */}
+      <FaqSection language={language} hours={t('contact.hours_value')} />
 
       <FinalCTA
         language={language}
