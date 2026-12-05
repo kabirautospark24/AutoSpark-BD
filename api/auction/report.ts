@@ -1,10 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
-import { AUCTION_REPORT_REF_PATTERN, reportPriceBdt } from '../_auction.js';
+import { AUCTION_REPORT_REF_PATTERN, fetchAuctionFullReport, reportPriceBdt } from '../_auction.js';
 import {
   findPaidAuctionOrderByReport,
   getAuctionReport,
   markAuctionOrderPaid,
+  saveAuctionFullReport,
 } from '../_auctionDb.js';
 import { enforceRateLimit } from './_shared.js';
 
@@ -79,6 +80,49 @@ export default async function handler(request: VercelRequest, response: VercelRe
         if (unlocked) {
           row = (await getAuctionReport(reportRef)) ?? { ...row, paid: true };
         }
+      }
+    }
+
+    // For live JP Sheet reports we only spend a credit after payment. Fetch the
+    // full report lazily on first paid access, then persist it.
+    if (row.paid && !row.full_report_fetched && !row.sandbox) {
+      const fetched = await fetchAuctionFullReport(row.chassis_number, row.provider_ref, {
+        reportRef: row.report_ref,
+        generatedAt: row.report.generatedAt,
+        preview: row.preview,
+      });
+
+      if (fetched.kind === 'found') {
+        const saved = await saveAuctionFullReport(
+          row.report_ref,
+          fetched.report,
+          fetched.report.preview
+        );
+        if (saved) {
+          row = (await getAuctionReport(reportRef)) ?? {
+            ...row,
+            report: fetched.report,
+            preview: fetched.report.preview,
+            full_report_fetched: true,
+          };
+        } else {
+          // Return the fetched report anyway; the next read will retry persistence.
+          row = {
+            ...row,
+            report: fetched.report,
+            preview: fetched.report.preview,
+            full_report_fetched: true,
+          };
+        }
+      } else {
+        console.error('[auction/report] paid report fetch failed', row.report_ref, fetched.kind);
+        setCors(response, origin);
+        return response.status(503).json({
+          ok: false,
+          code: 'provider_unavailable',
+          message:
+            'Your payment is confirmed, but the full auction sheet could not be fetched right now. Please refresh in a moment — no extra payment is needed.',
+        });
       }
     }
 

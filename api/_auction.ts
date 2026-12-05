@@ -590,48 +590,92 @@ function pickInspectionPoints(record: JsonRecord | null): AuctionInspectionPoint
     .slice(0, 30);
 }
 
-function normalizeLiveReport(
+type ProviderConfig =
+  { mode: 'sandbox' } | { mode: 'live'; baseUrl: string; apiKey: string } | { mode: 'unavailable' };
+
+function trimSlash(value: string): string {
+  return value.replace(/\/+$/, '');
+}
+
+function providerConfig(): ProviderConfig {
+  // Real JP Sheet Business API uses a single Bearer key (dashboard -> API & Website -> Create my API key).
+  // Keep legacy JP_SHEET_BUSINESS_ID/KEY support for the earlier draft.
+  const apiKey = (process.env.JP_SHEET_API_KEY || process.env.JP_SHEET_BUSINESS_KEY || '').trim();
+  const legacyId = (process.env.JP_SHEET_BUSINESS_ID || '').trim();
+  if (!apiKey && !legacyId) return { mode: 'sandbox' };
+  if (!apiKey) return { mode: 'unavailable' };
+
+  const configured = (process.env.JP_SHEET_API_URL || '').trim();
+  // Accept either a full endpoint (.../search) or a base (.../business/v1).
+  const baseUrl = trimSlash(
+    configured ? configured.replace(/\/(search|report)$/i, '') : 'https://jpsheet.com/business/v1'
+  );
+  return { mode: 'live', baseUrl, apiKey };
+}
+
+export function providerEnabled(): boolean {
+  return providerConfig().mode === 'live';
+}
+
+export type AuctionPreviewLookup =
+  | {
+      kind: 'found';
+      preview: AuctionPreview;
+      providerRef: string | null;
+      fullReport: AuctionReportDocument | null;
+    }
+  | { kind: 'not_found' }
+  | { kind: 'invalid' }
+  | { kind: 'unavailable'; message?: string };
+
+export type AuctionFullReportLookup =
+  | { kind: 'found'; report: AuctionReportDocument }
+  | { kind: 'not_found' }
+  | { kind: 'invalid' }
+  | { kind: 'unavailable'; message?: string };
+
+function normalizeSearchMatch(chassis: string, match: JsonRecord): AuctionPreview {
+  return {
+    chassis,
+    manufacturer: pickString(match, ['make', 'manufacturer', 'brand'], 'Unknown make'),
+    model: pickString(match, ['model', 'model_name', 'name'], 'Unknown model'),
+    year: pickString(match, ['year', 'model_year'], ''),
+    grade: pickString(match, ['grade', 'score', 'auction_grade'], ''),
+    mileageKm: Math.max(0, Math.round(pickNumber(match, ['mileage_km', 'mileage', 'odometer'], 0))),
+    auctionHouse: pickString(match, ['auction_house', 'auctionHouse', 'auction'], ''),
+    lotNumber: pickString(match, ['lot_number', 'lotNumber', 'lot'], ''),
+    auctionDate: pickString(match, ['auction_date', 'auctionDate', 'date'], ''),
+    color: pickString(match, ['color', 'colour'], ''),
+    engine: pickString(match, ['engine', 'engine_cc', 'displacement'], ''),
+    transmission: pickString(match, ['transmission', 'gearbox', 'shift'], ''),
+    bodyType: pickString(match, ['body_type', 'bodyType', 'body'], ''),
+    sandbox: false,
+  };
+}
+
+function normalizeLiveFullReport(
   chassis: string,
   data: JsonRecord,
   reportRef: string,
-  generatedAt: string
+  generatedAt: string,
+  fallbackPreview?: AuctionPreview | null
 ): AuctionReportDocument {
-  const vehicle = asRecord(data.vehicle) ?? asRecord(data.report) ?? asRecord(data.data) ?? data;
-  const sheet = asRecord(vehicle.sheet) ?? asRecord(data.sheet) ?? vehicle;
-
-  const manufacturer = pickString(vehicle, ['manufacturer', 'make', 'brand'], 'Unknown make');
-  const model = pickString(vehicle, ['model', 'model_name', 'name'], 'Unknown model');
-  const year = pickString(vehicle, ['year', 'model_year', 'registration_year'], '');
-  const grade = pickString(vehicle, ['grade', 'overall_grade', 'auction_grade'], '');
-  const mileageKm = pickNumber(vehicle, ['mileage_km', 'mileageKm', 'mileage', 'odometer'], 0);
-  const auctionHouse = pickString(
-    vehicle,
-    ['auction_house', 'auctionHouse', 'auction', 'auction_group'],
-    ''
-  );
-  const lotNumber = pickString(vehicle, ['lot_number', 'lotNumber', 'lot'], '');
-  const auctionDate = pickString(vehicle, ['auction_date', 'auctionDate', 'date'], '');
-  const color = pickString(vehicle, ['color', 'colour', 'exterior_color'], '');
-  const engine = pickString(vehicle, ['engine', 'engine_type', 'displacement'], '');
-  const transmission = pickString(vehicle, ['transmission', 'gearbox', 'shift'], '');
-  const bodyType = pickString(vehicle, ['body_type', 'bodyType', 'body', 'body_style'], '');
-  const odometerVerified = pickBoolean(
-    vehicle,
-    ['odometer_verified', 'odometerVerified', 'mileage_verified'],
-    true
-  );
-
-  const damageNotes = pickDamageNotes(sheet);
-  const inspectionPoints = pickInspectionPoints(sheet);
-  const equipment = pickStringArray(sheet, [
+  const report = asRecord(data.report) ?? asRecord(data.data) ?? data;
+  const merged = {
+    ...(fallbackPreview ? (fallbackPreview as unknown as JsonRecord) : {}),
+    ...report,
+  } as JsonRecord;
+  const preview = normalizeSearchMatch(chassis, merged);
+  const damageNotes = pickDamageNotes(report);
+  const inspectionPoints = pickInspectionPoints(report);
+  const equipment = pickStringArray(report, [
     'equipment',
     'equipment_list',
     'options',
     'factory_equipment',
   ]);
-
   const sheetTranslation =
-    pickString(sheet, [
+    pickString(report, [
       'sheet_translation',
       'translation',
       'inspector_notes',
@@ -643,23 +687,6 @@ function normalizeLiveReport(
       .join(' ')
       .slice(0, 1200);
 
-  const preview: AuctionPreview = {
-    chassis,
-    manufacturer,
-    model,
-    year,
-    grade,
-    mileageKm: Math.max(0, Math.round(mileageKm)),
-    auctionHouse,
-    lotNumber,
-    auctionDate,
-    color,
-    engine,
-    transmission,
-    bodyType,
-    sandbox: false,
-  };
-
   return {
     reportRef,
     chassis,
@@ -667,51 +694,87 @@ function normalizeLiveReport(
     sandbox: false,
     generatedAt,
     priceBdt: reportPriceBdt(),
-    preview,
+    preview: { ...preview, sandbox: false },
     sheet: {
-      overallGrade: grade,
-      exteriorGrade: pickString(sheet, ['exterior_grade', 'exteriorGrade'], grade),
-      interiorGrade: pickString(sheet, ['interior_grade', 'interiorGrade'], ''),
-      odometerVerified,
+      overallGrade: pickString(report, ['score', 'grade', 'overall_grade'], preview.grade),
+      exteriorGrade: pickString(report, ['exterior_grade', 'exteriorGrade'], preview.grade),
+      interiorGrade: pickString(report, ['interior_grade', 'interiorGrade'], ''),
+      odometerVerified: pickBoolean(
+        report,
+        ['odometer_verified', 'odometerVerified', 'mileage_verified'],
+        true
+      ),
       sheetTranslation,
       damageNotes,
       inspectionPoints,
-      equipment,
+      equipment:
+        equipment.length > 0
+          ? equipment
+          : typeof report.equipment === 'string' && report.equipment.trim()
+            ? report.equipment.split(/\s+/).slice(0, 40)
+            : [],
     },
   };
 }
 
-type ProviderConfig =
-  | { mode: 'sandbox' }
-  | { mode: 'live'; apiUrl: string; apiId: string; apiKey: string }
-  | { mode: 'unavailable' };
-
-function providerConfig(): ProviderConfig {
-  const apiId = (process.env.JP_SHEET_BUSINESS_ID || '').trim();
-  const apiKey = (process.env.JP_SHEET_BUSINESS_KEY || '').trim();
-  if (!apiId && !apiKey) return { mode: 'sandbox' };
-  if (!apiId || !apiKey) return { mode: 'unavailable' };
-  const apiUrl = (process.env.JP_SHEET_API_URL || 'https://api.jpsheet.com/v1/search').trim();
-  return { mode: 'live', apiUrl, apiId, apiKey };
+async function providerGetJson(
+  url: string,
+  apiKey: string,
+  timeoutMs = 15000
+): Promise<{ response: Response; data: JsonRecord | null }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    let data: JsonRecord | null = null;
+    try {
+      data = asRecord(await response.json());
+    } catch {
+      data = null;
+    }
+    return { response, data };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
-export function providerEnabled(): boolean {
-  return providerConfig().mode === 'live';
+function mapProviderError(response: Response, data: JsonRecord | null): AuctionPreviewLookup {
+  const code = String(data?.error || '').toLowerCase();
+  if (response.status === 404 || code === 'not_found' || code === 'test_only')
+    return { kind: 'not_found' };
+  if (response.status === 400 || code === 'bad_chassis' || code === 'bad_ref')
+    return { kind: 'invalid' };
+  if (
+    code === 'no_credits' ||
+    code === 'not_ready' ||
+    code === 'api_not_ready' ||
+    code === 'blocked'
+  ) {
+    return {
+      kind: 'unavailable',
+      message: 'Auction provider is not ready for live lookups on this account.',
+    };
+  }
+  return { kind: 'unavailable' };
 }
 
-export async function lookupAuction(
+/**
+ * Free existence/preview lookup. Uses JP Sheet /search (no credit).
+ */
+export async function lookupAuctionPreview(
   chassis: string,
   context: { reportRef: string; generatedAt: string }
-): Promise<AuctionLookup> {
+): Promise<AuctionPreviewLookup> {
   const config = providerConfig();
 
   if (config.mode === 'sandbox') {
-    // Reserved value that lets the team exercise the empty state without a provider.
     if (chassis === 'TEST0000' || chassis === 'NOTFOUND') return { kind: 'not_found' };
-    return {
-      kind: 'found',
-      report: buildSandboxReport(chassis, context.reportRef, context.generatedAt),
-    };
+    const report = buildSandboxReport(chassis, context.reportRef, context.generatedAt);
+    return { kind: 'found', preview: report.preview, providerRef: null, fullReport: report };
   }
 
   if (config.mode === 'unavailable') {
@@ -721,50 +784,87 @@ export async function lookupAuction(
     };
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  let response: Response;
   try {
-    response = await fetch(config.apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chassis_number: chassis,
-        chassisNumber: chassis,
-        api_id: config.apiId,
-        api_key: config.apiKey,
-      }),
-      signal: controller.signal,
-    });
+    const url = `${config.baseUrl}/search?chassis=${encodeURIComponent(chassis)}`;
+    const { response, data } = await providerGetJson(url, config.apiKey, 12000);
+    if (!response.ok || !data || data.ok === false) {
+      console.error('[auction/provider/search] error', response.status, data?.error);
+      return mapProviderError(response, data);
+    }
+    if (data.found === false) return { kind: 'not_found' };
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    const match = asRecord(matches[0]);
+    if (!match) return { kind: 'not_found' };
+    const preview = normalizeSearchMatch(chassis, match);
+    const providerRef = pickString(match, ['ref', 'reference', 'id'], '') || null;
+    return { kind: 'found', preview, providerRef, fullReport: null };
   } catch (error) {
-    console.error('[auction/provider] request failed', error);
-    return { kind: 'unavailable' };
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (response.status === 404) return { kind: 'not_found' };
-  if (response.status === 400 || response.status === 422) return { kind: 'invalid' };
-  if (!response.ok) {
-    console.error('[auction/provider] http error', response.status);
+    console.error('[auction/provider/search] request failed', error);
     return { kind: 'unavailable' };
   }
+}
 
-  let parsed: unknown;
+/**
+ * Paid full report fetch. Uses JP Sheet /report (1 credit). Call only after the
+ * customer has paid us.
+ */
+export async function fetchAuctionFullReport(
+  chassis: string,
+  providerRef: string | null,
+  context: { reportRef: string; generatedAt: string; preview?: AuctionPreview | null }
+): Promise<AuctionFullReportLookup> {
+  const config = providerConfig();
+
+  if (config.mode === 'sandbox') {
+    return {
+      kind: 'found',
+      report: buildSandboxReport(chassis, context.reportRef, context.generatedAt),
+    };
+  }
+  if (config.mode === 'unavailable') {
+    return {
+      kind: 'unavailable',
+      message: 'Auction provider configuration is incomplete on this environment.',
+    };
+  }
+
   try {
-    parsed = await response.json();
+    const qs = new URLSearchParams({ chassis });
+    if (providerRef) qs.set('ref', providerRef);
+    const url = `${config.baseUrl}/report?${qs.toString()}`;
+    const { response, data } = await providerGetJson(url, config.apiKey, 45000);
+    if (!response.ok || !data || data.ok === false) {
+      console.error('[auction/provider/report] error', response.status, data?.error);
+      return mapProviderError(response, data) as AuctionFullReportLookup;
+    }
+    if (data.found === false) return { kind: 'not_found' };
+    return {
+      kind: 'found',
+      report: normalizeLiveFullReport(
+        chassis,
+        data,
+        context.reportRef,
+        context.generatedAt,
+        context.preview
+      ),
+    };
   } catch (error) {
-    console.error('[auction/provider] invalid json', error);
+    console.error('[auction/provider/report] request failed', error);
     return { kind: 'unavailable' };
   }
+}
 
-  const data = asRecord(parsed);
-  if (!data) return { kind: 'unavailable' };
-  if (data.invalid === true) return { kind: 'invalid' };
-  if (data.no_record === true || data.found === false) return { kind: 'not_found' };
-
+// Back-compat name used by older code paths; prefer lookupAuctionPreview/fetchAuctionFullReport.
+export async function lookupAuction(
+  chassis: string,
+  context: { reportRef: string; generatedAt: string }
+): Promise<AuctionLookup> {
+  const preview = await lookupAuctionPreview(chassis, context);
+  if (preview.kind !== 'found') return preview;
+  if (preview.fullReport) return { kind: 'found', report: preview.fullReport };
   return {
-    kind: 'found',
-    report: normalizeLiveReport(chassis, data, context.reportRef, context.generatedAt),
+    kind: 'unavailable',
+    message:
+      'Live provider requires a two-step lookup; use lookupAuctionPreview/fetchAuctionFullReport.',
   };
 }

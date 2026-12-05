@@ -19,6 +19,8 @@ export type AuctionReportRow = {
   price_bdt: number;
   paid: boolean;
   paid_at: string | null;
+  provider_ref: string | null;
+  full_report_fetched: boolean;
   preview: AuctionPreview;
   report: AuctionReportDocument;
   created_at: string;
@@ -105,6 +107,8 @@ type ReportInsert = {
   provider: string;
   sandbox: boolean;
   price_bdt: number;
+  provider_ref?: string | null;
+  full_report_fetched?: boolean;
   preview: AuctionPreview;
   report: AuctionReportDocument;
   created_at?: string;
@@ -123,6 +127,8 @@ function toReportRow(
     price_bdt: row.price_bdt,
     paid,
     paid_at: paidAt,
+    provider_ref: row.provider_ref ?? null,
+    full_report_fetched: row.full_report_fetched ?? false,
     preview: row.preview,
     report: row.report,
     created_at: row.created_at ?? new Date().toISOString(),
@@ -131,17 +137,21 @@ function toReportRow(
 
 export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
   const createdAt = row.created_at ?? new Date().toISOString();
+  const providerRef = row.provider_ref ?? null;
+  const fullReportFetched = row.full_report_fetched ?? false;
 
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `INSERT INTO auction_reports (report_ref, chassis_number, provider, sandbox, price_bdt, preview, report, created_at, updated_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())
+        `INSERT INTO auction_reports (report_ref, chassis_number, provider, sandbox, price_bdt, provider_ref, full_report_fetched, preview, report, created_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW())
          ON CONFLICT (report_ref) DO UPDATE
            SET chassis_number=EXCLUDED.chassis_number,
                provider=EXCLUDED.provider,
                sandbox=EXCLUDED.sandbox,
                price_bdt=EXCLUDED.price_bdt,
+               provider_ref=COALESCE(EXCLUDED.provider_ref, auction_reports.provider_ref),
+               full_report_fetched=(auction_reports.full_report_fetched OR EXCLUDED.full_report_fetched),
                preview=EXCLUDED.preview,
                report=EXCLUDED.report,
                updated_at=NOW()
@@ -152,6 +162,8 @@ export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
           row.provider,
           row.sandbox,
           row.price_bdt,
+          providerRef,
+          fullReportFetched,
           JSON.stringify(row.preview),
           JSON.stringify(row.report),
           createdAt,
@@ -175,6 +187,8 @@ export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
           provider: row.provider,
           sandbox: row.sandbox,
           price_bdt: row.price_bdt,
+          provider_ref: providerRef,
+          full_report_fetched: fullReportFetched,
           preview: row.preview,
           report: row.report,
           created_at: createdAt,
@@ -210,6 +224,8 @@ function normalizeReportRow(raw: Record<string, unknown>): AuctionReportRow | nu
     price_bdt: Number(raw.price_bdt ?? 0),
     paid: Boolean(raw.paid),
     paid_at: typeof raw.paid_at === 'string' ? raw.paid_at : null,
+    provider_ref: typeof raw.provider_ref === 'string' ? raw.provider_ref : null,
+    full_report_fetched: Boolean(raw.full_report_fetched),
     preview,
     report,
     created_at: String(raw.created_at ?? new Date().toISOString()),
@@ -220,7 +236,7 @@ export async function getAuctionReport(reportRef: string): Promise<AuctionReport
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, preview, report, created_at
+        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, full_report_fetched, preview, report, created_at
          FROM auction_reports WHERE report_ref = $1 LIMIT 1`,
         [reportRef]
       );
@@ -258,7 +274,7 @@ export async function findAuctionReportByChassis(
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, preview, report, created_at
+        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, full_report_fetched, preview, report, created_at
          FROM auction_reports WHERE chassis_number = $1 ORDER BY created_at DESC LIMIT 1`,
         [chassis]
       );
@@ -477,6 +493,61 @@ export async function findPaidAuctionOrderByReport(
     if (order.report_ref === reportRef && order.status === 'paid') return order;
   }
   return null;
+}
+
+export async function saveAuctionFullReport(
+  reportRef: string,
+  report: AuctionReportDocument,
+  preview: AuctionPreview
+): Promise<boolean> {
+  if (dbEnabled()) {
+    try {
+      const rows = await neonQuery(
+        `UPDATE auction_reports
+            SET report=$2,
+                preview=$3,
+                full_report_fetched=TRUE,
+                updated_at=NOW()
+          WHERE report_ref=$1
+          RETURNING report_ref`,
+        [reportRef, JSON.stringify(report), JSON.stringify(preview)]
+      );
+      return rows.length > 0;
+    } catch (error) {
+      console.error('[auctionDb/saveAuctionFullReport/neon]', error);
+    }
+  }
+
+  if (supaEnabled()) {
+    try {
+      const response = await supaRequest(
+        `/rest/v1/auction_reports?report_ref=eq.${encodeURIComponent(reportRef)}`,
+        {
+          method: 'PATCH',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            report,
+            preview,
+            full_report_fetched: true,
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+      if (!response.ok) return false;
+      const rows = (await response.json()) as unknown[];
+      return Array.isArray(rows) && rows.length > 0;
+    } catch (error) {
+      console.error('[auctionDb/saveAuctionFullReport/supabase]', error);
+    }
+  }
+
+  if (dbConfigured()) return false;
+  const existing = memoryReports.get(reportRef);
+  if (!existing) return false;
+  existing.report = report;
+  existing.preview = preview;
+  existing.full_report_fetched = true;
+  return true;
 }
 
 async function markReportPaid(reportRef: string): Promise<boolean> {

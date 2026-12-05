@@ -2,11 +2,12 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
 import {
   isValidChassis,
-  lookupAuction,
+  lookupAuctionPreview,
   newReportRef,
   normalizeChassis,
   reportPriceBdt,
 } from '../_auction.js';
+import type { AuctionReportDocument } from '../_auction.js';
 import { findAuctionReportByChassis, saveAuctionReport } from '../_auctionDb.js';
 import { enforceRateLimit, readJsonBody } from './_shared.js';
 
@@ -14,9 +15,12 @@ import { enforceRateLimit, readJsonBody } from './_shared.js';
  * POST /api/auction/search
  *
  * Validates a chassis number, asks the provider (or the deterministic sandbox),
- * persists the full report server-side, and returns only the public preview and
- * an opaque report reference. The sheet itself is never sent to the browser
- * until the report has been paid for.
+ * persists the report server-side, and returns only the public preview and an
+ * opaque report reference. The sheet itself is never sent to the browser until
+ * the report has been paid for.
+ *
+ * Live mode uses the JP Sheet /search endpoint (free, no credit). The full
+ * /report fetch (1 credit) happens only after payment is confirmed.
  */
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
@@ -73,7 +77,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     const reportRef = newReportRef();
     const generatedAt = new Date().toISOString();
-    const lookup = await lookupAuction(chassis, { reportRef, generatedAt });
+    const lookup = await lookupAuctionPreview(chassis, { reportRef, generatedAt });
 
     if (lookup.kind === 'invalid') {
       setCors(response, origin);
@@ -104,15 +108,36 @@ export default async function handler(request: VercelRequest, response: VercelRe
       });
     }
 
-    const { report } = lookup;
+    const fullReport: AuctionReportDocument = lookup.fullReport ?? {
+      reportRef,
+      chassis,
+      provider: 'jpsheet',
+      sandbox: false,
+      generatedAt,
+      priceBdt: reportPriceBdt(),
+      preview: lookup.preview,
+      sheet: {
+        overallGrade: lookup.preview.grade,
+        exteriorGrade: '',
+        interiorGrade: '',
+        odometerVerified: false,
+        sheetTranslation: '',
+        damageNotes: [],
+        inspectionPoints: [],
+        equipment: [],
+      },
+    };
+
     const saved = await saveAuctionReport({
-      report_ref: report.reportRef,
-      chassis_number: report.chassis,
-      provider: report.provider,
-      sandbox: report.sandbox,
-      price_bdt: report.priceBdt,
-      preview: report.preview,
-      report,
+      report_ref: reportRef,
+      chassis_number: chassis,
+      provider: fullReport.provider,
+      sandbox: fullReport.sandbox,
+      price_bdt: fullReport.priceBdt,
+      provider_ref: lookup.providerRef,
+      full_report_fetched: Boolean(lookup.fullReport),
+      preview: lookup.preview,
+      report: fullReport,
       created_at: generatedAt,
     });
 
@@ -130,11 +155,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
     return response.status(200).json({
       ok: true,
       found: true,
-      sandbox: report.sandbox,
-      provider: report.provider,
-      reportRef: report.reportRef,
-      priceBdt: report.priceBdt,
-      preview: report.preview,
+      sandbox: fullReport.sandbox,
+      provider: fullReport.provider,
+      reportRef,
+      priceBdt: fullReport.priceBdt,
+      preview: lookup.preview,
       paid: false,
     });
   } catch (error) {
