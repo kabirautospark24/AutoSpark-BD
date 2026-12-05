@@ -54,6 +54,21 @@ export type AuctionReportDocument = {
   };
 };
 
+export type AuctionIntelligenceStatus = {
+  provider: 'carapis';
+  status:
+    | 'disabled'
+    | 'not_configured'
+    | 'unavailable'
+    | 'unauthorized'
+    | 'forbidden'
+    | 'not_found'
+    | 'rate_limited'
+    | 'error'
+    | 'ok';
+  message: string | null;
+};
+
 export type AuctionSearchSuccess = {
   ok: true;
   found: true;
@@ -64,6 +79,8 @@ export type AuctionSearchSuccess = {
   preview: AuctionReportPreview;
   /** True when this chassis already has an unlocked report. */
   paid?: boolean;
+  /** Additive: CARAPIS intelligence status (never auction-sheet data). */
+  intelligence?: AuctionIntelligenceStatus;
 };
 
 export type AuctionFailureCode =

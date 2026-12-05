@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
+import { carapisConfigStatus } from '../_carapis.js';
 import {
   decodeChassis,
   isValidChassis,
@@ -65,6 +66,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
     const existing = await findAuctionReportByChassis(chassis);
     if (existing) {
       setCors(response, origin);
+      const carapis = carapisConfigStatus();
       return response.status(200).json({
         ok: true,
         found: true,
@@ -74,6 +76,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
         priceBdt: existing.price_bdt || reportPriceBdt(),
         preview: existing.preview,
         paid: existing.paid,
+        intelligence: {
+          provider: 'carapis',
+          status: carapis.ok ? 'ok' : carapis.status,
+          message: carapis.ok ? null : carapis.message,
+        },
       });
     }
 
@@ -163,6 +170,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     setCors(response, origin);
+    const carapis = carapisConfigStatus();
     return response.status(200).json({
       ok: true,
       found: true,
@@ -172,6 +180,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
       priceBdt: fullReport.priceBdt,
       preview: mergedPreview,
       paid: false,
+      intelligence: {
+        provider: 'carapis',
+        status: carapis.ok ? 'ok' : carapis.status,
+        message: carapis.ok ? null : carapis.message,
+      },
     });
   } catch (error) {
     console.error('[auction/search] server error', error);
