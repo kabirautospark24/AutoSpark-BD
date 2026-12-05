@@ -48,7 +48,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
         return false;
       });
       persisted = orderPersisted || auctionPersisted;
-    } else if (paymentReason !== 'amount') {
+    } else if (paymentReason !== 'amount' && paymentReason !== 'currency') {
       persisted = await updateOrderStatus(tran, 'failed', {
         val_id: String(val_id),
         gateway_status: String(status ?? 'FAILED'),

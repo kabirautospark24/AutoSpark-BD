@@ -20,7 +20,12 @@ export type AuctionReportRow = {
   paid: boolean;
   paid_at: string | null;
   provider_ref: string | null;
+  /** Durable JP Sheet report id used for free re-open. */
+  provider_report_id: string | null;
   full_report_fetched: boolean;
+  full_report_attempted_at: string | null;
+  full_report_attempts: number;
+  full_report_error: string | null;
   preview: AuctionPreview;
   report: AuctionReportDocument;
   created_at: string;
@@ -43,6 +48,15 @@ export type AuctionDbMode = 'neon' | 'supabase' | 'memory';
 
 const memoryReports = new Map<string, AuctionReportRow>();
 const memoryOrders = new Map<string, AuctionOrderRow>();
+/**
+ * Last-resort cache for a report that was fetched from the provider but could
+ * not be persisted. It prevents a second credit from being spent by the same
+ * server instance while the database recovers.
+ */
+const memoryFetchedReports = new Map<
+  string,
+  { report: AuctionReportDocument; preview: AuctionPreview; providerReportId: string | null }
+>();
 
 function dbUrl(): string {
   return process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || '';
@@ -108,6 +122,7 @@ type ReportInsert = {
   sandbox: boolean;
   price_bdt: number;
   provider_ref?: string | null;
+  provider_report_id?: string | null;
   full_report_fetched?: boolean;
   preview: AuctionPreview;
   report: AuctionReportDocument;
@@ -128,7 +143,11 @@ function toReportRow(
     paid,
     paid_at: paidAt,
     provider_ref: row.provider_ref ?? null,
+    provider_report_id: row.provider_report_id ?? row.report.providerReportId ?? null,
     full_report_fetched: row.full_report_fetched ?? false,
+    full_report_attempted_at: null,
+    full_report_attempts: 0,
+    full_report_error: null,
     preview: row.preview,
     report: row.report,
     created_at: row.created_at ?? new Date().toISOString(),
@@ -138,19 +157,21 @@ function toReportRow(
 export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
   const createdAt = row.created_at ?? new Date().toISOString();
   const providerRef = row.provider_ref ?? null;
+  const providerReportId = row.provider_report_id ?? row.report.providerReportId ?? null;
   const fullReportFetched = row.full_report_fetched ?? false;
 
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `INSERT INTO auction_reports (report_ref, chassis_number, provider, sandbox, price_bdt, provider_ref, full_report_fetched, preview, report, created_at, updated_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW())
+        `INSERT INTO auction_reports (report_ref, chassis_number, provider, sandbox, price_bdt, provider_ref, provider_report_id, full_report_fetched, preview, report, created_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,NOW())
          ON CONFLICT (report_ref) DO UPDATE
            SET chassis_number=EXCLUDED.chassis_number,
                provider=EXCLUDED.provider,
                sandbox=EXCLUDED.sandbox,
                price_bdt=EXCLUDED.price_bdt,
                provider_ref=COALESCE(EXCLUDED.provider_ref, auction_reports.provider_ref),
+               provider_report_id=COALESCE(EXCLUDED.provider_report_id, auction_reports.provider_report_id),
                full_report_fetched=(auction_reports.full_report_fetched OR EXCLUDED.full_report_fetched),
                preview=EXCLUDED.preview,
                report=EXCLUDED.report,
@@ -163,6 +184,7 @@ export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
           row.sandbox,
           row.price_bdt,
           providerRef,
+          providerReportId,
           fullReportFetched,
           JSON.stringify(row.preview),
           JSON.stringify(row.report),
@@ -188,6 +210,7 @@ export async function saveAuctionReport(row: ReportInsert): Promise<boolean> {
           sandbox: row.sandbox,
           price_bdt: row.price_bdt,
           provider_ref: providerRef,
+          provider_report_id: providerReportId,
           full_report_fetched: fullReportFetched,
           preview: row.preview,
           report: row.report,
@@ -225,10 +248,33 @@ function normalizeReportRow(raw: Record<string, unknown>): AuctionReportRow | nu
     paid: Boolean(raw.paid),
     paid_at: typeof raw.paid_at === 'string' ? raw.paid_at : null,
     provider_ref: typeof raw.provider_ref === 'string' ? raw.provider_ref : null,
+    provider_report_id:
+      typeof raw.provider_report_id === 'string' && raw.provider_report_id
+        ? raw.provider_report_id
+        : null,
     full_report_fetched: Boolean(raw.full_report_fetched),
+    full_report_attempted_at:
+      typeof raw.full_report_attempted_at === 'string' ? raw.full_report_attempted_at : null,
+    full_report_attempts: Number.isFinite(Number(raw.full_report_attempts))
+      ? Number(raw.full_report_attempts)
+      : 0,
+    full_report_error: typeof raw.full_report_error === 'string' ? raw.full_report_error : null,
     preview,
     report,
     created_at: String(raw.created_at ?? new Date().toISOString()),
+  };
+}
+
+function withMemoryFetchFallback(row: AuctionReportRow | null): AuctionReportRow | null {
+  if (!row || row.full_report_fetched) return row;
+  const fallback = memoryFetchedReports.get(row.report_ref);
+  if (!fallback) return row;
+  return {
+    ...row,
+    report: fallback.report,
+    preview: fallback.preview,
+    provider_report_id: row.provider_report_id ?? fallback.providerReportId,
+    full_report_fetched: true,
   };
 }
 
@@ -236,13 +282,13 @@ export async function getAuctionReport(reportRef: string): Promise<AuctionReport
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, full_report_fetched, preview, report, created_at
+        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, provider_report_id, full_report_fetched, full_report_attempted_at, full_report_attempts, full_report_error, preview, report, created_at
          FROM auction_reports WHERE report_ref = $1 LIMIT 1`,
         [reportRef]
       );
       const raw = rows[0] as Record<string, unknown> | undefined;
       if (!raw) return null;
-      return normalizeReportRow(raw);
+      return withMemoryFetchFallback(normalizeReportRow(raw));
     } catch (error) {
       console.error('[auctionDb/getAuctionReport/neon]', error);
     }
@@ -258,25 +304,29 @@ export async function getAuctionReport(reportRef: string): Promise<AuctionReport
       const rows = (await response.json()) as Record<string, unknown>[];
       const raw = rows[0];
       if (!raw) return null;
-      return normalizeReportRow(raw);
+      return withMemoryFetchFallback(normalizeReportRow(raw));
     } catch (error) {
       console.error('[auctionDb/getAuctionReport/supabase]', error);
     }
   }
 
   if (dbConfigured()) return null;
-  return memoryReports.get(reportRef) ?? null;
+  return withMemoryFetchFallback(memoryReports.get(reportRef) ?? null);
 }
 
 export async function findAuctionReportByChassis(
-  chassis: string
+  chassis: string,
+  options: { includeSandbox?: boolean } = {}
 ): Promise<AuctionReportRow | null> {
+  const includeSandbox = options.includeSandbox !== false;
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
-        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, full_report_fetched, preview, report, created_at
-         FROM auction_reports WHERE chassis_number = $1 ORDER BY created_at DESC LIMIT 1`,
-        [chassis]
+        `SELECT report_ref, chassis_number, provider, sandbox, price_bdt, paid, paid_at, provider_ref, provider_report_id, full_report_fetched, full_report_attempted_at, full_report_attempts, full_report_error, preview, report, created_at
+         FROM auction_reports
+         WHERE chassis_number = $1 AND ($2::boolean = TRUE OR sandbox = FALSE)
+         ORDER BY sandbox ASC, created_at DESC LIMIT 1`,
+        [chassis, includeSandbox]
       );
       const raw = rows[0] as Record<string, unknown> | undefined;
       if (!raw) return null;
@@ -288,10 +338,11 @@ export async function findAuctionReportByChassis(
 
   if (supaEnabled()) {
     try {
+      const sandboxFilter = includeSandbox ? '' : '&sandbox=eq.false';
       const response = await supaRequest(
         `/rest/v1/auction_reports?chassis_number=eq.${encodeURIComponent(
           chassis
-        )}&select=*&order=created_at.desc&limit=1`,
+        )}${sandboxFilter}&select=*&order=sandbox.asc,created_at.desc&limit=1`,
         { method: 'GET' }
       );
       if (!response.ok) return null;
@@ -308,7 +359,17 @@ export async function findAuctionReportByChassis(
   let latest: AuctionReportRow | null = null;
   for (const row of memoryReports.values()) {
     if (row.chassis_number !== chassis) continue;
-    if (!latest || row.created_at > latest.created_at) latest = row;
+    if (!includeSandbox && row.sandbox) continue;
+    if (!latest) {
+      latest = row;
+      continue;
+    }
+    // Prefer a live row over a demo row, then the newest.
+    if (latest.sandbox && !row.sandbox) {
+      latest = row;
+      continue;
+    }
+    if (latest.sandbox === row.sandbox && row.created_at > latest.created_at) latest = row;
   }
   return latest;
 }
@@ -498,21 +559,26 @@ export async function findPaidAuctionOrderByReport(
 export async function saveAuctionFullReport(
   reportRef: string,
   report: AuctionReportDocument,
-  preview: AuctionPreview
+  preview: AuctionPreview,
+  options: { providerReportId?: string | null } = {}
 ): Promise<boolean> {
+  const providerReportId = options.providerReportId ?? report.providerReportId ?? null;
+
   if (dbEnabled()) {
     try {
       const rows = await neonQuery(
         `UPDATE auction_reports
             SET report=$2,
                 preview=$3,
+                provider_report_id=COALESCE($4,provider_report_id),
                 full_report_fetched=TRUE,
+                full_report_error=NULL,
                 updated_at=NOW()
           WHERE report_ref=$1
           RETURNING report_ref`,
-        [reportRef, JSON.stringify(report), JSON.stringify(preview)]
+        [reportRef, JSON.stringify(report), JSON.stringify(preview), providerReportId]
       );
-      return rows.length > 0;
+      if (rows.length > 0) return true;
     } catch (error) {
       console.error('[auctionDb/saveAuctionFullReport/neon]', error);
     }
@@ -528,26 +594,152 @@ export async function saveAuctionFullReport(
           body: JSON.stringify({
             report,
             preview,
+            provider_report_id: providerReportId,
             full_report_fetched: true,
+            full_report_error: null,
             updated_at: new Date().toISOString(),
           }),
         }
       );
-      if (!response.ok) return false;
-      const rows = (await response.json()) as unknown[];
-      return Array.isArray(rows) && rows.length > 0;
+      if (!response.ok) {
+        console.error('[auctionDb/saveAuctionFullReport/supabase] http', response.status);
+      } else {
+        const rows = (await response.json()) as unknown[];
+        if (Array.isArray(rows) && rows.length > 0) return true;
+      }
     } catch (error) {
       console.error('[auctionDb/saveAuctionFullReport/supabase]', error);
     }
   }
 
-  if (dbConfigured()) return false;
+  if (dbConfigured()) {
+    // The provider already delivered the report (and may have spent a credit).
+    // Keep it in this process so a retry cannot spend a second credit.
+    memoryFetchedReports.set(reportRef, { report, preview, providerReportId });
+    return false;
+  }
   const existing = memoryReports.get(reportRef);
-  if (!existing) return false;
+  if (!existing) {
+    memoryFetchedReports.set(reportRef, { report, preview, providerReportId });
+    return false;
+  }
   existing.report = report;
   existing.preview = preview;
+  existing.provider_report_id = providerReportId;
   existing.full_report_fetched = true;
+  existing.full_report_error = null;
   return true;
+}
+
+/**
+ * Atomically claim the right to spend one provider credit on a full report.
+ * Returns false when another request/reload already claimed it inside the
+ * cooldown window, which prevents duplicate credit consumption.
+ */
+export async function claimAuctionReportFetch(
+  reportRef: string,
+  cooldownSeconds = 120
+): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+  if (dbEnabled()) {
+    try {
+      const rows = await neonQuery(
+        `UPDATE auction_reports
+            SET full_report_attempted_at=NOW(),
+                full_report_attempts=full_report_attempts+1,
+                updated_at=NOW()
+          WHERE report_ref=$1
+            AND full_report_fetched=FALSE
+            AND (
+              full_report_attempted_at IS NULL
+              OR full_report_attempted_at < NOW() - ($2::int * INTERVAL '1 second')
+            )
+          RETURNING report_ref`,
+        [reportRef, cooldownSeconds]
+      );
+      return rows.length > 0;
+    } catch (error) {
+      console.error('[auctionDb/claimAuctionReportFetch/neon]', error);
+      return false;
+    }
+  }
+
+  if (supaEnabled()) {
+    try {
+      const cutoff = new Date(Date.now() - cooldownSeconds * 1000).toISOString();
+      const filter =
+        `/rest/v1/auction_reports?report_ref=eq.${encodeURIComponent(reportRef)}` +
+        `&full_report_fetched=eq.false&or=(full_report_attempted_at.is.null,full_report_attempted_at.lt.${encodeURIComponent(cutoff)})`;
+      const response = await supaRequest(filter, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          full_report_attempted_at: nowIso,
+          updated_at: nowIso,
+        }),
+      });
+      if (!response.ok) {
+        console.error('[auctionDb/claimAuctionReportFetch/supabase] http', response.status);
+        return false;
+      }
+      const rows = (await response.json()) as unknown[];
+      return Array.isArray(rows) && rows.length > 0;
+    } catch (error) {
+      console.error('[auctionDb/claimAuctionReportFetch/supabase]', error);
+      return false;
+    }
+  }
+
+  if (dbConfigured()) return false;
+  const existing = memoryReports.get(reportRef);
+  if (!existing || existing.full_report_fetched) return false;
+  const attempted = existing.full_report_attempted_at
+    ? new Date(existing.full_report_attempted_at).getTime()
+    : 0;
+  if (attempted && Date.now() - attempted < cooldownSeconds * 1000) return false;
+  existing.full_report_attempted_at = nowIso;
+  existing.full_report_attempts += 1;
+  return true;
+}
+
+export async function recordAuctionReportFetchFailure(
+  reportRef: string,
+  message: string
+): Promise<void> {
+  const error = message.slice(0, 500);
+  if (dbEnabled()) {
+    try {
+      await neonQuery(
+        `UPDATE auction_reports SET full_report_error=$2, updated_at=NOW() WHERE report_ref=$1`,
+        [reportRef, error]
+      );
+      return;
+    } catch (err) {
+      console.error('[auctionDb/recordAuctionReportFetchFailure/neon]', err);
+    }
+  }
+
+  if (supaEnabled()) {
+    try {
+      await supaRequest(
+        `/rest/v1/auction_reports?report_ref=eq.${encodeURIComponent(reportRef)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            full_report_error: error,
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+      return;
+    } catch (err) {
+      console.error('[auctionDb/recordAuctionReportFetchFailure/supabase]', err);
+    }
+  }
+
+  if (dbConfigured()) return;
+  const existing = memoryReports.get(reportRef);
+  if (existing) existing.full_report_error = error;
 }
 
 async function markReportPaid(reportRef: string): Promise<boolean> {

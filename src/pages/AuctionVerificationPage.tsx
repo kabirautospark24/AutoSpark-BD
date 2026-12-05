@@ -22,6 +22,7 @@ import type { Language } from '../types';
 import PageHead from '../components/PageHead';
 import {
   formatAuctionPrice,
+  formatJpy,
   formatMileage,
   gradeTone,
   reportPath,
@@ -204,6 +205,10 @@ function PreviewSummary({
   copy: AuctionCopy;
   language: Language;
 }) {
+  const startPriceLabel = language === 'bn' ? 'শুরুর দাম (JPY)' : 'Start price (JPY)';
+  const finalPriceLabel = language === 'bn' ? 'চূড়ান্ত দাম (JPY)' : 'Final price (JPY)';
+  const resultLabel = language === 'bn' ? 'নিলাম ফলাফল' : 'Auction result';
+  const photoLabel = language === 'bn' ? 'শিট ছবি' : 'Sheet photos';
   const cells: Array<{ label: string; value: string }> = [
     { label: copy.results.labels.chassis, value: preview.chassis },
     {
@@ -211,7 +216,7 @@ function PreviewSummary({
       value: [preview.manufacturer, preview.model].filter(Boolean).join(' '),
     },
     { label: copy.results.labels.year, value: preview.year },
-    { label: copy.results.labels.mileage, value: formatMileage(preview.mileageKm, language) },
+    { label: copy.results.labels.mileage, value: preview.mileageKm > 0 ? formatMileage(preview.mileageKm, language) : '' },
     { label: copy.results.labels.auction, value: preview.auctionHouse },
     { label: copy.results.labels.lot, value: preview.lotNumber },
     { label: copy.results.labels.date, value: preview.auctionDate },
@@ -219,6 +224,30 @@ function PreviewSummary({
     { label: copy.results.labels.engine, value: preview.engine },
     { label: copy.results.labels.transmission, value: preview.transmission },
     { label: copy.results.labels.body, value: preview.bodyType },
+    { label: resultLabel, value: preview.result || '' },
+    {
+      label: startPriceLabel,
+      value:
+        preview.startPriceJpy !== null && preview.startPriceJpy !== undefined
+          ? `${formatJpy(preview.startPriceJpy, language)}`
+          : '',
+    },
+    {
+      label: finalPriceLabel,
+      value:
+        preview.finalPriceJpy !== null && preview.finalPriceJpy !== undefined
+          ? `${formatJpy(preview.finalPriceJpy, language)}`
+          : '',
+    },
+    {
+      label: photoLabel,
+      value:
+        preview.photoCount && preview.photoCount > 0
+          ? language === 'bn'
+            ? `${preview.photoCount}টি ছবি`
+            : `${preview.photoCount} photos`
+          : '',
+    },
   ].filter((cell) => cell.value);
 
   return (
@@ -286,9 +315,9 @@ function FoundResult({
               {copy.results.labels.grade}
             </p>
             <p
-              className={`font-display text-5xl font-bold leading-none ${gradeClasses(preview.grade)}`}
+              className={`font-display text-5xl font-bold leading-none ${gradeClasses(preview.score || preview.grade)}`}
             >
-              {preview.grade || '—'}
+              {preview.score || preview.grade || '—'}
             </p>
           </div>
         </div>
@@ -301,6 +330,18 @@ function FoundResult({
           <p className="flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {data.sandbox ? copy.results.sandboxNote : copy.results.liveNote}
+          </p>
+          <p className="mt-2 pl-5 text-[10px] leading-relaxed text-white/30">
+            Vehicle identity data enriched by{' '}
+            <a
+              href="https://jpsheet.com/decoder-api/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-white/30 underline-offset-2 hover:text-white/60"
+            >
+              JP Sheet Decoder
+            </a>
+            .
           </p>
         </div>
 

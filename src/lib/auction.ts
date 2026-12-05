@@ -7,7 +7,10 @@ export type AuctionReportPreview = {
   manufacturer: string;
   model: string;
   year: string;
+  /** Trim / model grade (for example "S"). Not the auction condition score. */
   grade: string;
+  /** Auction condition score (for example "4.5"). */
+  score?: string;
   mileageKm: number;
   auctionHouse: string;
   lotNumber: string;
@@ -16,7 +19,23 @@ export type AuctionReportPreview = {
   engine: string;
   transmission: string;
   bodyType: string;
+  result?: string;
+  startPriceJpy?: number | null;
+  finalPriceJpy?: number | null;
+  photoCount?: number;
   sandbox: boolean;
+};
+
+export type AuctionHistoryEntry = {
+  auctionHouse: string;
+  auctionDate: string;
+  lotNumber: string;
+  chassis: string;
+  result: string;
+  score: string;
+  mileageKm: number | null;
+  startPriceJpy: number | null;
+  finalPriceJpy: number | null;
 };
 
 export type AuctionDamageNote = {
@@ -42,6 +61,8 @@ export type AuctionReportDocument = {
   generatedAt: string;
   priceBdt: number;
   preview: AuctionReportPreview;
+  providerReportId?: string | null;
+  history?: AuctionHistoryEntry[];
   sheet: {
     overallGrade: string;
     exteriorGrade: string;
@@ -51,6 +72,7 @@ export type AuctionReportDocument = {
     damageNotes: AuctionDamageNote[];
     inspectionPoints: AuctionInspectionPoint[];
     equipment: string[];
+    photos?: string[];
   };
 };
 
@@ -143,6 +165,11 @@ export function formatMileage(km: number, language: Language): string {
 
 export function formatAuctionPrice(amount: number, language: Language): string {
   return formatPrice(amount, language);
+}
+
+/** Format a provider-supplied JPY amount. Never used for the BDT report price. */
+export function formatJpy(amount: number, language: Language): string {
+  return `¥${formatNumber(Math.max(0, Math.round(amount)), language)}`;
 }
 
 export function gradeTone(grade: string): 'strong' | 'good' | 'average' | 'unknown' {

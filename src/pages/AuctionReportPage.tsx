@@ -22,6 +22,7 @@ import type { Language } from '../types';
 import {
   AUCTION_REPORT_RETURN_KEY,
   formatAuctionPrice,
+  formatJpy,
   formatMileage,
   gradeTone,
   reportPath,
@@ -100,7 +101,10 @@ function previewCells(
       value: [preview.manufacturer, preview.model].filter(Boolean).join(' '),
     },
     { label: labels.year, value: preview.year },
-    { label: labels.mileage, value: formatMileage(preview.mileageKm, language) },
+    {
+      label: labels.mileage,
+      value: preview.mileageKm > 0 ? formatMileage(preview.mileageKm, language) : '',
+    },
     { label: labels.auction, value: preview.auctionHouse },
     { label: labels.lot, value: preview.lotNumber },
     { label: labels.date, value: preview.auctionDate },
@@ -108,6 +112,26 @@ function previewCells(
     { label: labels.engine, value: preview.engine },
     { label: labels.transmission, value: preview.transmission },
     { label: labels.body, value: preview.bodyType },
+    { label: labels.result, value: preview.result ?? '' },
+    {
+      label: labels.startPrice,
+      value:
+        preview.startPriceJpy !== null && preview.startPriceJpy !== undefined
+          ? formatJpy(preview.startPriceJpy, language)
+          : '',
+    },
+    {
+      label: labels.finalPrice,
+      value:
+        preview.finalPriceJpy !== null && preview.finalPriceJpy !== undefined
+          ? formatJpy(preview.finalPriceJpy, language)
+          : '',
+    },
+    {
+      label: labels.photos,
+      value:
+        preview.photoCount && preview.photoCount > 0 ? String(preview.photoCount) : '',
+    },
   ].filter((cell) => cell.value);
 }
 
@@ -538,6 +562,152 @@ function PaidReport({
         </div>
       </section>
 
+      <section aria-labelledby="report-outcome" className="border border-border bg-card">
+        <div className="border-b border-border px-5 py-4 sm:px-6">
+          <SectionHeading id="report-outcome">{copy.paid.outcomeTitle}</SectionHeading>
+        </div>
+        {(() => {
+          const outcome = [
+            { label: copy.summary.labels.result, value: report.preview.result ?? '' },
+            {
+              label: copy.summary.labels.startPrice,
+              value:
+                report.preview.startPriceJpy !== null &&
+                report.preview.startPriceJpy !== undefined
+                  ? formatJpy(report.preview.startPriceJpy, language)
+                  : '',
+            },
+            {
+              label: copy.summary.labels.finalPrice,
+              value:
+                report.preview.finalPriceJpy !== null &&
+                report.preview.finalPriceJpy !== undefined
+                  ? formatJpy(report.preview.finalPriceJpy, language)
+                  : '',
+            },
+          ].filter((cell) => cell.value);
+          if (outcome.length === 0) {
+            return (
+              <p className="px-5 py-5 text-sm text-muted-foreground sm:px-6">
+                {copy.paid.outcomeEmpty}
+              </p>
+            );
+          }
+          return (
+            <dl className="grid gap-px bg-border sm:grid-cols-3">
+              {outcome.map((cell) => (
+                <div key={cell.label} className="bg-card px-5 py-4 sm:px-6">
+                  <dt className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    {cell.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-xl font-semibold text-foreground">
+                    {cell.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          );
+        })()}
+      </section>
+
+      <section aria-labelledby="report-history" className="border border-border bg-card">
+        <div className="border-b border-border px-5 py-4 sm:px-6">
+          <SectionHeading id="report-history">{copy.paid.historyTitle}</SectionHeading>
+        </div>
+        {(report.history ?? []).length === 0 ? (
+          <p className="px-5 py-5 text-sm text-muted-foreground sm:px-6">
+            {copy.paid.historyEmpty}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+              <caption className="sr-only">{copy.paid.historyTitle}</caption>
+              <thead>
+                <tr className="border-b border-border">
+                  {[
+                    copy.paid.history.auction,
+                    copy.paid.history.date,
+                    copy.paid.history.lot,
+                    copy.paid.history.result,
+                    copy.paid.history.score,
+                    copy.paid.history.mileage,
+                    copy.paid.history.startPrice,
+                    copy.paid.history.finalPrice,
+                  ].map((label) => (
+                    <th
+                      key={label}
+                      scope="col"
+                      className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6"
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(report.history ?? []).map((entry, index) => (
+                  <tr
+                    key={`${entry.auctionHouse}-${entry.auctionDate}-${entry.lotNumber}-${index}`}
+                    className="border-b border-border last:border-0"
+                  >
+                    <td className="px-4 py-3.5 font-medium text-foreground first:pl-5 sm:first:pl-6">
+                      {entry.auctionHouse || '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-muted-foreground">{entry.auctionDate || '—'}</td>
+                    <td className="px-4 py-3.5 text-muted-foreground">{entry.lotNumber || '—'}</td>
+                    <td className="px-4 py-3.5 text-muted-foreground">{entry.result || '—'}</td>
+                    <td className="px-4 py-3.5 text-muted-foreground">{entry.score || '—'}</td>
+                    <td className="px-4 py-3.5 text-muted-foreground">
+                      {entry.mileageKm != null ? formatMileage(entry.mileageKm, language) : '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-muted-foreground">
+                      {entry.startPriceJpy != null
+                        ? formatJpy(entry.startPriceJpy, language)
+                        : '—'}
+                    </td>
+                    <td className="px-4 py-3.5 text-muted-foreground last:pr-5 sm:last:pr-6">
+                      {entry.finalPriceJpy != null
+                        ? formatJpy(entry.finalPriceJpy, language)
+                        : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="report-photos" className="border border-border bg-card print:hidden">
+        <div className="border-b border-border px-5 py-4 sm:px-6">
+          <SectionHeading id="report-photos">{copy.paid.photosTitle}</SectionHeading>
+        </div>
+        {(report.sheet.photos ?? []).length === 0 ? (
+          <p className="px-5 py-5 text-sm text-muted-foreground sm:px-6">
+            {copy.paid.photosEmpty}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 p-5 sm:grid-cols-3 sm:p-6 lg:grid-cols-4">
+            {(report.sheet.photos ?? []).map((src, index) => (
+              <a
+                key={`${src}-${index}`}
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block overflow-hidden border border-border bg-background"
+              >
+                <img
+                  src={src}
+                  alt={`${report.chassis} sheet photo ${index + 1}`}
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section aria-labelledby="report-notes" className="border border-border bg-card">
         <div className="border-b border-border px-5 py-4 sm:px-6">
           <SectionHeading id="report-notes">{copy.paid.translationTitle}</SectionHeading>
@@ -712,6 +882,19 @@ function PaidReport({
       <p className="flex items-start gap-2 border-l-2 border-primary pl-4 text-xs leading-relaxed text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         {copy.paid.disclaimer}
+      </p>
+
+      <p className="text-[10px] leading-relaxed text-muted-foreground">
+        Vehicle identity data enriched by{' '}
+        <a
+          href="https://jpsheet.com/decoder-api/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-border underline-offset-2 hover:text-primary"
+        >
+          JP Sheet Decoder
+        </a>
+        .
       </p>
     </div>
   );
@@ -946,15 +1129,15 @@ export const AuctionReportPage = () => {
               </p>
             </div>
 
-            {preview?.grade && (
+            {preview && (preview.score || preview.grade) && (
               <div className="shrink-0 border border-white/15 bg-white/[0.03] px-6 py-4 sm:text-right">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
                   {copy.summary.labels.grade}
                 </p>
                 <p
-                  className={`mt-1 font-display text-6xl font-bold leading-none ${gradeTextClass(preview.grade)}`}
+                  className={`mt-1 font-display text-6xl font-bold leading-none ${gradeTextClass(preview.score || preview.grade)}`}
                 >
-                  {preview.grade}
+                  {preview.score || preview.grade}
                 </p>
               </div>
             )}

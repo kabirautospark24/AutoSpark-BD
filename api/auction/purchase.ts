@@ -1,6 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
-import { AUCTION_REPORT_REF_PATTERN, reportPriceBdt } from '../_auction.js';
+import {
+  AUCTION_REPORT_REF_PATTERN,
+  auctionSandboxAllowed,
+  reportPriceBdt,
+} from '../_auction.js';
 import { getAuctionReport, saveAuctionOrder, updateAuctionOrderStatus } from '../_auctionDb.js';
 import { upsertOrder } from '../_db.js';
 import { gatewayBaseUrl, getSiteUrl, newTranId } from '../payment/_helpers.js';
@@ -104,6 +108,18 @@ export default async function handler(request: VercelRequest, response: VercelRe
         ok: true,
         alreadyPaid: true,
         message: 'This report is already unlocked.',
+      });
+    }
+
+    // Never sell demo data on a production deployment, even if a stale sandbox
+    // row is still reachable through an old link.
+    if (report.sandbox && !auctionSandboxAllowed()) {
+      setCors(response, origin);
+      return response.status(503).json({
+        ok: false,
+        code: 'unavailable',
+        message:
+          'Demo reports are disabled on this environment. Run the chassis search again to create a live report.',
       });
     }
 

@@ -2,6 +2,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
 import { carapisConfigStatus } from '../_carapis.js';
 import {
+  AUCTION_PROVIDER,
+  AUCTION_TEST_PROVIDER,
+  auctionSandboxAllowed,
   decodeChassis,
   isValidChassis,
   lookupAuctionPreview,
@@ -62,8 +65,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
   try {
     // Reuse an existing report for the same chassis so a second search does not
-    // create a second charge, and a paid report stays reachable.
-    const existing = await findAuctionReportByChassis(chassis);
+    // create a second charge, and a paid report stays reachable. Sandbox rows
+    // are only reused when this environment explicitly permits demo data.
+    const existing = await findAuctionReportByChassis(chassis, {
+      includeSandbox: auctionSandboxAllowed(),
+    });
     if (existing) {
       setCors(response, origin);
       const carapis = carapisConfigStatus();
@@ -129,13 +135,13 @@ export default async function handler(request: VercelRequest, response: VercelRe
       : {
           reportRef,
           chassis,
-          provider: 'jpsheet',
-          sandbox: false,
+          provider: mergedPreview.sandbox ? AUCTION_TEST_PROVIDER : AUCTION_PROVIDER,
+          sandbox: mergedPreview.sandbox,
           generatedAt,
           priceBdt: reportPriceBdt(),
           preview: mergedPreview,
           sheet: {
-            overallGrade: mergedPreview.grade,
+            overallGrade: mergedPreview.score || mergedPreview.grade,
             exteriorGrade: '',
             interiorGrade: '',
             odometerVerified: false,
@@ -153,6 +159,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       sandbox: fullReport.sandbox,
       price_bdt: fullReport.priceBdt,
       provider_ref: lookup.providerRef,
+      provider_report_id: fullReport.providerReportId ?? null,
       full_report_fetched: Boolean(lookup.fullReport),
       preview: mergedPreview,
       report: fullReport,

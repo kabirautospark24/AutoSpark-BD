@@ -1,6 +1,7 @@
 /** Shared payment helpers: CORS (re-exported from ../_cors), validation, sanitized logging. */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getOrder } from '../_db.js';
+import { getAuctionOrder } from '../_auctionDb.js';
 
 export { ALLOWED_ORIGINS, corsOrigin, setCors, handleCorsPreflight } from '../_cors.js';
 
@@ -161,6 +162,7 @@ export interface SSLValidation {
   valid: boolean;
   amount?: number;
   tranId?: string;
+  currency?: string;
   raw?: { status?: unknown; tran_id?: unknown; amount?: unknown; currency?: unknown };
 }
 
@@ -182,6 +184,7 @@ export async function validateWithSSLCommerz(valId: string): Promise<SSLValidati
         valid: true,
         amount: Number(data.amount),
         tranId: String(data.tran_id ?? ''),
+        currency: String(data.currency ?? '').trim().toUpperCase(),
         raw: {
           status: data.status,
           tran_id: data.tran_id,
@@ -201,7 +204,7 @@ export function isAmountWithinTolerance(actual: number, expected: number): boole
   return Math.abs(actual - expected) <= 1;
 }
 
-export type PaymentBindFailure = 'invalid' | 'mismatch' | 'amount';
+export type PaymentBindFailure = 'invalid' | 'mismatch' | 'amount' | 'currency';
 export type PaymentBindResult =
   | { ok: true; check: SSLValidation }
   | { ok: false; reason: PaymentBindFailure; check: SSLValidation };
@@ -211,8 +214,11 @@ export type PaymentBindResult =
  * 1. server-to-server validation of val_id,
  * 2. binding of the validation to OUR tran_id,
  * 3. optional rejection of a FAILED gateway status,
- * 4. amount cross-check against the stored order (server truth), falling back
- *    to the callback amount and finally the gateway-validated amount.
+ * 4. currency must be BDT (the store only sells in BDT),
+ * 5. the gateway-validated amount must be a real positive number,
+ * 6. amount cross-check against server truth: the auction order first, then the
+ *    generic order, then the callback amount. The gateway amount is never used
+ *    as its own expected value, so a valid under-payment cannot unlock an order.
  *
  * The 1-BDT tolerance matches SSLCommerz rounding behaviour.
  */
@@ -238,20 +244,34 @@ export async function verifyBoundPayment(opts: {
     return { ok: false, reason: 'invalid', check };
   }
 
-  // Amount cross-check: stored order row when available, else the callback amount,
-  // else the gateway-validated amount. A verified gateway amount alone is accepted —
-  // the server-to-server validation is authoritative for what was actually charged.
-  if (Number.isFinite(Number(check.amount))) {
-    const order = await getOrder(tranId);
-    const expected =
-      order?.amount ??
-      (Number.isFinite(Number(callbackAmount)) ? Number(callbackAmount) : Number(check.amount));
-    if (
-      Number.isFinite(Number(expected)) &&
-      !isAmountWithinTolerance(Number(check.amount), Number(expected))
-    ) {
-      return { ok: false, reason: 'amount', check };
-    }
+  // The shop only charges in BDT. A validated payment in another currency is not ours.
+  const currency = String(check.currency ?? check.raw?.currency ?? '')
+    .trim()
+    .toUpperCase();
+  if (currency !== 'BDT') return { ok: false, reason: 'currency', check };
+
+  // The validated charge must be a real, positive amount. A missing/garbage
+  // gateway amount must never be silently skipped.
+  const gatewayAmount = Number(check.amount);
+  if (!Number.isFinite(gatewayAmount) || gatewayAmount <= 0) {
+    return { ok: false, reason: 'amount', check };
+  }
+
+  // Server truth first: auction order (when present), then generic order, then
+  // the callback amount. Never use the gateway amount as the expected value.
+  const auctionOrder = await getAuctionOrder(tranId);
+  const order = auctionOrder ? null : await getOrder(tranId);
+  const storedAmount = auctionOrder?.amount ?? order?.amount;
+  const callback = Number(callbackAmount);
+  const expected =
+    Number.isFinite(Number(storedAmount)) && Number(storedAmount) > 0
+      ? Number(storedAmount)
+      : Number.isFinite(callback) && callback > 0
+        ? callback
+        : NaN;
+
+  if (!Number.isFinite(expected) || !isAmountWithinTolerance(gatewayAmount, expected)) {
+    return { ok: false, reason: 'amount', check };
   }
 
   return { ok: true, check };

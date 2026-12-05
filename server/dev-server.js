@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,6 +33,11 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.SITE_URL || 'http:
 const LOCAL_API_URL = (process.env.LOCAL_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
 const IS_LIVE = String(process.env.SSLCZ_IS_LIVE || 'false').toLowerCase() === 'true';
 
+// Auction/payment callbacks must round-trip through this machine during local
+// dev. Vite proxies /api/* on 5173 back to this server, so redirects resolve on
+// the SPA origin instead of the production site.
+process.env.SITE_URL = FRONTEND_URL;
+
 function parseBody(req) {
   if (!req.body) return {};
   if (typeof req.body === 'string') return Object.fromEntries(new URLSearchParams(req.body));
@@ -62,6 +67,77 @@ function cartTotal(body) {
 function newTranId() {
   return `autospark-dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+/*
+ * Reuse the real Vercel auction handlers in local development.
+ *
+ * The handlers are TypeScript and share module-local state (for example the
+ * in-memory report store). esbuild bundles them into ONE ES module so search,
+ * report and purchase all see the same store, then we invoke them with the
+ * express request/response objects (which already provide the Vercel surface:
+ * method, query, body, headers, status().json(), setHeader()).
+ */
+let auctionHandlersPromise;
+async function loadAuctionHandlers() {
+  if (auctionHandlersPromise) return auctionHandlersPromise;
+  auctionHandlersPromise = (async () => {
+    const root = path.join(__dirname, '..');
+    const entry = [
+      `export { default as search } from ${JSON.stringify(path.join(root, 'api/auction/search.ts'))};`,
+      `export { default as report } from ${JSON.stringify(path.join(root, 'api/auction/report.ts'))};`,
+      `export { default as purchase } from ${JSON.stringify(path.join(root, 'api/auction/purchase.ts'))};`,
+      `export { markAuctionOrderPaid } from ${JSON.stringify(path.join(root, 'api/_auctionDb.ts'))};`,
+    ].join('\n');
+
+    const esbuild = await import('esbuild');
+    const result = await esbuild.build({
+      stdin: { contents: entry, resolveDir: root, loader: 'ts', sourcefile: 'auction-dev-entry.ts' },
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      target: 'node20',
+      packages: 'external',
+      write: false,
+      logLevel: 'silent',
+    });
+    const outdir = path.join(root, 'node_modules', '.cache', 'autospark');
+    fs.mkdirSync(outdir, { recursive: true });
+    const outfile = path.join(outdir, 'auction-dev.mjs');
+    fs.writeFileSync(outfile, result.outputFiles[0].contents);
+    return await import(`${pathToFileURL(outfile).href}?v=${Date.now()}`);
+  })();
+  return auctionHandlersPromise;
+}
+
+function forwardAuction(handlerName) {
+  return async (req, res) => {
+    try {
+      const handlers = await loadAuctionHandlers();
+      await handlers[handlerName](req, res);
+    } catch (error) {
+      console.error(`[dev-server] auction ${handlerName} error:`, error);
+      if (!res.headersSent) {
+        res.status(500).json({ ok: false, code: 'error', message: 'Server error' });
+      }
+    }
+  };
+}
+
+async function unlockAuctionOrder(tranId, valId, gatewayStatus) {
+  try {
+    const handlers = await loadAuctionHandlers();
+    await handlers.markAuctionOrderPaid(tranId, {
+      val_id: valId || null,
+      gateway_status: gatewayStatus || 'VALID',
+    });
+  } catch (error) {
+    console.warn('[dev-server] auction unlock skipped:', error.message);
+  }
+}
+
+app.all('/api/auction/search', forwardAuction('search'));
+app.all('/api/auction/report', forwardAuction('report'));
+app.all('/api/auction/purchase', forwardAuction('purchase'));
 
 async function initializeSSLCommerz(paymentData) {
   const STORE_ID = process.env.SSLCOMMERZ_STORE_ID || process.env.STORE_ID;
@@ -170,8 +246,10 @@ function wantsJson(req) {
   return String(req.headers.accept || '').includes('application/json') || req.query.format === 'json';
 }
 
-app.all('/api/payment/success', (req, res) => {
+app.all('/api/payment/success', async (req, res) => {
   const { tranId } = finishPayment(req, 'paid');
+  const body = parseBody(req);
+  await unlockAuctionOrder(tranId, String(body.val_id || req.query.val_id || ''), 'VALID');
   if (wantsJson(req)) return res.json({ success: true, status: 'paid', tran_id: tranId });
   const query = new URLSearchParams({ tran_id: tranId, verified: '1' });
   return res.redirect(303, `${FRONTEND_URL}/payment-success?${query.toString()}`);
@@ -197,12 +275,19 @@ app.get('/api/payment/status/:tranId', (req, res) => {
   return res.json({ tran_id: record.tran_id, status: record.status, amount: record.amount });
 });
 
-app.post('/api/payment/ipn', (req, res) => {
+app.post('/api/payment/ipn', async (req, res) => {
   const body = parseBody(req);
   const record = paymentRecords.get(String(body.tran_id || ''));
   if (record) {
     record.status = String(body.status || '').toUpperCase() === 'FAILED' ? 'failed' : 'paid';
     record.updatedAt = new Date().toISOString();
+  }
+  if (record && record.status === 'paid') {
+    await unlockAuctionOrder(
+      String(body.tran_id || ''),
+      String(body.val_id || ''),
+      String(body.status || 'VALID')
+    );
   }
   return res.json({ received: true });
 });

@@ -65,7 +65,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
             ? 'Transaction mismatch'
             : reason === 'amount'
               ? 'Amount mismatch'
-              : 'Payment verification failed';
+              : reason === 'currency'
+                ? 'Currency mismatch'
+                : 'Payment verification failed';
         return response.status(402).json({ error: message, tran_id: tranId });
       }
       failRedirect(
@@ -73,7 +75,9 @@ export default async function handler(request: VercelRequest, response: VercelRe
           ? 'amount_mismatch'
           : reason === 'mismatch'
             ? 'transaction_mismatch'
-            : 'verification_failed'
+            : reason === 'currency'
+              ? 'currency_mismatch'
+              : 'verification_failed'
       );
       return;
     }

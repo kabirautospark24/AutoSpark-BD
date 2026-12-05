@@ -28,6 +28,10 @@ export type AuctionReportCopy = {
       body: string;
       grade: string;
       reportRef: string;
+      result: string;
+      startPrice: string;
+      finalPrice: string;
+      photos: string;
     };
   };
   unpaid: {
@@ -86,6 +90,22 @@ export type AuctionReportCopy = {
     disclaimer: string;
     pendingTitle: string;
     pendingBody: string;
+    outcomeTitle: string;
+    outcomeEmpty: string;
+    historyTitle: string;
+    historyEmpty: string;
+    history: {
+      auction: string;
+      date: string;
+      lot: string;
+      result: string;
+      score: string;
+      mileage: string;
+      startPrice: string;
+      finalPrice: string;
+    };
+    photosTitle: string;
+    photosEmpty: string;
   };
 };
 
@@ -132,17 +152,21 @@ const en: AuctionReportCopy = {
       body: 'Body',
       grade: 'Auction grade',
       reportRef: 'Report reference',
+      result: 'Sale result',
+      startPrice: 'Start price (JPY)',
+      finalPrice: 'Final price (JPY)',
+      photos: 'Sheet photos',
     },
   },
   unpaid: {
     eyebrow: 'Full report locked',
     title: 'Unlock the translated sheet.',
-    body: 'You are seeing the vehicle identity, grade and auction provenance. The inspector notes, damage map, odometer verification and equipment list unlock after payment.',
+    body: 'You are seeing the vehicle identity, grade and auction provenance. The inspector notes, damage map, recorded odometer reading and equipment list unlock after payment.',
     includesTitle: 'What unlocks',
     includes: [
       'Panel-by-panel damage and repair notes',
       'Inspector comments translated from Japanese',
-      'Odometer and auction-day mileage verification',
+      'Odometer reading recorded on the auction sheet',
       'Factory equipment recorded on the sheet',
       'A private link you can keep and share',
     ],
@@ -206,6 +230,22 @@ const en: AuctionReportCopy = {
     pendingTitle: 'Payment confirmed. Preparing your report.',
     pendingBody:
       'The gateway has confirmed the payment and the report is being unlocked. This page will update automatically.',
+    outcomeTitle: 'Sale outcome',
+    outcomeEmpty: 'The provider did not publish a sale result for this lot.',
+    historyTitle: 'Auction history',
+    historyEmpty: 'No earlier auction records were supplied for this chassis.',
+    history: {
+      auction: 'Auction house',
+      date: 'Date',
+      lot: 'Lot',
+      result: 'Result',
+      score: 'Score',
+      mileage: 'Mileage',
+      startPrice: 'Start (JPY)',
+      finalPrice: 'Final (JPY)',
+    },
+    photosTitle: 'Sheet photos',
+    photosEmpty: 'The provider did not include photographs with this sheet.',
   },
 };
 
@@ -252,17 +292,21 @@ const bn: AuctionReportCopy = {
       body: 'বডি',
       grade: 'নিলাম গ্রেড',
       reportRef: 'রিপোর্ট রেফারেন্স',
+      result: 'নিলাম ফলাফল',
+      startPrice: 'শুরুর দাম (JPY)',
+      finalPrice: 'চূড়ান্ত দাম (JPY)',
+      photos: 'শিট ছবি',
     },
   },
   unpaid: {
     eyebrow: 'সম্পূর্ণ রিপোর্ট লক করা',
     title: 'অনুবাদ করা শিট আনলক করুন।',
-    body: 'আপনি গাড়ির পরিচয়, গ্রেড ও নিলামের প্রমাণ দেখছেন। পেমেন্টের পর ইন্সপেক্টর নোট, ড্যামেজ ম্যাপ, ওডোমিটার যাচাই ও ইকুইপমেন্ট তালিকা আনলক হয়।',
+    body: 'আপনি গাড়ির পরিচয়, গ্রেড ও নিলামের প্রমাণ দেখছেন। পেমেন্টের পর ইন্সপেক্টর নোট, ড্যামেজ ম্যাপ, শিটে রেকর্ড করা ওডোমিটার রিডিং ও ইকুইপমেন্ট তালিকা আনলক হয়।',
     includesTitle: 'যা আনলক হবে',
     includes: [
       'প্যানেলভিত্তিক ড্যামেজ ও রিপেয়ার নোট',
       'জাপানি থেকে অনুবাদ করা ইন্সপেক্টরের মন্তব্য',
-      'ওডোমিটার ও নিলামের দিনের মাইলেজ যাচাই',
+      'নিলামের শিটে রেকর্ড করা ওডোমিটার রিডিং',
       'শিটে থাকা ফ্যাক্টরি ইকুইপমেন্টের তালিকা',
       'আপনার কাছে থাকা প্রাইভেট রিপোর্ট লিংক',
     ],
@@ -326,6 +370,22 @@ const bn: AuctionReportCopy = {
     pendingTitle: 'পেমেন্ট নিশ্চিত হয়েছে। রিপোর্ট প্রস্তুত হচ্ছে।',
     pendingBody:
       'গেটওয়ে পেমেন্ট নিশ্চিত করেছে এবং রিপোর্ট আনলক করা হচ্ছে। এই পেজটি স্বয়ংক্রিয়ভাবে আপডেট হবে।',
+    outcomeTitle: 'নিলামের ফলাফল',
+    outcomeEmpty: 'প্রোভাইডার এই লটের কোনো বিক্রয় ফলাফল প্রকাশ করেনি।',
+    historyTitle: 'নিলাম ইতিহাস',
+    historyEmpty: 'এই চেসিসের জন্য আগের কোনো নিলাম রেকর্ড পাওয়া যায়নি।',
+    history: {
+      auction: 'নিলাম হাউস',
+      date: 'তারিখ',
+      lot: 'লট',
+      result: 'ফলাফল',
+      score: 'স্কোর',
+      mileage: 'মাইলেজ',
+      startPrice: 'শুরু (JPY)',
+      finalPrice: 'চূড়ান্ত (JPY)',
+    },
+    photosTitle: 'শিট ছবি',
+    photosEmpty: 'প্রোভাইডার এই শিটের সঙ্গে কোনো ছবি দেননি।',
   },
 };
 
