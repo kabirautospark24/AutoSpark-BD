@@ -634,6 +634,92 @@ export type AuctionFullReportLookup =
   | { kind: 'invalid' }
   | { kind: 'unavailable'; message?: string };
 
+export type DecodedChassis = {
+  ok: boolean;
+  source: 'jpsheet-decoder';
+  type?: string;
+  make?: string;
+  model?: string;
+  year?: string;
+  years?: string;
+  engine?: string;
+  transmission?: string;
+  body?: string;
+  drivetrain?: string;
+  fuel?: string;
+};
+
+export async function decodeChassis(chassis: string): Promise<DecodedChassis | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const url = `https://jpsheet.com/api/v1/decode?vin=${encodeURIComponent(chassis)}`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const data = asRecord(await response.json());
+    if (!data || data.ok !== true) return null;
+    const vehicle = asRecord(data.vehicle) ?? {};
+    const vinStructure = asRecord(data.vin_structure) ?? {};
+
+    const make = pickString(vehicle, ['make'], pickString(vinStructure, ['wmi_make'], ''));
+    const model = pickString(vehicle, ['model'], pickString(vehicle, ['headline'], ''));
+    const year = pickString(vehicle, ['year'], '');
+    const years = pickString(vehicle, ['years'], '');
+    const engine = pickString(vehicle, ['engine'], pickString(vehicle, ['engine_litres'], ''));
+    const transmission = pickString(vehicle, ['transmission'], '');
+    const body = pickString(vehicle, ['body'], '');
+    const drivetrain = pickString(vehicle, ['drivetrain'], pickString(vehicle, ['drive'], ''));
+    const fuel = pickString(vehicle, ['fuel'], '');
+
+    return {
+      ok: true,
+      source: 'jpsheet-decoder',
+      type: typeof data.type === 'string' ? data.type : undefined,
+      make: make || undefined,
+      model: model || undefined,
+      year: year || years || undefined,
+      years: years || undefined,
+      engine: engine || undefined,
+      transmission: transmission || undefined,
+      body: body || undefined,
+      drivetrain: drivetrain || undefined,
+      fuel: fuel || undefined,
+    };
+  } catch (error) {
+    console.error('[auction/decode] request failed', error);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export function mergeDecodedPreview(
+  preview: AuctionPreview,
+  decoded: DecodedChassis | null
+): AuctionPreview {
+  if (!decoded || !decoded.ok) return preview;
+  const unknown = (value: string) =>
+    !value ||
+    value.toLowerCase() === 'unknown' ||
+    value === 'Unknown make' ||
+    value === 'Unknown model';
+  return {
+    ...preview,
+    manufacturer:
+      unknown(preview.manufacturer) && decoded.make ? decoded.make : preview.manufacturer,
+    model: unknown(preview.model) && decoded.model ? decoded.model : preview.model,
+    year: !preview.year && decoded.year ? decoded.year : preview.year,
+    engine: !preview.engine && decoded.engine ? decoded.engine : preview.engine,
+    transmission:
+      !preview.transmission && decoded.transmission ? decoded.transmission : preview.transmission,
+    bodyType: !preview.bodyType && decoded.body ? decoded.body : preview.bodyType,
+  };
+}
+
 function normalizeSearchMatch(chassis: string, match: JsonRecord): AuctionPreview {
   return {
     chassis,

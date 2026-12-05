@@ -1,8 +1,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { handleCorsPreflight, corsOrigin, setCors } from '../_cors.js';
 import {
+  decodeChassis,
   isValidChassis,
   lookupAuctionPreview,
+  mergeDecodedPreview,
   newReportRef,
   normalizeChassis,
   reportPriceBdt,
@@ -77,7 +79,13 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     const reportRef = newReportRef();
     const generatedAt = new Date().toISOString();
-    const lookup = await lookupAuctionPreview(chassis, { reportRef, generatedAt });
+    // Run auction lookup and free chassis decode in parallel. The decoder
+    // (jpsheet.com decoder API, no key) enriches identity fields when the
+    // auction source is sparse; it does not replace auction-sheet verification.
+    const [lookup, decoded] = await Promise.all([
+      lookupAuctionPreview(chassis, { reportRef, generatedAt }),
+      decodeChassis(chassis),
+    ]);
 
     if (lookup.kind === 'invalid') {
       setCors(response, origin);
@@ -108,25 +116,28 @@ export default async function handler(request: VercelRequest, response: VercelRe
       });
     }
 
-    const fullReport: AuctionReportDocument = lookup.fullReport ?? {
-      reportRef,
-      chassis,
-      provider: 'jpsheet',
-      sandbox: false,
-      generatedAt,
-      priceBdt: reportPriceBdt(),
-      preview: lookup.preview,
-      sheet: {
-        overallGrade: lookup.preview.grade,
-        exteriorGrade: '',
-        interiorGrade: '',
-        odometerVerified: false,
-        sheetTranslation: '',
-        damageNotes: [],
-        inspectionPoints: [],
-        equipment: [],
-      },
-    };
+    const mergedPreview = mergeDecodedPreview(lookup.preview, decoded);
+    const fullReport: AuctionReportDocument = lookup.fullReport
+      ? { ...lookup.fullReport, preview: mergeDecodedPreview(lookup.fullReport.preview, decoded) }
+      : {
+          reportRef,
+          chassis,
+          provider: 'jpsheet',
+          sandbox: false,
+          generatedAt,
+          priceBdt: reportPriceBdt(),
+          preview: mergedPreview,
+          sheet: {
+            overallGrade: mergedPreview.grade,
+            exteriorGrade: '',
+            interiorGrade: '',
+            odometerVerified: false,
+            sheetTranslation: '',
+            damageNotes: [],
+            inspectionPoints: [],
+            equipment: [],
+          },
+        };
 
     const saved = await saveAuctionReport({
       report_ref: reportRef,
@@ -136,7 +147,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       price_bdt: fullReport.priceBdt,
       provider_ref: lookup.providerRef,
       full_report_fetched: Boolean(lookup.fullReport),
-      preview: lookup.preview,
+      preview: mergedPreview,
       report: fullReport,
       created_at: generatedAt,
     });
@@ -159,7 +170,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       provider: fullReport.provider,
       reportRef,
       priceBdt: fullReport.priceBdt,
-      preview: lookup.preview,
+      preview: mergedPreview,
       paid: false,
     });
   } catch (error) {
