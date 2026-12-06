@@ -84,8 +84,6 @@ export type AuctionCopy = {
         cylinders: string;
         horsepower: string;
       };
-      caveat: string;
-      attributionPrefix: string;
       attributionLink: string;
       noAuctionTitle: string;
       noAuctionBody: string;
@@ -251,9 +249,6 @@ const en: AuctionCopy = {
         cylinders: 'Cylinders',
         horsepower: 'Horsepower',
       },
-      caveat:
-        'A decoder identifies the vehicle model and factory specification, not this specific car’s accident, mileage or auction history.',
-      attributionPrefix: 'Decoded by',
       attributionLink: 'JP Sheet Decoder',
       noAuctionTitle: 'Vehicle decoded — no Japanese auction record found',
       noAuctionBody:
@@ -513,9 +508,6 @@ const bn: AuctionCopy = {
         cylinders: 'সিলিন্ডার',
         horsepower: 'হর্সপাওয়ার',
       },
-      caveat:
-        'ডিকোডার গাড়ির মডেল ও ফ্যাক্টরি স্পেসিফিকেশন বলে; এই নির্দিষ্ট গাড়ির দুর্ঘটনা, মাইলেজ বা নিলাম ইতিহাস নয়।',
-      attributionPrefix: 'ডিকোড করেছে',
       attributionLink: 'JP Sheet Decoder',
       noAuctionTitle: 'গাড়ি ডিকোড হয়েছে — জাপানি নিলাম রেকর্ড পাওয়া যায়নি',
       noAuctionBody:

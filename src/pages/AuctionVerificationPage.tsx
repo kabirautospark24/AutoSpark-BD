@@ -332,6 +332,14 @@ function DecodedVehicleCard({ decoded, copy }: { decoded: DecodedVehicle; copy: 
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
             {decoded.input}
           </span>
+          <a
+            href={JP_SHEET_DECODER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] uppercase tracking-[0.14em] text-white/30 underline decoration-white/20 underline-offset-2 hover:text-white/60"
+          >
+            {decoderCopy.attributionLink}
+          </a>
         </div>
       </div>
 
@@ -353,23 +361,6 @@ function DecodedVehicleCard({ decoded, copy }: { decoded: DecodedVehicle; copy: 
             </div>
           ))}
         </dl>
-
-        <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {decoderCopy.caveat}
-        </p>
-        <p className="mt-2 pl-5 text-[10px] leading-relaxed text-white/30">
-          {decoderCopy.attributionPrefix}{' '}
-          <a
-            href={JP_SHEET_DECODER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-white/30 underline-offset-2 hover:text-white/60"
-          >
-            {decoderCopy.attributionLink}
-          </a>
-          .
-        </p>
       </div>
     </section>
   );
