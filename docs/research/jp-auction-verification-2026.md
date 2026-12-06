@@ -88,6 +88,9 @@ Decoder-only lookup (free, no auction result required)
 
 **Decoder behaviour (implemented):** `api/_decoder.ts` normalises both VIN (`vin_structure` + `vehicle`) and JDM (`chassis_code` + `serial` + `vehicle`) responses. `POST /api/auction/search` runs the auction lookup and the decoder in parallel. When the decoder recognises a chassis but the auction provider has no record, it returns `{ ok: true, found: false, auctionStatus: 'not_found', decoded }` (HTTP 200) instead of a bare 404, so the UI can show the decoded vehicle identity and the correct "no auction record" message. `GET /api/auction/decode` is the standalone free endpoint. Both carry the JP Sheet attribution link and never expose a key (the decoder requires none). **VERIFIED against live decoder responses and covered by `tests/decoder.test.ts`.**
 
+**Decoder scaling caveat — PARTIALLY VERIFIED:** the upstream limit is 60 *new* VIN lookups per hour and 300 per day, counted against the caller IP (the serverless egress IP), while cached VINs and all JDM chassis lookups are free/unlimited. A multi-instance deployment therefore shares that quota and may surface upstream 429s during VIN spikes. The current mitigation is a 6-hour in-process cache plus a 60-requests/10-minute client courtesy limit. A durable shared cache (database or KV) is required before promoting VIN decoding as a high-volume feature; JDM chassis lookups are not affected.
+
+
 
 **Storage precedence:** Neon over HTTP → Supabase REST → process-local memory. The in-memory fallback is development-only and must never be used when a database is configured but failing.
 
