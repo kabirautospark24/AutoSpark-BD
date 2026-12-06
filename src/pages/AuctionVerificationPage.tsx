@@ -253,7 +253,7 @@ function PreviewSummary({
   return (
     <dl className="grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
       {cells.map((cell) => (
-        <div key={cell.label} className="bg-[#070707] px-4 py-3.5">
+        <div key={cell.label} className="bg-background px-4 py-3.5">
           <dt className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/40">
             {cell.label}
           </dt>
@@ -346,7 +346,7 @@ function FoundResult({
         </div>
 
         <div className="mt-6 grid gap-px border border-white/10 bg-white/10 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="bg-[#070707] p-5 sm:p-6">
+          <div className="bg-background p-5 sm:p-6">
             <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-white">
               <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
               {copy.results.lockedTitle}
@@ -362,7 +362,7 @@ function FoundResult({
             </ul>
           </div>
 
-          <div className="flex flex-col justify-between gap-6 bg-[#070707] p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-6 bg-background p-5 sm:p-6">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
                 {copy.results.priceLabel}
@@ -612,7 +612,7 @@ function SampleSheet({ copy }: { copy: AuctionCopy }) {
             </div>
 
             <div className="grid grid-cols-2 gap-px border-t border-white/10 bg-white/10">
-              <div className="bg-[#070707] px-5 py-5">
+              <div className="bg-background px-5 py-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
                   {copy.sample.gradeLabel}
                 </p>
@@ -620,7 +620,7 @@ function SampleSheet({ copy }: { copy: AuctionCopy }) {
                   4.5
                 </p>
               </div>
-              <div className="bg-[#070707] px-5 py-5">
+              <div className="bg-background px-5 py-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
                   {copy.sample.damageLabel}
                 </p>

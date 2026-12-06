@@ -546,24 +546,52 @@ export const AboutPage = () => {
                 bn: 'প্রথম যোগাযোগ থেকে বিক্রয়োত্তর যত্ন পর্যন্ত বিবরণ সামলানো বিক্রয়, সেবা, প্রযুক্তিগত ও সহায়তা কর্মী।',
               })}
             />
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {TEAM.map((member, index) => (
-                <TeamCard
-                  key={member.name.en}
-                  person={{
-                    name: t(member.name),
-                    role: t(member.role),
-                    title: member.role.en.toUpperCase(),
-                    image: member.image,
-                    bio: t(member.bio),
-                    website: member.website,
-                  }}
-                  index={index}
-                  language={language}
-                  showroom={SHOWROOM}
-                />
-              ))}
-            </div>
+            <section className="pt-12 pb-8">
+              <div className="container mx-auto px-6">
+                <div className="flex flex-col lg:flex-row lg:items-end lg:space-x-6 space-y-8 lg:space-y-0">
+                  {/* Section Heading */}
+                  <div className="lg:w-1/2">
+                    <SectionHeading
+                      eyebrow={t({ en: '06 / Team', bn: '০৬ / দল' })}
+                      title={t({
+                        en: 'The people behind the work.',
+                        bn: 'কাজের পেছের মানুষরা।',
+                      })}
+                      description={t({
+                        en: 'Sales, service, technical and support staff who handle the details from first enquiry to after-sales care.',
+                        bn: 'প্রথম যোগাযোগ থেকে বিক্রয়োত্তর যত্নuntil biblion সামলানো বিক্রয়, সেবা, প্রযুক্তিগত ও সহায়তা কর্মী।',
+                      })}
+                    />
+                  </div>
+                  {/* Enterprise Badge */}
+                  <div className="lg:w-1/2 lg:pr-12 flex items-end">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-red/10 border border-brand-red/20 rounded-full text-sm">
+                      <span className="w-2 h-2 rounded-full bg-brand-red animate-pulse"></span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Premium Team Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
+                  {TEAM.map((member, index) => (
+                    <TeamCard
+                      key={member.name.en}
+                      person={{
+                        name: t(member.name),
+                        role: t(member.role),
+                        title: member.role.en.toUpperCase(),
+                        image: member.image,
+                        bio: t(member.bio),
+                        website: member.website,
+                      }}
+                      index={index}
+                      language={language}
+                      showroom={SHOWROOM}
+                    />
+                  ))}
+                </div>
+              </div>
+            </section>
           </div>
         </section>
 
