@@ -11,6 +11,8 @@
  * the shapes declared in src/lib/auction.ts.
  */
 
+import type { DecodedVehicle } from './_decoder.js';
+
 export const AUCTION_PROVIDER = 'jp_sheet_business';
 export const AUCTION_TEST_PROVIDER = 'jp_sheet_business_test';
 export const AUCTION_SANDBOX_PROVIDER = 'sandbox';
@@ -815,74 +817,11 @@ export type AuctionFullReportLookup =
   | { kind: 'invalid' }
   | { kind: 'unavailable'; message?: string; reason?: string };
 
-export type DecodedChassis = {
-  ok: boolean;
-  source: 'jpsheet-decoder';
-  type?: string;
-  make?: string;
-  model?: string;
-  year?: string;
-  years?: string;
-  engine?: string;
-  transmission?: string;
-  body?: string;
-  drivetrain?: string;
-  fuel?: string;
-};
-
-export async function decodeChassis(chassis: string): Promise<DecodedChassis | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const url = `https://jpsheet.com/api/v1/decode?vin=${encodeURIComponent(chassis)}`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    });
-    if (!response.ok) return null;
-    const data = asRecord(await response.json());
-    if (!data || data.ok !== true) return null;
-    const vehicle = asRecord(data.vehicle) ?? {};
-    const vinStructure = asRecord(data.vin_structure) ?? {};
-
-    const make = pickString(vehicle, ['make'], pickString(vinStructure, ['wmi_make'], ''));
-    const model = pickString(vehicle, ['model'], pickString(vehicle, ['headline'], ''));
-    const year = pickString(vehicle, ['year'], '');
-    const years = pickString(vehicle, ['years'], '');
-    const engine = pickString(vehicle, ['engine'], pickString(vehicle, ['engine_litres'], ''));
-    const transmission = pickString(vehicle, ['transmission'], '');
-    const body = pickString(vehicle, ['body'], '');
-    const drivetrain = pickString(vehicle, ['drivetrain'], pickString(vehicle, ['drive'], ''));
-    const fuel = pickString(vehicle, ['fuel'], '');
-
-    return {
-      ok: true,
-      source: 'jpsheet-decoder',
-      type: typeof data.type === 'string' ? data.type : undefined,
-      make: make || undefined,
-      model: model || undefined,
-      year: year || years || undefined,
-      years: years || undefined,
-      engine: engine || undefined,
-      transmission: transmission || undefined,
-      body: body || undefined,
-      drivetrain: drivetrain || undefined,
-      fuel: fuel || undefined,
-    };
-  } catch (error) {
-    console.error('[auction/decode] request failed', error);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 export function mergeDecodedPreview(
   preview: AuctionPreview,
-  decoded: DecodedChassis | null
+  decoded: DecodedVehicle | null
 ): AuctionPreview {
-  if (!decoded || !decoded.ok) return preview;
+  if (!decoded) return preview;
   const unknown = (value: string) =>
     !value ||
     value.toLowerCase() === 'unknown' ||

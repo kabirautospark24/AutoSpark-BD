@@ -58,6 +58,39 @@ export type AuctionCopy = {
     retry: string;
     manualCheck: string;
     resultsRegion: string;
+    decoder: {
+      eyebrow: string;
+      vinBadge: string;
+      jdmBadge: string;
+      labels: {
+        make: string;
+        model: string;
+        year: string;
+        years: string;
+        chassisCode: string;
+        serial: string;
+        series: string;
+        trim: string;
+        generation: string;
+        body: string;
+        doors: string;
+        engine: string;
+        fuel: string;
+        transmission: string;
+        drive: string;
+        plant: string;
+        wmi: string;
+        wmiCountry: string;
+        cylinders: string;
+        horsepower: string;
+      };
+      caveat: string;
+      attributionPrefix: string;
+      attributionLink: string;
+      noAuctionTitle: string;
+      noAuctionBody: string;
+      unavailableBody: string;
+    };
   };
   features: {
     eyebrow: string;
@@ -123,11 +156,12 @@ const en: AuctionCopy = {
     title: 'Know the sheet before you bid.',
     subtitle:
       'Search any Japanese chassis number and get a translated auction sheet report — grade, damage codes, mileage and inspector notes — before you commit to a car.',
-    searchLabel: 'Chassis number',
-    searchPlaceholder: 'e.g. ZVW30-1234567',
-    searchCta: 'Verify chassis',
-    searching: 'Searching auction records',
-    helper: 'Enter the full chassis number from the auction listing. Letters and numbers only.',
+    searchLabel: 'Chassis number or VIN',
+    searchPlaceholder: 'e.g. ZVW30-1234567 or JTDKARFU2J3060748',
+    searchCta: 'Decode & verify',
+    searching: 'Decoding vehicle and searching auction records',
+    helper:
+      'Enter a Japanese chassis number or a 17-character VIN. We decode the vehicle identity, then check for a Japanese auction record.',
     samplesLabel: 'Try a sample',
     samples: ['ZVW30-1234567', 'GP5-1234567', 'NKE165-1234567'],
     trust: [
@@ -191,6 +225,42 @@ const en: AuctionCopy = {
     retry: 'Retry search',
     manualCheck: 'Request a manual check',
     resultsRegion: 'Auction verification result',
+    decoder: {
+      eyebrow: 'Vehicle identity decoded',
+      vinBadge: '17-character VIN',
+      jdmBadge: 'Japanese chassis code',
+      labels: {
+        make: 'Make',
+        model: 'Model',
+        year: 'Year',
+        years: 'Years',
+        chassisCode: 'Chassis code',
+        serial: 'Serial',
+        series: 'Series',
+        trim: 'Trim',
+        generation: 'Generation',
+        body: 'Body',
+        doors: 'Doors',
+        engine: 'Engine',
+        fuel: 'Fuel',
+        transmission: 'Transmission',
+        drive: 'Drive',
+        plant: 'Plant',
+        wmi: 'WMI',
+        wmiCountry: 'WMI country',
+        cylinders: 'Cylinders',
+        horsepower: 'Horsepower',
+      },
+      caveat:
+        'A decoder identifies the vehicle model and factory specification, not this specific car’s accident, mileage or auction history.',
+      attributionPrefix: 'Decoded by',
+      attributionLink: 'JP Sheet Decoder',
+      noAuctionTitle: 'Vehicle decoded — no Japanese auction record found',
+      noAuctionBody:
+        'We decoded the vehicle identity, but the auction provider returned no Japanese auction record for this chassis. Check the number against the listing, or ask our team to run a manual search.',
+      unavailableBody:
+        'We decoded the vehicle identity, but auction records are temporarily unavailable. Your search was not charged. Retry in a moment or request a manual check.',
+    },
   },
   features: {
     eyebrow: 'What the report contains',
@@ -351,11 +421,12 @@ const bn: AuctionCopy = {
     title: 'বিড করার আগে শিটটি জেনে নিন।',
     subtitle:
       'যেকোনো জাপানি চেসিস নম্বর সার্চ করুন এবং অনুবাদ করা নিলাম শিট রিপোর্ট পান — গ্রেড, ড্যামেজ কোড, মাইলেজ ও ইন্সপেক্টরের নোট — গাড়ির জন্য সিদ্ধান্ত নেওয়ার আগেই।',
-    searchLabel: 'চেসিস নম্বর',
-    searchPlaceholder: 'যেমন ZVW30-1234567',
-    searchCta: 'চেসিস যাচাই করুন',
-    searching: 'নিলাম রেকর্ড খোঁজা হচ্ছে',
-    helper: 'নিলাম লিস্টিংয়ে থাকা সম্পূর্ণ চেসিস নম্বর দিন। শুধু ইংরেজি অক্ষর ও সংখ্যা।',
+    searchLabel: 'চেসিস নম্বর বা VIN',
+    searchPlaceholder: 'যেমন ZVW30-1234567 বা JTDKARFU2J3060748',
+    searchCta: 'ডিকোড ও যাচাই করুন',
+    searching: 'গাড়ি ডিকোড ও নিলাম রেকর্ড খোঁজা হচ্ছে',
+    helper:
+      'জাপানি চেসিস নম্বর বা ১৭ অক্ষরের VIN দিন। আমরা গাড়ির পরিচয় ডিকোড করি, তারপর জাপানি নিলাম রেকর্ড খুঁজি।',
     samplesLabel: 'নমুনা দেখুন',
     samples: ['ZVW30-1234567', 'GP5-1234567', 'NKE165-1234567'],
     trust: [
@@ -416,6 +487,42 @@ const bn: AuctionCopy = {
     retry: 'আবার সার্চ করুন',
     manualCheck: 'ম্যানুয়াল চেকের অনুরোধ',
     resultsRegion: 'নিলাম ভেরিফিকেশন ফলাফল',
+    decoder: {
+      eyebrow: 'গাড়ির পরিচয় ডিকোড হয়েছে',
+      vinBadge: '১৭ অক্ষরের VIN',
+      jdmBadge: 'জাপানি চেসিস কোড',
+      labels: {
+        make: 'মেক',
+        model: 'মডেল',
+        year: 'বছর',
+        years: 'বছরসমূহ',
+        chassisCode: 'চেসিস কোড',
+        serial: 'সিরিয়াল',
+        series: 'সিরিজ',
+        trim: 'ট্রিম',
+        generation: 'জেনারেশন',
+        body: 'বডি',
+        doors: 'দরজা',
+        engine: 'ইঞ্জিন',
+        fuel: 'ফুয়েল',
+        transmission: 'ট্রান্সমিশন',
+        drive: 'ড্রাইভ',
+        plant: 'প্ল্যান্ট',
+        wmi: 'WMI',
+        wmiCountry: 'WMI দেশ',
+        cylinders: 'সিলিন্ডার',
+        horsepower: 'হর্সপাওয়ার',
+      },
+      caveat:
+        'ডিকোডার গাড়ির মডেল ও ফ্যাক্টরি স্পেসিফিকেশন বলে; এই নির্দিষ্ট গাড়ির দুর্ঘটনা, মাইলেজ বা নিলাম ইতিহাস নয়।',
+      attributionPrefix: 'ডিকোড করেছে',
+      attributionLink: 'JP Sheet Decoder',
+      noAuctionTitle: 'গাড়ি ডিকোড হয়েছে — জাপানি নিলাম রেকর্ড পাওয়া যায়নি',
+      noAuctionBody:
+        'গাড়ির পরিচয় ডিকোড হয়েছে, তবে এই চেসিসের কোনো জাপানি নিলাম রেকর্ড প্রোভাইডার ফেরত দেয়নি। লিস্টিংয়ের সঙ্গে নম্বর মিলিয়ে দেখুন, অথবা আমাদের টিমকে ম্যানুয়াল সার্চের অনুরোধ করুন।',
+      unavailableBody:
+        'গাড়ির পরিচয় ডিকোড হয়েছে, তবে নিলাম রেকর্ড এখন পাওয়া যাচ্ছে না। সার্চের জন্য চার্জ নেওয়া হয়নি। একটু পরে আবার চেষ্টা করুন বা ম্যানুয়াল চেকের অনুরোধ করুন।',
+    },
   },
   features: {
     eyebrow: 'রিপোর্টে যা থাকে',

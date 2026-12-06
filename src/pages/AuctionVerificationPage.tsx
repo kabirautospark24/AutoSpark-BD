@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Fingerprint,
   Info,
   Languages,
   Loader2,
@@ -26,11 +27,13 @@ import {
   formatMileage,
   gradeTone,
   reportPath,
+  type AuctionDecodeOnlySuccess,
   type AuctionFailureCode,
   type AuctionReportPreview,
   type AuctionSearchResponse,
   type AuctionSearchSuccess,
 } from '../lib/auction';
+import { decodedVehicleName, JP_SHEET_DECODER_URL, type DecodedVehicle } from '../lib/decoder';
 import { getAuctionCopy, type AuctionCopy } from './auction/auctionContent';
 
 const DEFAULT_REPORT_PRICE_BDT = 800;
@@ -41,10 +44,11 @@ type SearchState =
   | { status: 'idle' }
   | { status: 'searching'; chassis: string }
   | { status: 'found'; data: AuctionSearchSuccess }
+  | { status: 'decoded'; data: AuctionDecodeOnlySuccess }
   | { status: 'failure'; code: AuctionFailureCode; chassis: string; message: string };
 
 function normalizeChassis(value: string): string {
-  return value.trim().toUpperCase();
+  return value.trim().toUpperCase().replace(/\s+/g, '');
 }
 
 function isValidChassis(value: string): boolean {
@@ -216,7 +220,10 @@ function PreviewSummary({
       value: [preview.manufacturer, preview.model].filter(Boolean).join(' '),
     },
     { label: copy.results.labels.year, value: preview.year },
-    { label: copy.results.labels.mileage, value: preview.mileageKm > 0 ? formatMileage(preview.mileageKm, language) : '' },
+    {
+      label: copy.results.labels.mileage,
+      value: preview.mileageKm > 0 ? formatMileage(preview.mileageKm, language) : '',
+    },
     { label: copy.results.labels.auction, value: preview.auctionHouse },
     { label: copy.results.labels.lot, value: preview.lotNumber },
     { label: copy.results.labels.date, value: preview.auctionDate },
@@ -264,6 +271,175 @@ function PreviewSummary({
   );
 }
 
+type DecoderLabels = AuctionCopy['results']['decoder']['labels'];
+
+function decoderFacts(
+  decoded: DecodedVehicle,
+  labels: DecoderLabels
+): Array<{ label: string; value: string }> {
+  const plant = [decoded.plantCity, decoded.plantCountry].filter(Boolean).join(', ');
+  const facts = [
+    { label: labels.make, value: decoded.make || decoded.wmiMake },
+    { label: labels.model, value: decoded.model },
+    { label: labels.year, value: decoded.year },
+    { label: labels.years, value: decoded.years },
+    { label: labels.chassisCode, value: decoded.chassisCode },
+    { label: labels.serial, value: decoded.serial },
+    { label: labels.series, value: decoded.series },
+    { label: labels.trim, value: decoded.trim },
+    { label: labels.generation, value: decoded.generation },
+    { label: labels.body, value: decoded.body },
+    { label: labels.doors, value: decoded.doors },
+    { label: labels.engine, value: decoded.engine },
+    { label: labels.fuel, value: decoded.fuel },
+    { label: labels.transmission, value: decoded.transmission },
+    { label: labels.drive, value: decoded.drive },
+    { label: labels.plant, value: plant },
+    { label: labels.wmi, value: decoded.wmi },
+    { label: labels.wmiCountry, value: decoded.wmiCountry },
+    { label: labels.cylinders, value: decoded.cylinders },
+    { label: labels.horsepower, value: decoded.horsepower || decoded.power },
+  ];
+  return facts.filter((fact) => fact.value.trim().length > 0);
+}
+
+function DecodedVehicleCard({ decoded, copy }: { decoded: DecodedVehicle; copy: AuctionCopy }) {
+  const decoderCopy = copy.results.decoder;
+  const facts = decoderFacts(decoded, decoderCopy.labels);
+  const badge =
+    decoded.type === 'vin'
+      ? decoderCopy.vinBadge
+      : decoded.type === 'jdm_chassis'
+        ? decoderCopy.jdmBadge
+        : '';
+
+  return (
+    <section
+      aria-labelledby="decoded-vehicle-title"
+      className="border border-white/15 bg-white/[0.04]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-7">
+        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-primary">
+          <Fingerprint className="h-4 w-4" aria-hidden="true" />
+          {decoderCopy.eyebrow}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {badge ? (
+            <span className="border border-primary/40 bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              {badge}
+            </span>
+          ) : null}
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+            {decoded.input}
+          </span>
+        </div>
+      </div>
+
+      <div className="p-5 sm:p-7">
+        <h2
+          id="decoded-vehicle-title"
+          className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl"
+        >
+          {decodedVehicleName(decoded)}
+        </h2>
+
+        <dl className="mt-5 grid gap-px border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+          {facts.map((fact) => (
+            <div key={fact.label} className="bg-background px-4 py-3.5">
+              <dt className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                {fact.label}
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-white">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {decoderCopy.caveat}
+        </p>
+        <p className="mt-2 pl-5 text-[10px] leading-relaxed text-white/30">
+          {decoderCopy.attributionPrefix}{' '}
+          <a
+            href={JP_SHEET_DECODER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-white/30 underline-offset-2 hover:text-white/60"
+          >
+            {decoderCopy.attributionLink}
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function DecodedOnlyResult({
+  data,
+  copy,
+  onRetry,
+  onFocusSearch,
+}: {
+  data: AuctionDecodeOnlySuccess;
+  copy: AuctionCopy;
+  onRetry: () => void;
+  onFocusSearch: () => void;
+}) {
+  const unavailable = data.auctionStatus === 'unavailable';
+  const title = unavailable ? copy.results.unavailableTitle : copy.results.decoder.noAuctionTitle;
+  const body = unavailable
+    ? copy.results.decoder.unavailableBody
+    : copy.results.decoder.noAuctionBody;
+
+  return (
+    <div className="space-y-6">
+      <DecodedVehicleCard decoded={data.decoded} copy={copy} />
+      <div className="border border-white/15 bg-white/[0.04] p-5 sm:p-7">
+        <div className="flex items-start gap-4">
+          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center border border-white/15 text-primary">
+            <Info className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-semibold text-white sm:text-2xl">{title}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">{body}</p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex h-11 items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                {copy.results.retry}
+              </button>
+              <button
+                type="button"
+                onClick={onFocusSearch}
+                className="inline-flex h-11 items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                {copy.results.notFoundCta}
+              </button>
+              <a
+                href={whatsappLink(
+                  `Hello, I decoded chassis ${data.decoded.input} but need a manual auction check.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                {copy.results.manualCheck}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function FoundResult({
   data,
   copy,
@@ -278,121 +454,126 @@ function FoundResult({
   const unlocked = data.paid === true;
 
   return (
-    <div className="border border-white/15 bg-white/[0.04]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-7">
-        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-primary">
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          {copy.results.foundEyebrow}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          {unlocked && (
-            <span className="border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-400">
-              {copy.results.paidBadge}
-            </span>
-          )}
-          {data.sandbox && (
-            <span className="border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">
-              Demo data
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="p-5 sm:p-7">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {[preview.manufacturer, preview.model].filter(Boolean).join(' ')}
-              {preview.year ? <span className="text-white/45"> · {preview.year}</span> : null}
-            </h2>
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-white/50">
-              {preview.chassis}
-              {preview.auctionHouse ? ` · ${preview.auctionHouse}` : ''}
-            </p>
-          </div>
-          <div className="shrink-0 sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">
-              {copy.results.labels.grade}
-            </p>
-            <p
-              className={`font-display text-5xl font-bold leading-none ${gradeClasses(preview.score || preview.grade)}`}
-            >
-              {preview.score || preview.grade || '—'}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-7">
-          <PreviewSummary preview={preview} copy={copy} language={language} />
-        </div>
-
-        <div className="mt-5 border border-white/10 bg-black/30 px-4 py-3">
-          <p className="flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {data.sandbox ? copy.results.sandboxNote : copy.results.liveNote}
+    <div className="space-y-5">
+      {data.decoded ? <DecodedVehicleCard decoded={data.decoded} copy={copy} /> : null}
+      <div className="border border-white/15 bg-white/[0.04]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-7">
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-primary">
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            {copy.results.foundEyebrow}
           </p>
-          <p className="mt-2 pl-5 text-[10px] leading-relaxed text-white/30">
-            Vehicle identity data enriched by{' '}
-            <a
-              href="https://jpsheet.com/decoder-api/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-white/30 underline-offset-2 hover:text-white/60"
-            >
-              JP Sheet Decoder
-            </a>
-            .
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {unlocked && (
+              <span className="border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-400">
+                {copy.results.paidBadge}
+              </span>
+            )}
+            {data.sandbox && (
+              <span className="border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-400">
+                Demo data
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="mt-6 grid gap-px border border-white/10 bg-white/10 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="bg-background p-5 sm:p-6">
-            <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-white">
-              <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
-              {copy.results.lockedTitle}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/55">{copy.results.lockedBody}</p>
-            <ul className="mt-5 space-y-2.5">
-              {copy.results.lockedRows.map((row) => (
-                <li key={row} className="flex items-start gap-2 text-sm text-white/70">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  {row}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col justify-between gap-6 bg-background p-5 sm:p-6">
+        <div className="p-5 sm:p-7">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
-                {copy.results.priceLabel}
-              </p>
-              <p className="mt-2 font-display text-3xl font-bold text-white">
-                {formatAuctionPrice(price, language)}
-              </p>
-              <p className="mt-2 break-all font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
-                {copy.results.reportRefLabel}: {data.reportRef}
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {[preview.manufacturer, preview.model].filter(Boolean).join(' ')}
+                {preview.year ? <span className="text-white/45"> · {preview.year}</span> : null}
+              </h2>
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-white/50">
+                {preview.chassis}
+                {preview.auctionHouse ? ` · ${preview.auctionHouse}` : ''}
               </p>
             </div>
-            <div className="space-y-3">
-              <Link
-                to={reportPath(data.reportRef)}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            <div className="shrink-0 sm:text-right">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">
+                {copy.results.labels.grade}
+              </p>
+              <p
+                className={`font-display text-5xl font-bold leading-none ${gradeClasses(preview.score || preview.grade)}`}
               >
-                {unlocked ? copy.results.openCta : copy.results.unlockCta}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+                {preview.score || preview.grade || '—'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-7">
+            <PreviewSummary preview={preview} copy={copy} language={language} />
+          </div>
+
+          <div className="mt-5 border border-white/10 bg-black/30 px-4 py-3">
+            <p className="flex items-start gap-2 text-[11px] leading-relaxed text-white/45">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {data.sandbox ? copy.results.sandboxNote : copy.results.liveNote}
+            </p>
+            <p className="mt-2 pl-5 text-[10px] leading-relaxed text-white/30">
+              Vehicle identity data enriched by{' '}
               <a
-                href={whatsappLink(
-                  'Hello, I found a chassis on the auction verification page and need help.'
-                )}
+                href={JP_SHEET_DECODER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 w-full items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+                className="underline decoration-white/30 underline-offset-2 hover:text-white/60"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                {copy.results.askSpecialist}
+                JP Sheet Decoder
               </a>
+              .
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-px border border-white/10 bg-white/10 lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="bg-background p-5 sm:p-6">
+              <h3 className="flex items-center gap-2 font-display text-xl font-semibold text-white">
+                <Lock className="h-4 w-4 text-primary" aria-hidden="true" />
+                {copy.results.lockedTitle}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/55">
+                {copy.results.lockedBody}
+              </p>
+              <ul className="mt-5 space-y-2.5">
+                {copy.results.lockedRows.map((row) => (
+                  <li key={row} className="flex items-start gap-2 text-sm text-white/70">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    {row}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col justify-between gap-6 bg-background p-5 sm:p-6">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                  {copy.results.priceLabel}
+                </p>
+                <p className="mt-2 font-display text-3xl font-bold text-white">
+                  {formatAuctionPrice(price, language)}
+                </p>
+                <p className="mt-2 break-all font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+                  {copy.results.reportRefLabel}: {data.reportRef}
+                </p>
+              </div>
+              <div className="space-y-3">
+                <Link
+                  to={reportPath(data.reportRef)}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 bg-primary px-5 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                >
+                  {unlocked ? copy.results.openCta : copy.results.unlockCta}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <a
+                  href={whatsappLink(
+                    'Hello, I found a chassis on the auction verification page and need help.'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 border border-white/20 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {copy.results.askSpecialist}
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -926,7 +1107,11 @@ export const AuctionVerificationPage = () => {
         if (requestRef.current !== requestId) return;
 
         if (payload && payload.ok) {
-          setState({ status: 'found', data: payload });
+          if (payload.found) {
+            setState({ status: 'found', data: payload });
+          } else {
+            setState({ status: 'decoded', data: payload });
+          }
           return;
         }
 
@@ -972,11 +1157,15 @@ export const AuctionVerificationPage = () => {
       void runSearch(state.chassis);
       return;
     }
+    if (state.status === 'decoded') {
+      void runSearch(state.data.decoded.input);
+      return;
+    }
     focusSearch();
   }, [focusSearch, runSearch, state]);
 
   useEffect(() => {
-    if (state.status === 'found' || state.status === 'failure') {
+    if (state.status === 'found' || state.status === 'decoded' || state.status === 'failure') {
       const node = resultsRef.current;
       if (node) {
         node.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1055,6 +1244,13 @@ export const AuctionVerificationPage = () => {
                 </div>
               ) : state.status === 'found' ? (
                 <FoundResult data={state.data} copy={copy} language={language} />
+              ) : state.status === 'decoded' ? (
+                <DecodedOnlyResult
+                  data={state.data}
+                  copy={copy}
+                  onRetry={handleRetry}
+                  onFocusSearch={focusSearch}
+                />
               ) : (
                 <FailureResult
                   state={state}

@@ -1,4 +1,5 @@
 import type { Language } from '../types';
+import type { DecodedVehicle } from './decoder';
 import { formatNumber, formatPrice } from '../utils/format';
 
 /** Everything a buyer sees before paying. Deliberately contains no sheet detail. */
@@ -101,8 +102,22 @@ export type AuctionSearchSuccess = {
   preview: AuctionReportPreview;
   /** True when this chassis already has an unlocked report. */
   paid?: boolean;
+  /** Free model-level decode from the JP Sheet decoder API. */
+  decoded?: DecodedVehicle;
   /** Additive: CARAPIS intelligence status (never auction-sheet data). */
   intelligence?: AuctionIntelligenceStatus;
+};
+
+/**
+ * The decoder recognised the chassis/VIN, but no Japanese auction record was
+ * available. This is a successful decode, not a failed search.
+ */
+export type AuctionDecodeOnlySuccess = {
+  ok: true;
+  found: false;
+  auctionStatus: 'not_found' | 'unavailable';
+  decoded: DecodedVehicle;
+  message?: string;
 };
 
 export type AuctionFailureCode =
@@ -114,7 +129,8 @@ export type AuctionSearchFailure = {
   message: string;
 };
 
-export type AuctionSearchResponse = AuctionSearchSuccess | AuctionSearchFailure;
+export type AuctionSearchResponse =
+  AuctionSearchSuccess | AuctionDecodeOnlySuccess | AuctionSearchFailure;
 
 export type AuctionReportSuccess = {
   ok: true;

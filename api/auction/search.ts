@@ -5,7 +5,6 @@ import {
   AUCTION_PROVIDER,
   AUCTION_TEST_PROVIDER,
   auctionSandboxAllowed,
-  decodeChassis,
   isValidChassis,
   lookupAuctionPreview,
   mergeDecodedPreview,
@@ -14,6 +13,7 @@ import {
   reportPriceBdt,
 } from '../_auction.js';
 import type { AuctionReportDocument } from '../_auction.js';
+import { decodeVehicle } from '../_decoder.js';
 import { findAuctionReportByChassis, saveAuctionReport } from '../_auctionDb.js';
 import { enforceRateLimit, readJsonBody } from './_shared.js';
 
@@ -71,6 +71,8 @@ export default async function handler(request: VercelRequest, response: VercelRe
       includeSandbox: auctionSandboxAllowed(),
     });
     if (existing) {
+      const decodedLookup = await decodeVehicle(chassis);
+      const decoded = decodedLookup.kind === 'found' ? decodedLookup.decoded : undefined;
       setCors(response, origin);
       const carapis = carapisConfigStatus();
       return response.status(200).json({
@@ -82,6 +84,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
         priceBdt: existing.price_bdt || reportPriceBdt(),
         preview: existing.preview,
         paid: existing.paid,
+        decoded,
         intelligence: {
           provider: 'carapis',
           status: carapis.ok ? 'ok' : carapis.status,
@@ -95,10 +98,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
     // Run auction lookup and free chassis decode in parallel. The decoder
     // (jpsheet.com decoder API, no key) enriches identity fields when the
     // auction source is sparse; it does not replace auction-sheet verification.
-    const [lookup, decoded] = await Promise.all([
+    const [lookup, decodedLookup] = await Promise.all([
       lookupAuctionPreview(chassis, { reportRef, generatedAt }),
-      decodeChassis(chassis),
+      decodeVehicle(chassis),
     ]);
+    const decoded = decodedLookup.kind === 'found' ? decodedLookup.decoded : undefined;
 
     if (lookup.kind === 'invalid') {
       setCors(response, origin);
@@ -111,6 +115,18 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     if (lookup.kind === 'not_found') {
       setCors(response, origin);
+      // The decoder is a separate, model-level source. If it recognised the
+      // chassis/VIN, return it instead of a bare 404 so the customer still
+      // sees the vehicle identity and the correct "no auction record" message.
+      if (decoded) {
+        return response.status(200).json({
+          ok: true,
+          found: false,
+          auctionStatus: 'not_found',
+          decoded,
+          message: 'Vehicle decoded, but no Japanese auction record was found for this chassis.',
+        });
+      }
       return response.status(404).json({
         ok: false,
         code: 'not_found',
@@ -120,6 +136,17 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
     if (lookup.kind === 'unavailable') {
       setCors(response, origin);
+      if (decoded) {
+        return response.status(200).json({
+          ok: true,
+          found: false,
+          auctionStatus: 'unavailable',
+          decoded,
+          message:
+            lookup.message ||
+            'Auction records are temporarily unavailable. Please retry in a moment.',
+        });
+      }
       return response.status(503).json({
         ok: false,
         code: 'provider_unavailable',
@@ -129,9 +156,12 @@ export default async function handler(request: VercelRequest, response: VercelRe
       });
     }
 
-    const mergedPreview = mergeDecodedPreview(lookup.preview, decoded);
+    const mergedPreview = mergeDecodedPreview(lookup.preview, decoded ?? null);
     const fullReport: AuctionReportDocument = lookup.fullReport
-      ? { ...lookup.fullReport, preview: mergeDecodedPreview(lookup.fullReport.preview, decoded) }
+      ? {
+          ...lookup.fullReport,
+          preview: mergeDecodedPreview(lookup.fullReport.preview, decoded ?? null),
+        }
       : {
           reportRef,
           chassis,
@@ -187,6 +217,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       priceBdt: fullReport.priceBdt,
       preview: mergedPreview,
       paid: false,
+      decoded,
       intelligence: {
         provider: 'carapis',
         status: carapis.ok ? 'ok' : carapis.status,
