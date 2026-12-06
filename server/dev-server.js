@@ -84,7 +84,6 @@ async function loadAuctionHandlers() {
     const root = path.join(__dirname, '..');
     const entry = [
       `export { default as search } from ${JSON.stringify(path.join(root, 'api/auction/search.ts'))};`,
-      `export { default as decode } from ${JSON.stringify(path.join(root, 'api/auction/decode.ts'))};`,
       `export { default as report } from ${JSON.stringify(path.join(root, 'api/auction/report.ts'))};`,
       `export { default as purchase } from ${JSON.stringify(path.join(root, 'api/auction/purchase.ts'))};`,
       `export { markAuctionOrderPaid } from ${JSON.stringify(path.join(root, 'api/_auctionDb.ts'))};`,
@@ -137,7 +136,7 @@ async function unlockAuctionOrder(tranId, valId, gatewayStatus) {
 }
 
 app.all('/api/auction/search', forwardAuction('search'));
-app.all('/api/auction/decode', forwardAuction('decode'));
+app.all('/api/auction/decode', forwardAuction('search'));
 app.all('/api/auction/report', forwardAuction('report'));
 app.all('/api/auction/purchase', forwardAuction('purchase'));
 

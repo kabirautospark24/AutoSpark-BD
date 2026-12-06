@@ -81,7 +81,7 @@ SSLCommerz
   └─ POST /api/payment/ipn ─────► validation server ──► mark paid + unlock
 
 Decoder-only lookup (free, no auction result required)
-  └─ GET|POST /api/auction/decode ──► validate chassis/VIN
+  └─ GET /api/auction/decode ──► validate chassis/VIN (rewritten to search function)
        ├─ JP Sheet decoder (keyless, cached 6 h in-process)
        └─ returns model identity only; no auction, mileage or accident claim
 ```
@@ -463,7 +463,7 @@ Decoder-only lookup (free, no auction result required)
 | P1-2 | Change odometer language from “verified” to “recorded/verified by sheet” | UI does not claim verification the provider did not supply | Implemented (copy softened; the `Verified` flag only appears when the provider sets `odometer_verified`) |
 | P1-3 | Add local `/api/auction` development support | `npm run dev:full` can exercise search/report/purchase without a manual proxy | Implemented (purchase still needs sandbox gateway credentials) |
 | P1-4 | Document provider balance/health checks | Runbook covers `bad_key`, `no_credits`, `blocked`, `not_ready`, and `GET /balance` | This document (sections 4.4 and 9) |
-| P1-5 | First-class chassis/VIN decoder on search | Submitting a chassis/VIN shows decoded identity even when no auction record exists; attribution visible; invalid/not-found/rate-limited states handled | Implemented (`api/_decoder.ts`, `api/auction/decode.ts`, search `decoded` field, UI card, 14 tests) |
+| P1-5 | First-class chassis/VIN decoder on search | Submitting a chassis/VIN shows decoded identity even when no auction record exists; attribution visible; invalid/not-found/rate-limited states handled | Implemented (`api/_decoder.ts`, `api/auction/search.ts` GET decode via `/api/auction/decode` rewrite, search `decoded` field, UI card, tests) |
 
 ### P2 — Later
 

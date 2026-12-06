@@ -9,7 +9,8 @@
     { "source": "/vehicle/:id", "destination": "/spa-shell" },
     { "source": "/product/:id", "destination": "/spa-shell" },
     { "source": "/brands/:id", "destination": "/spa-shell" },
-    { "source": "/auction-verification/report/:reportId", "destination": "/spa-shell" }
+    { "source": "/auction-verification/report/:reportId", "destination": "/spa-shell" },
+    { "source": "/api/auction/decode", "destination": "/api/auction/search" }
   ],
   "redirects": [
     { "source": "/shop", "destination": "/accessories", "permanent": true },

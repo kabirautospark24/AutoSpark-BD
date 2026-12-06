@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearDecoderCache, decodeVehicle, normalizeDecodedVehicle } from '../api/_decoder';
-import decodeHandler from '../api/auction/decode';
+import searchHandler from '../api/auction/search';
 
 function makeResponse(
   status: number,
@@ -296,7 +296,7 @@ function makeRequest(
 
 async function callDecode(options: Parameters<typeof makeRequest>[0]): Promise<MockResponse> {
   const response = makeMockResponse();
-  await decodeHandler(makeRequest(options) as never, response as never);
+  await searchHandler(makeRequest(options) as never, response as never);
   return response;
 }
 

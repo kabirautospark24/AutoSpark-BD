@@ -17,6 +17,94 @@ import { decodeVehicle } from '../_decoder.js';
 import { findAuctionReportByChassis, saveAuctionReport } from '../_auctionDb.js';
 import { enforceRateLimit, readJsonBody } from './_shared.js';
 
+function queryValue(request: VercelRequest, key: string): string {
+  const value = request.query[key];
+  if (Array.isArray(value)) return typeof value[0] === 'string' ? value[0] : '';
+  return typeof value === 'string' ? value : '';
+}
+
+/**
+ * Free chassis/VIN decoder.
+ *
+ * Kept in this function (rather than its own api/ file) because the Vercel
+ * Hobby plan allows 12 serverless functions per deployment. vercel.json
+ * rewrites /api/auction/decode here.
+ */
+async function handleDecode(
+  request: VercelRequest,
+  response: VercelResponse,
+  origin: string
+): Promise<VercelResponse> {
+  const limited = enforceRateLimit(request, 'auction-decode', 60, 10 * 60 * 1000);
+  if (limited.ok === false) {
+    const retryAfterSeconds = limited.retryAfterSeconds;
+    setCors(response, origin);
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('Retry-After', String(retryAfterSeconds));
+    return response.status(429).json({
+      ok: false,
+      code: 'rate_limited',
+      message: `Too many decode requests. Please try again in ${retryAfterSeconds} seconds.`,
+    });
+  }
+
+  const raw =
+    queryValue(request, 'vin') ||
+    queryValue(request, 'chassis') ||
+    queryValue(request, 'code') ||
+    queryValue(request, 'q');
+  const chassis = normalizeChassis(raw);
+
+  if (!isValidChassis(chassis)) {
+    setCors(response, origin);
+    response.setHeader('Cache-Control', 'no-store');
+    return response.status(400).json({
+      ok: false,
+      code: 'invalid',
+      message: 'Enter a Japanese chassis number or a 17-character VIN.',
+    });
+  }
+
+  const lookup = await decodeVehicle(chassis);
+  setCors(response, origin);
+
+  if (lookup.kind === 'found') {
+    response.setHeader('Cache-Control', 'public, max-age=3600');
+    return response.status(200).json({ ok: true, decoded: lookup.decoded });
+  }
+
+  response.setHeader('Cache-Control', 'no-store');
+
+  if (lookup.kind === 'invalid') {
+    return response.status(400).json({ ok: false, code: 'invalid', message: lookup.message });
+  }
+
+  if (lookup.kind === 'not_found') {
+    return response.status(404).json({
+      ok: false,
+      code: 'not_found',
+      message: 'No vehicle identity record was found for this chassis number or VIN.',
+    });
+  }
+
+  if (lookup.kind === 'rate_limited') {
+    if (lookup.retryAfterSeconds) {
+      response.setHeader('Retry-After', String(lookup.retryAfterSeconds));
+    }
+    return response.status(429).json({
+      ok: false,
+      code: 'rate_limited',
+      message: lookup.message,
+    });
+  }
+
+  return response.status(503).json({
+    ok: false,
+    code: 'unavailable',
+    message: lookup.message || 'The vehicle decoder is temporarily unavailable.',
+  });
+}
+
 /**
  * POST /api/auction/search
  *
@@ -27,10 +115,18 @@ import { enforceRateLimit, readJsonBody } from './_shared.js';
  *
  * Live mode uses the JP Sheet /search endpoint (free, no credit). The full
  * /report fetch (1 credit) happens only after payment is confirmed.
+ *
+ * GET /api/auction/decode (rewritten here to stay under the Vercel Hobby
+ * function limit) is the free vehicle-identity decoder. It never touches the
+ * paid report flow.
  */
 export default async function handler(request: VercelRequest, response: VercelResponse) {
   const origin = corsOrigin(request.headers.origin as string | undefined);
-  if (handleCorsPreflight(request, response, origin, 'POST, OPTIONS')) return;
+  if (handleCorsPreflight(request, response, origin, 'GET, POST, OPTIONS')) return;
+
+  if (request.method === 'GET') {
+    return handleDecode(request, response, origin);
+  }
 
   if (request.method !== 'POST') {
     setCors(response, origin);
