@@ -6,16 +6,33 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useDeviceCapability } from '../hooks/useDeviceCapability';
 import type { Testimonial, Vehicle } from '../types';
 import { carSlides } from '../data/carSlides';
+import { env } from '../lib/env';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { LazySection } from '../components/LazySection';
-import FeaturedVehicles from '../components/home/FeaturedVehicles';
 import { TrustStrip } from '../components/home/TrustStrip';
-import { CarMatcher } from '../components/home/CarMatcher';
-import { FinanceCalculator } from '../components/home/FinanceCalculator';
-import { ImportJourney } from '../components/home/ImportJourney';
-import { OwnershipBento } from '../components/home/OwnershipBento';
-import { SparkPilotSpotlight } from '../components/home/SparkPilotSpotlight';
-import { FaqSection } from '../components/home/FaqSection';
 import { ScrollReveal } from '../components/motion';
+
+// Below-the-fold homepage sections are code-split so they stay out of the
+// initial entry chunk and are only fetched when scrolled near the viewport.
+const FeaturedVehicles = lazyWithRetry(() => import('../components/home/FeaturedVehicles'));
+const CarMatcher = lazyWithRetry(() =>
+  import('../components/home/CarMatcher').then((m) => ({ default: m.CarMatcher }))
+);
+const FinanceCalculator = lazyWithRetry(() =>
+  import('../components/home/FinanceCalculator').then((m) => ({ default: m.FinanceCalculator }))
+);
+const ImportJourney = lazyWithRetry(() =>
+  import('../components/home/ImportJourney').then((m) => ({ default: m.ImportJourney }))
+);
+const OwnershipBento = lazyWithRetry(() =>
+  import('../components/home/OwnershipBento').then((m) => ({ default: m.OwnershipBento }))
+);
+const SparkPilotSpotlight = lazyWithRetry(() =>
+  import('../components/home/SparkPilotSpotlight').then((m) => ({ default: m.SparkPilotSpotlight }))
+);
+const FaqSection = lazyWithRetry(() =>
+  import('../components/home/FaqSection').then((m) => ({ default: m.FaqSection }))
+);
 
 type Translation = (key: string) => string;
 
@@ -165,6 +182,19 @@ const VideoHero = ({ children }: { children: React.ReactNode }) => {
     if (!video || sourceInitializedRef.current) return;
     sourceInitializedRef.current = true;
 
+    // Respect data-saver and reduced-motion: keep the preloaded poster and
+    // skip downloading the multi-MB hero video entirely. This protects LCP
+    // and bandwidth on constrained devices.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection = (
+      navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }
+    ).connection;
+    const constrained =
+      connection?.saveData === true ||
+      connection?.effectiveType === '2g' ||
+      connection?.effectiveType === 'slow-2g';
+    if (reduce || constrained) return;
+
     const source = getHeroVideoSource();
     fallbackSrcRef.current = source.fallback;
     attemptedFallbackRef.current = false;
@@ -263,7 +293,7 @@ const VideoHero = ({ children }: { children: React.ReactNode }) => {
           muted
           loop
           playsInline
-          preload="auto"
+          preload="none"
           aria-hidden="true"
           disablePictureInPicture
           disableRemotePlayback
@@ -371,8 +401,14 @@ export const HomePage = () => {
 
   const fetchFeaturedVehicles = useCallback(async () => {
     try {
-      const { supabase, isSupabaseConfigured } = await import('../lib/supabase');
-      if (!isSupabaseConfigured() || !supabase) {
+      // Avoid downloading the ~57 KB (gz) Supabase SDK when no backend is
+      // configured for this build — common for previews/local demos.
+      if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) {
+        setFeaturedVehicles([]);
+        return;
+      }
+      const { supabase } = await import('../lib/supabase');
+      if (!supabase) {
         setFeaturedVehicles([]);
         return;
       }
@@ -396,8 +432,12 @@ export const HomePage = () => {
 
   const fetchTestimonials = useCallback(async () => {
     try {
-      const { supabase, isSupabaseConfigured } = await import('../lib/supabase');
-      if (!isSupabaseConfigured() || !supabase) {
+      if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) {
+        setTestimonials([]);
+        return;
+      }
+      const { supabase } = await import('../lib/supabase');
+      if (!supabase) {
         setTestimonials([]);
         return;
       }
@@ -469,7 +509,9 @@ export const HomePage = () => {
         </LazySection>
       </div>
 
-      <CarMatcher language={language} />
+      <LazySection minHeight="420px" rootMargin="300px">
+        <CarMatcher language={language} />
+      </LazySection>
 
       <section className="border-y border-border bg-background">
         <div className="container">
@@ -549,7 +591,9 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <FinanceCalculator language={language} />
+      <LazySection minHeight="480px" rootMargin="300px">
+        <FinanceCalculator language={language} />
+      </LazySection>
 
       <section className="bg-background py-20 sm:py-28">
         <div className="container">
@@ -591,7 +635,9 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <ImportJourney language={language} />
+      <LazySection minHeight="480px" rootMargin="300px">
+        <ImportJourney language={language} />
+      </LazySection>
 
       <section className="bg-background py-20 sm:py-28">
         <div className="container grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -645,7 +691,9 @@ export const HomePage = () => {
         </div>
       </section>
 
-      <OwnershipBento language={language} hours={t('contact.hours_value')} />
+      <LazySection minHeight="480px" rootMargin="300px">
+        <OwnershipBento language={language} hours={t('contact.hours_value')} />
+      </LazySection>
 
       {testimonials.length > 0 && (
         <section className="bg-background py-20 sm:py-28">
@@ -683,9 +731,13 @@ export const HomePage = () => {
         </section>
       )}
 
-      <SparkPilotSpotlight language={language} />
+      <LazySection minHeight="420px" rootMargin="300px">
+        <SparkPilotSpotlight language={language} />
+      </LazySection>
 
-      <FaqSection language={language} hours={t('contact.hours_value')} />
+      <LazySection minHeight="420px" rootMargin="300px">
+        <FaqSection language={language} hours={t('contact.hours_value')} />
+      </LazySection>
 
       <section className="bg-background py-20 sm:py-28">
         <div className="container grid gap-12 lg:grid-cols-2 lg:items-center">

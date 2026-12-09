@@ -7,7 +7,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { RouteFallback } from './components/RouteFallback';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { HomePage } from './pages/HomePage';
-import { AuctionVerificationPage } from './pages/AuctionVerificationPage';
 const InventoryPage = lazyWithRetry(() =>
   import('./pages/InventoryPage').then((m) => ({ default: m.InventoryPage }))
 );
@@ -53,6 +52,9 @@ const BrandPage = lazyWithRetry(() =>
 const CartPage = lazyWithRetry(() => import('./pages/CartPage'));
 const CheckoutPage = lazyWithRetry(() => import('./pages/CheckoutPage'));
 const InventoryManagementPage = lazyWithRetry(() => import('./pages/InventoryManagementPage'));
+const AuctionVerificationPage = lazyWithRetry(() =>
+  import('./pages/AuctionVerificationPage').then((m) => ({ default: m.AuctionVerificationPage }))
+);
 const AuctionReportPage = lazyWithRetry(() =>
   import('./pages/AuctionReportPage').then((m) => ({ default: m.AuctionReportPage }))
 );

@@ -241,13 +241,13 @@ const silenceOnScrollLike = () => {
   }
 
   try {
-    const medias = Array.from(document.querySelectorAll<HTMLMediaElement>('audio, video'));
+    // Only pause media that can actually make sound. The muted, aria-hidden
+    // hero video is left untouched: pausing it here fights its autoplay loop
+    // (onPause -> play) and causes scroll-time jank on the homepage.
+    const medias = document.querySelectorAll<HTMLMediaElement>('audio, video');
     medias.forEach((m) => {
       try {
-        if (!m.paused) {
-          m.pause();
-          m.currentTime = 0;
-        }
+        if (!m.paused && !m.muted) m.pause();
       } catch (_) {
         /* ignore media that can't be controlled */
       }

@@ -85,9 +85,10 @@ export default defineConfig({
     // Optimize chunk size
     rollupOptions: {
       output: {
-        // Merge the many tiny shared modules (lucide icons, ui primitives)
-        // into a handful of chunks instead of one file per module.
-        experimentalMinChunkSize: 20000,
+        // Merge genuinely tiny modules into fewer chunks, but keep small
+        // below-the-fold page sections as their own lazy chunks so they stay
+        // out of the initial entry payload (HomePage code-splitting).
+        experimentalMinChunkSize: 6000,
         manualChunks: (id) => {
           // Core vendor chunks
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {

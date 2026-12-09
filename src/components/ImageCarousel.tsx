@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -23,17 +23,44 @@ export const ImageCarousel = ({
   const { theme } = useTheme();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(autoPlay);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(
+    typeof document === 'undefined' ? true : !document.hidden
+  );
+
+  // Only run the autoplay timer for carousels that are actually on-screen.
+  // Listings mount many cards; ticking every one wastes main-thread time.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { rootMargin: '120px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => setIsPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   // Auto-play carousel
   useEffect(() => {
-    if (!isAutoPlay || images.length <= 1) return;
+    if (!isAutoPlay || !isInView || !isPageVisible || images.length <= 1) return;
 
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }, autoPlayInterval);
 
     return () => clearInterval(interval);
-  }, [isAutoPlay, images.length, autoPlayInterval]);
+  }, [isAutoPlay, isInView, isPageVisible, images.length, autoPlayInterval]);
 
   if (!images || images.length === 0) {
     return (
@@ -60,6 +87,7 @@ export const ImageCarousel = ({
 
   return (
     <div
+      ref={containerRef}
       className={`relative ${height} overflow-hidden group ${theme === 'dark' ? 'bg-gray-800' : 'bg-gray-100'}`}
       onMouseEnter={() => setIsAutoPlay(false)}
       onMouseLeave={() => setIsAutoPlay(autoPlay)}
