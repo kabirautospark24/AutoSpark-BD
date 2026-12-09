@@ -14,8 +14,14 @@ const serviceCenter = {
   phone: '+880 1321-233670',
 };
 
+const japanOffice = {
+  addressLine1: 'Mie-ken, Mie-gun, Kawagoe-cho, Kitafukushaki 08-12',
+  addressLine2: 'Japan 221-12024',
+  email: 'rt.co.ltd.as@gmail.com',
+};
+
 export const Footer = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   const companyLinks = [
@@ -66,6 +72,24 @@ export const Footer = () => {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
                 <span>{serviceCenter.address}</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                <span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
+                    {language === 'en' ? 'Japan Office' : 'জাপান অফিস'}
+                  </span>
+                  {japanOffice.addressLine1}
+                  <br />
+                  {japanOffice.addressLine2}
+                  <br />
+                  <a
+                    href={`mailto:${japanOffice.email}`}
+                    className="transition-colors hover:text-primary"
+                  >
+                    {japanOffice.email}
+                  </a>
+                </span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden />

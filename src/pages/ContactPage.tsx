@@ -55,7 +55,7 @@ export const ContactPage = () => {
 
       <section className="py-20 sm:py-28">
         <div className="container">
-          <div className="mb-16 grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mb-16 grid grid-cols-1 gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
             <div className="bg-card p-6 sm:p-8">
               <MapPin className="mb-4 h-6 w-6 text-primary" />
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">AutoSpark</p>
@@ -68,7 +68,7 @@ export const ContactPage = () => {
               <p className="mt-3 text-sm leading-relaxed text-foreground">Meherchandi, West Side of School Mor, Rajshahi, Rajshahi, Bangladesh, 6202</p>
               <p className="mt-2 text-xs text-muted-foreground">Rajshahi, Rajshahi Division, Bangladesh</p>
             </div>
-            <div className="bg-card p-6 sm:p-8 sm:col-span-2 lg:col-span-1">
+            <div className="bg-card p-6 sm:p-8">
               <Phone className="mb-4 h-6 w-6 text-primary" />
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{language === 'en' ? 'Call Us' : '?? ????'}</p>
               <div className="mt-3 flex flex-col gap-2">
@@ -83,6 +83,16 @@ export const ContactPage = () => {
                   <a href="mailto:autosparkbd@gmail.com" className="break-all text-sm font-medium text-foreground transition-colors hover:text-primary">{language === 'en' ? 'Service Center' : '??????? ???????'}: autosparkbd@gmail.com</a>
                 </div>
               </div>
+            </div>
+            <div className="bg-card p-6 sm:p-8">
+              <MapPin className="mb-4 h-6 w-6 text-primary" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{language === 'en' ? 'Japan Office' : 'জাপান অফিস'}</p>
+              <p className="mt-3 text-sm leading-relaxed text-foreground">Mie-ken, Mie-gun, Kawagoe-cho, Kitafukushaki 08-12</p>
+              <p className="mt-2 text-xs text-muted-foreground">Japan 221-12024</p>
+              <a href="mailto:rt.co.ltd.as@gmail.com" className="mt-3 inline-flex items-center gap-2 break-all text-sm font-medium text-foreground transition-colors hover:text-primary">
+                <Mail className="h-4 w-4 text-primary" aria-hidden />
+                rt.co.ltd.as@gmail.com
+              </a>
             </div>
           </div>
 
@@ -102,7 +112,7 @@ export const ContactPage = () => {
                 <textarea id="contact-message" name="message" value={message} onChange={(e) => setMessage(e.target.value)} rows={4} required aria-required="true" className={inputClass} />
                 <input id="honeypot" name="honeypot" type="text" className="absolute left-[-1000px] h-1 w-1 opacity-0 pointer-events-none" aria-hidden="true" defaultValue="" />
               </div>
-              <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>{submitting ? (language === 'en' ? 'Sending�' : '?????? ?????�') : t('form.send')}</Button>
+              <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>{submitting ? (language === 'en' ? 'Sending�' : '?????? ?????�') : t('form.send')}</Button>
             </form>
           </div>
         </div>
